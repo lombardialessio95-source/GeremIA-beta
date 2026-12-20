@@ -99,7 +99,7 @@
   // The copula is not a naming verb. For single tokens in that weak
   // frame use positive evidence; greeting/explicit naming frames carry
   // stronger grammatical evidence, while unknown plain predicates abstain.
-  const givenNames=new Set(('ada adam adriana agnese alessandra alessandro alessio alice alina amelia andrea angela anna antonio beatrice bruno camilla carla carlo carmen chiara claudia daniele daniela davide diego dario elena elia elisa elisabetta emanuela emanuele emilia emma federica federico filippo francesca francesco franco gabriele gaia giacomo giorgia giorgio giovanna giovanni giulia giulio giuseppe greta ilaria irene isabella jacopo jean leo leonardo lorenzo luca lucia luigi luisa manuel marco maria mario marta martina matteo mattia michela michele monica nadia nicholas nicolas nicola noemi olivia paolo paola patrizia pietro rachele rebecca riccardo roberto rosa sabrina samuele sara silvia simone sofia stefania stefano teresa tommaso valentina valerio veronica vincenzo viola vittoria vittorio yuri').split(' '));
+  const givenNames=new Set(('ada adam adriana agnese alessandra alessandro alessio alice alina amelia andrea angela anna antonio beatrice bruno camilla carla carlo carmen chiara claudia daniele daniela davide diego dario elena elia elisa elisabetta emanuela emanuele emilia emma federica federico filippo francesca francesco franco gabriele gaia giacomo giorgia giorgio giovanna giovanni giulia giulio giuseppe greta ilaria irene isabella jacopo jean laura leo leonardo lorenzo luca lucia luigi luisa manuel marco maria mario marta martina matteo mattia michela michele monica nadia nicholas nicolas nicola nina noemi olivia paolo paola patrizia pietro rachele rebecca riccardo roberto rosa sabrina samuele sara silvia simone sofia stefania stefano teresa tommaso valentina valerio veronica vincenzo viola vittoria vittorio yuri').split(' '));
   const spellAge={diciotto:18,diciannove:19,venti:20,trenta:30,quaranta:40,cinquanta:50,sessanta:60,settanta:70,ottanta:80,novanta:90,cento:100};
   const tens=[['vent',20],['trent',30],['quarant',40],['cinquant',50],['sessant',60],['settant',70],['ottant',80],['novant',90]];
   const units=['uno','due','tre','quattro','cinque','sei','sette','otto','nove'];
@@ -149,7 +149,7 @@
     const body=greeted.replace(/^(?:al momento|per adesso|attualmente|ora|adesso)[, ]+\s*(?=(?:io\s+)?(?:abito|vivo|risiedo)\s+a\b)/iu,'');
     // Only split before an independently anchored self-disclosure. Never
     // peel a clause out of a conditional, reported utterance, or quotation.
-    const clauses=body.split(/(?:\s*[,;]\s*(?:e\s+)?|\s+e\s+)(?=(?:io\s+)?(?:mi chiamo\b|(?:vivo|abito|risiedo) a\b|ho (?:\d{1,3}|\p{L}{3,18}) ann[oi]\b|lavoro come\b))/iu);
+    const clauses=body.split(/(?:\s*[,;]\s*(?:e\s+)?|\s+e\s+)(?=(?:io\s+)?(?:mi chiamo\b|(?:vivo|abito|risiedo) a\b|ho (?:\d{1,3}|\p{L}{3,18}) ann[oi]\b|lavoro come\b|la mia citt[àa] (?:è|e)\s))/iu);
     const facts=[];
     let first=null;
     for(const [index,clause] of clauses.entries()){
@@ -175,12 +175,12 @@
     }[kind]?.test(t)??false;
   }
   function recallKind(n){
-    const q=n.replace(/^(?:(?:ti )?ricordi|sai|ti ricordi ancora|mi dici)\s+/,'');
+    const q=n.replace(/^(?:(?:ti )?ricordi(?: ancora)?|sai|mi dici)\s+/,'');
     return /^(?:(?:quanti ann[oi] ho|che et[aà] ho|qual e la mia eta|la mia eta)(?: adesso| ora)?|la mia et[aà])$/.test(q)?'age':
       /^come mi chiamo$|^(?:qual e )?il mio nome$/.test(q)?'name':
       /^(?:qual e )?il mio (?:soprannome|nomignolo)$|^con quale soprannome mi chiami$/.test(q)?'nickname':
       /^(?:qual e )?la mia professione$|^che lavoro faccio$|^cosa faccio di mestiere$/.test(q)?'profession':
-      /^(?:in che citta vivo|dove abito|dove vivo|in quale citta abito|qual e la mia citta)$/.test(q)?'city':
+      /^(?:in che citta vivo|dove abito|dove vivo|in quale citta (?:abito|vivo|risiedo)|qual e la mia citta|dove (?:ho detto|ti ho detto|avevo detto|ti avevo detto) che (?:abito|vivo|risiedo)|in che citta ti ho detto che (?:abito|vivo)|dove sto di casa|dove ti ho detto che sto di casa|a casa mia dove sta|dove ti ricordi che (?:abito|vivo))$/.test(q)?'city':
       /^(?:cosa mi piace|che cosa mi piace|cosa preferisco|le mie preferenze)$/.test(q)?'preference':
       /^(?:qual e la mia relazione personale|cosa ti ho detto della mia relazione|che relazione ti ho detto di ricordare)$/.test(q)?'relationship':null;
   }

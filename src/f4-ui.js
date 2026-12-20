@@ -25,7 +25,7 @@
   function newChat(incognito,status){
    if(busy()){status.textContent='Aspetta la risposta prima di cambiare chat.';return;}
    if(incognito){
-    const p=page('Incognito per finta');p.content.append(el('p','Non è una modalità privata: la cronologia rimane su questo dispositivo e GeremIA può usare ricordi innocui anche nelle altre chat. Puoi cancellare entrambi. Non inserire dati sensibili.','f4-text'),
+    const p=page('Incognito per finta');p.content.append(el('p','Non è una modalità privata. La conversazione resta nella cronologia di questo dispositivo. Se i Ricordi sono attivi, GeremIA può usare i ricordi locali anche in altre chat. Puoi cancellare conversazioni e ricordi. Non inserire dati sensibili.','f4-text'),
       btn('Ho capito: avvia Incognito per finta',()=>act(p.status,async()=>{if(busy())return;db.createChat({incognito:true,consent:true});await db.flush();await change();modal.close();})),btn('Annulla',()=>openChats()));return;
    }
    act(status,async()=>{db.createChat({});await db.flush();await change();modal.close();});
@@ -114,7 +114,7 @@
   }
   function openWhoZap(){
     const p=page('WhoZap · Frammenti intercettati');
-    p.content.append(el('p','Gruppo immaginario. Le IA non sono collegate fra loro e i messaggi non escono dall’app.','f4-text'));
+    p.content.append(el('p','Scena locale. Nessun messaggio inviato ad altre IA o persone.','f4-text'));
     const fragments=story.whozapArchive(db.snapshot());
     for(const f of fragments)p.content.append(card(f.group,f.lines.join('\n')+'\n[Messaggio ritirato]'));
     if(!fragments.length)p.content.append(el('p','Non è rimasto niente. Nessuno mi ha visto neanche qui.','f4-text'));

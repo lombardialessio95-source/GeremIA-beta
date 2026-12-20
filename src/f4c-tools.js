@@ -89,19 +89,19 @@
   function openWeb(){
    if(block())return;
    const p=open('Ricerca web per finta');
-   p.out.append(el('p','I risultati sono inventati qui. Nessuna ricerca online e nessuna richiesta esce dal dispositivo.','f4-text'));
+   p.out.append(el('p','Nessuna ricerca online. Quello che scrivi non viene inviato.','f4-text'));
    const outcomes=el('div');
    queryForm('Che cosa cerchi?', 'Simula ricerca',p,q=>{
     outcomes.replaceChildren();
     for(const [title,desc] of fakeResults[category(q)]){const card=el('article',null,'f4-card');card.append(el('h3',title),el('p',desc,'f4-text'));outcomes.append(card);}
-    p.status.textContent='Tre risultati immaginari. Il primo è già in pausa.';
+    p.status.textContent='Tre voci. La prima è già in pausa.';
    });
    p.out.append(outcomes);
   }
   function openAttachment(){
    if(block())return;
    const p=open('Analisi allegato per finta');
-   p.out.append(el('p','Il file non viene inviato, aperto, copiato né conservato. Uso soltanto tipo e dimensione per la battuta.','f4-text'));
+   p.out.append(el('p','Uso solo tipo e dimensione. Non leggo, salvo né invio il file.','f4-text'));
    const input=el('input',null,'f4-field');input.type='file';input.setAttribute('aria-label','Scegli un file locale');
    const result=el('article',null,'f4-card');
    input.addEventListener('change',()=>{
@@ -109,15 +109,14 @@
     const {size,type}=f; input.value='';
     const a=describeFile({size,type});
     result.replaceChildren(el('h3',a.kind+' · '+a.rounded),el('p',a.remark,'f4-text'));
-    p.status.textContent='Ispezione finta conclusa. Non ho aperto il fascicolo.';
+    p.status.textContent='Il fascicolo è in regola. Il fascicolo non era d’accordo.';
     if(p.id)event('tool-attachment',p.id);
    });
    p.out.append(input,result);
   }
   function openThought(){
    if(block())return;
-   const p=open('Ragionamento approfondito per finta');
-   p.out.append(el('p','Una scenetta, non un’analisi vera. Puoi interromperla o saltare direttamente alla conclusione.','f4-text'));
+   const p=open('Ragionamento approfondito');
    const result=el('p',null,'f4-text');
    const skip=b('Salta alla conclusione',()=>{});skip.hidden=true;
    const steps=['Apro il fascicolo.','Esamino se la matita abbia un sindacato.','Deposito un parere sulla sottocartella.','Resta una formalità: rispondere.'];
@@ -145,10 +144,10 @@
   }
   function openVoice(){
    if(block())return;
-   const p=open('Voce avanzata per finta');
+   const p=open('Voce avanzata');
    const orb=el('div','✦','f4c-orb');orb.setAttribute('aria-hidden','true');
    const transcript=el('p',null,'f4-text');transcript.setAttribute('aria-live','polite');
-   p.out.append(el('p','Un teatrino vocale sul dispositivo. Non registra, non ascolta e non usa il microfono.','f4-text'),orb,
+   p.out.append(el('p','Audio locale. Nessun accesso al microfono.','f4-text'),orb,
     b('Avvia la scenetta',()=>{
      if(!p.active()||acting||block())return;
      acting=true;voiceActive=true;orb.dataset.active='true';
@@ -159,13 +158,13 @@
       if(!p.active())return;
       acting=false;orb.dataset.active='false';
       transcript.textContent=line;
-      p.status.textContent=speak(line)?'Scenetta in riproduzione, con testo.':'Voce locale non disponibile o spenta. Ecco il testo.';
+      p.status.textContent=speak(line)?'Audio in riproduzione.':'Voce locale non disponibile o spenta. Ecco il testo.';
       if(p.id)event('tool-voice',p.id);
      },950);
     }),b('Interrompi audio',()=>{
      if(timer!==null){g.clearTimeout(timer);timer=null;}
      stopAudio();acting=false;voiceActive=false;
-     orb.dataset.active='false';p.status.textContent='Scenetta interrotta.';
+     orb.dataset.active='false';p.status.textContent='Riproduzione interrotta.';
     }),transcript);
   }
   function confirmCopy(text,origin){

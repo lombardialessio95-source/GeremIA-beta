@@ -127,7 +127,7 @@
  }
  function query(text){
   const q=norm(text).replace(/^(?:e |allora |dimmi |mi sapresti dire )/,'').replace(/^(?:geremia[, ]+)?(?:ti ricordi(?: ancora)?|mi dici|sai)\s+(?:per caso\s+)?/,'').replace(/[?.!]+$/,'').trim();
-  let m=q.match(/^(?:come si chiam(?:a|ano)|qual e il nome di|che nome ha|il nome di)\s+(?:(?:il|la|lo|i|le|gli) )?mi(?:o|a|ei|e) ([a-z]+)$/);
+  let m=q.match(/^(?:come (?:(?:ti )?(?:ho|avevo) detto che )?si chiam(?:a|ano)|qual e il nome di|che nome ha|il nome di)\s+(?:(?:il|la|lo|i|le|gli) )?mi(?:o|a|ei|e) ([a-z]+)$/);
   if(m&&own(groups,m[1]))return {type:'name',relation:own(groups,m[1]),plural:/chiamano/.test(q)};
   m=q.match(/^(?:qual(?:e|i)|chi) (?:de[il](?: mie[io]| mia)? |delle mie |tra i miei |tra le mie )([a-z]+) (?:e|sono|ha il pelo) ([a-z]+)$/);
   if(m&&own(groups,m[1])&&own(colors,m[2]))return {type:'trait',relation:own(groups,m[1]),key:'colore',value:own(colors,m[2])};

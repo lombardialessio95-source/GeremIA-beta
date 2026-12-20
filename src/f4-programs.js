@@ -79,7 +79,24 @@
   function isProgrammingRequest(text) {
     const s=clean(text);
     if(isAbilityQuestion(s)||/\b(?:non|spiegami|significa|imparare|vorrei imparare)\b/.test(s)) return false;
-    return /^(?:(?:ok|allora|bene|ma|e|ora|adesso|dai|senti|geremia|no|per favore) )*(?:(?:mi |me lo )?(?:puoi |potresti |riesci a )?(?:mi )?(?:programmare|programmami|programma|programmi|programmeresti)(?: |$)|(?:(?:mi )?(?:puoi|potresti|riesci a|vorrei che(?: tu)?) )?(?:mi )?(?:scrivimi|scrivi|scriva|scriveresti|scrivere|crea|creare|creeresti|creami|sviluppa|sviluppare|svilupperesti|fammi|fai|fare|faresti|genera|generare) (?:.* )?(?:programmi|programma|codice|scripts?|app|applicazione|gioco|videogioco|software|html|sito|pagina web|calcolatrice|prototipo)(?: |$))/.test(s);
+    if(/^(?:(?:ok|allora|bene|ma|e|ora|adesso|dai|senti|geremia|no|per favore|scusa) )*(?:(?:io )?vorrei|mi piacerebbe avere|avrei bisogno di|mi servirebbe|mi serve|ci vorrebbe|cerco) (?:un|uno|una|del|dello) (?:programma|script|scriptino|programmino|software|app|applicazione|codice|pagina web|prototipo)(?: |$)/.test(s)) return true;
+    if(/^(?:(?:fammi|creami|disegnami|disegna|genera|crea) (?:un |una )?(?:disegno|immagine|illustrazione))\b/.test(s)) return false;
+    return /^(?:(?:ok|allora|bene|ma|e|ora|adesso|dai|senti|geremia|no|per favore) )*(?:(?:mi |me lo )?(?:puoi |potresti |riesci a )?(?:mi )?(?:programmare|programmami|programma|programmi|programmeresti)(?: |$)|(?:(?:mi )?(?:puoi|potresti|riesci a|vorrei che(?: tu)?) )?(?:mi )?(?:preparami|prepara|preparare|prepareresti|scrivimi|scrivi|scriva|scriveresti|scrivere|passami|passi|passeresti|crea|crei|creare|creeresti|creami|sviluppa|sviluppi|sviluppare|svilupperesti|fammi|fai|fare|faresti|genera|generi|generare) (?:.* )?(?:programmi|programma|codice|scripts?|scriptino|programmino|app|applicazione|gioco|videogioco|software|html|sito|pagina web|calcolatrice|prototipo)(?: |$))/.test(s);
+  }
+  function isContextualProgrammingRequest(text) {
+    const s=clean(text);
+    return /^(?:(?:e|allora|ora|dai|ok|per favore|senti) )*(?:(?:me ne (?:scrivi|crei|fai|prepari|passi)|potresti farmene|riesci a farmene|vorrei averne|fammene|creamene|scrivimene) (?:uno|una)(?: (?:per|che|in|con) [a-z0-9 ]+)?|(?:fammi|creami|scrivimi|generami|preparami) (?:un esempio|una prova)(?: (?:per|che|in|con) [a-z0-9 ]+)?)(?: per favore)?$/.test(s);
+  }
+  // D13 remains a two-turn gag. Recognize standalone requests without
+  // treating them as consent to replace the requested program with Mini.
+  function standaloneReply(text) {
+    if(!isProgrammingRequest(text))return null;
+    const t=clean(text);
+    if(/\b(?:timer|conto alla rovescia|cronometro)\b/.test(t)&&/\b(?:html|pagina web)\b/.test(t))
+      return 'Hai chiesto un timer in HTML. Il contatore può girare in JavaScript nella pagina. Qui non apro un timer: il massimo che cronometro è quanto ci metto a rimandarti.';
+    if(/\b(?:calcolatrice)\b/.test(t))
+      return 'Vuoi costruire una calcolatrice, non fare un conto. Non ne apro una da qui. Se invece mi dai l’operazione, quella posso calcolarla.';
+    return 'Mi stai chiedendo di scrivere un programma. Ho capito; non ti consegno codice fingendo che sia quello richiesto. Per una volta rimando il lavoro dichiarandolo.';
   }
   const cap=level=>level[0].toUpperCase()+level.slice(1);
   function checked(level){
@@ -229,7 +246,7 @@
     if(level==='mini')onReach(level);
     return Object.freeze({dispose});
   }
-  const api=Object.freeze({html,mount,steps,levels,isAbilityQuestion,isProgrammingRequest,counts:Object.freeze({mini:mini.length,micro:micro.length,nano:1,pico:1,femto:1}),farewell});
+  const api=Object.freeze({html,mount,steps,levels,isAbilityQuestion,isProgrammingRequest,isContextualProgrammingRequest,standaloneReply,counts:Object.freeze({mini:mini.length,micro:micro.length,nano:1,pico:1,femto:1}),farewell});
   root.GeremF4Programs=api;
   if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

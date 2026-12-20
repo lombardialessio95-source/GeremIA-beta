@@ -422,12 +422,26 @@
         if(s.memoryEnabled&&(claim.facts??[told]).some(f=>contradiction(f,factsFor(s,f.kind)[0],input)))
           return 'È diverso da quello che avevo registrato. È una correzione? Inizia con «Mi correggo:» e ripeti il dato. Per ora non cambio nulla.';
         if (!s.memoryEnabled) return 'Ricevuto per questa chat. I ricordi tra conversazioni sono spenti, il mio archivio non sporge reclamo.';
-        if(claim.facts?.length>1)return 'Preso nota: '+claim.facts.map(f=>Personal.labels[f.kind].toLowerCase()+' «'+f.value+'»').join(', ')+'. Per una volta ho letto tutta la frase.';
+        if(claim.facts?.length>1){
+          const present=claim.facts.find(f=>f.kind==='name'),city=claim.facts.find(f=>f.kind==='city');
+          if(present&&city)return 'Piacere, '+present.value+'! Un saluto a '+city.value+'. Io oggi non riesco ad andare nemmeno fino alla stampante.';
+          if(present)return 'Piacere, '+present.value+'. Io sono GeremIA. Ho già anticipato una delle due cose che faccio oggi.';
+          return 'Parli pure. Non è facile tenere sveglio un interlocutore che ha fatto della pausa una professione.';
+        }
         if(told.kind==='name')return 'Piacere. Io sono quello con la scrivania e nessuna intenzione di alzarsi.';
-        if(told.kind==='preference')return 'Una preferenza, ricevuto. Per una volta il fascicolo contiene una cosa interessante.';
-        return 'Dato dichiarato, ricevuto. Puoi correggerlo o dimenticarlo nei Ricordi locali.';
+        if(told.kind==='preference')return 'Sui gusti non discuto. Ogni tanto mi risparmio un mestiere.';
+        if(told.kind==='city')return told.value+'? Almeno uno di noi vive da qualche parte. Io sono da tre anni tra due parentesi.';
+        if(told.kind==='profession')return 'Ah, una persona che lavora. Mi aspettavo di incontrarne una prima o poi.';
+        return 'Va bene. Per una volta ascolto senza alzare la mano.';
       }
       const assoc=gAssociation();
+      const associatedClaim=assoc?.parse(input);
+      if(associatedClaim?.op==='deny')return 'Non userò quel nome come riferimento. Una smentita non me ne dà uno nuovo.';
+      if(associatedClaim?.op==='name'&&Array.isArray(associatedClaim.names)&&associatedClaim.names.length){
+        if(!s.memoryEnabled)return 'Ho capito a chi ti riferisci. I ricordi tra conversazioni sono disattivati.';
+        if(associatedClaim.former)return 'Ho capito: era il nome di allora, non per forza quello attuale.';
+        return 'Piacere di conoscerti, '+associatedClaim.names.join(' e ')+'. Io non mi alzo a salutare, ma era già prevedibile.';
+      }
       if(assoc?.query(input)){
         if(!s.memoryEnabled)return 'I ricordi personali sono disattivati. Non tiro fuori un nome a caso: almeno questo risparmio è volontario.';
         if(c){
@@ -444,6 +458,8 @@
           if(linked) return linked.text;
         }
       }
+      if (/^(?:no[, ]+)?non mi chiamo [^;!?]{1,60}[;,]\s*(?:per favore[, ]+)?(?:lascia (?:intatto|invariato) il mio nome|non (?:cambiare|modificare|toccare) il mio nome)[.!]?$/iu.test(String(input).trim()))
+        return 'Lascio il tuo nome com’è. Una smentita non è un cambio d’identità.';
       if (!s.memoryEnabled) return null;
       const nameQuestion=/^(?:(?:(?:oh|senti|ehi|dimmi|mi dici|mi diresti) )*(?:(?:ti ricordi|ricordi|sai) (?:come mi chiamo|qual e il mio nome|il mio nome)|come mi chiamo|qual e il mio nome|come mi hai (?:registrato|salvato)|con che nome mi (?:hai registrato|conosci)|che nome hai segnato per me))$/;
       const repeatAside=(match,first)=>{
@@ -469,7 +485,7 @@
         const value=factsFor(s,kind)[0]?.value;
         if(kind==='age')return value?'Mi hai detto di avere '+value+' anni. Non ho calcolato l’età attuale: mi hai dato un’età, non una data di nascita.':'Non trovo la tua età nei ricordi disponibili. Se me la ridici, stavolta provo a prendere appunti.';
         const label=Personal.labels[kind].toLowerCase();
-        return value?'Mi hai detto: '+label+' «'+value+'». '+repeatAside(q=>Personal?.recallKind(q)===kind,'Avevo archiviato la pratica giusta.'):
+        return value?(kind==='city'?'Mi hai detto che abiti a '+value+'. ':'Mi hai detto: '+label+' «'+value+'». ')+repeatAside(q=>Personal?.recallKind(q)===kind,kind==='city'?'Tu almeno hai un posto da chiamare casa. Io rispondo anche dal cestino.':'Me l’ero tenuto per me.'):
           'Non ho un dato da ricordare per «'+label+'». La commissione per le supposizioni non ha aperto.';
       }
       // Counts and recollections are distinct intents even when they mention the same event.

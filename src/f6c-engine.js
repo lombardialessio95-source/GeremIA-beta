@@ -98,6 +98,27 @@
  const rough=/\b(?:cazzo|merda|vaffanculo|sticazzi|stupid[oa]|coglion[ei]|fottut[oa])\b/;
  const fields=text=>{const t=norm(text);return {same:hash(t),open:edge(t,false),end:edge(t,true),motif:rough.test(t)?'turpiloquio':motif.exec(t)?.[0]??''};};
  const cache=new WeakMap();
+ // Editorial requirements are exact normalized phrases, not executable rules.
+ // Missing metadata preserves F6-C entries; explicitly conditioned rows
+ // fail closed until the request actually supplies their stated evidence.
+ const interrogative=raw=>/\?/.test(raw)||!['esclamazioni','affermazioni','saluti','ringraziamenti','confessioni','lamentele'].includes(form(raw));
+ const mentionsQuestion=/\b(?:la tua domanda|questa domanda|la domanda che|la domanda sembra|una domanda del genere|che domanda|della tua domanda|alla tua domanda)\b/;
+ const compatibility=(r,phrase,question)=>{
+  if(r.questionOnly&&!question)return false;
+  // The fiction is allowed only if the user consciously requests it.
+  if(r.group==='universal'&&r.category==='finta-conoscenza'&&!/ (?:fingi di saperlo|fingi di sapere la risposta|facciamo finta che tu lo sappia) /.test(phrase))return false;
+
+  const mode=r.compatibility??'universal';
+  if(mode==='universal')return r.requires==null;
+  if(mode!=='conditioned'&&mode!=='contextual')return false;
+  const requirements=r.requires;
+  if(!Array.isArray(requirements)||!requirements.length||requirements.length>12)return false;
+  return requirements.some(key=>{
+   if(typeof key!=='string'||key.length>100)return false;
+   const safe=norm(key);
+   return safe.length>=3&&phrase.includes(' '+safe+' ');
+  });
+ };
  function catalog(rows){
   if(!Array.isArray(rows))return {list:[],groups:new Map()};
   if(cache.has(rows))return cache.get(rows);
@@ -105,7 +126,7 @@
   for(const r of rows){
    if(!r||!['form','universal','repeat','insist'].includes(r.group)||typeof r.text!=='string'||typeof r.id!=='string'||!r.text.trim()||r.text.length>400||ids.has(r.id)||texts.has(norm(r.text)))continue;
    ids.add(r.id);texts.add(norm(r.text));
-   const obj={...r,...fields(r.text),moodKey:norm(r.mood)==='gentile'?'inspiegabilmente gentile':norm(r.mood),stage:Number(r.stage??r.category)||0};
+   const obj={...r,questionOnly:r.questionOnly===true||(r.group==='universal'&&mentionsQuestion.test(norm(r.text))),...fields(r.text),moodKey:norm(r.mood)==='gentile'?'inspiegabilmente gentile':norm(r.mood),stage:Number(r.stage??r.category)||0};
    list.push(obj);
    const name=r.group==='form'?r.group+':'+r.category:r.group;
    if(!groups.has(name))groups.set(name,[]);groups.get(name).push(obj);
@@ -114,9 +135,14 @@
  }
  const legacyCache=new Map();
  function fromLegacy(text,category='legacy'){
-  if(legacyCache.has(text))return legacyCache.get(text);
-  const obj={id:'legacy-'+hash(norm(text)),text,category,group:'legacy',...fields(text)};
-  if(legacyCache.size<9000)legacyCache.set(text,obj);return obj;
+  let bits=legacyCache.get(text);
+  if(!bits){
+   bits={id:'legacy-'+hash(norm(text)),text,...fields(text)};
+   if(legacyCache.size<9000)legacyCache.set(text,bits);
+  }
+  // An exact line has one stable id even if two compatible paths can render it.
+  // Cache only intrinsic fields: the first caller must not pin its category.
+  return {...bits,category,group:'legacy'};
  }
  function create({storage=null,rows=()=>g.GeremF6C_CONTENT,debounceMs=0,now=Date.now}={}){
   let log=[],penalties=[],cachedRaw=null,dirty=false,ephemeral=[],epoch=0,queued=[],timer=null,ts=0;
@@ -160,7 +186,7 @@
    for(const a of relevant.slice(-6)){if(a[2])concept.add(a[2]);if(a[3])open.add(a[3]);if(a[4])end.add(a[4]);if(a[5])motifs.add(a[5]);}
    memoEpoch=epoch;memo={freq,age,concept,open,end,motifs,cats,last:source.at(-1),topcat:relevant.at(-1)?.[6]};return memo;
   }
-  function select(pool,{mood='',rng=Math.random,reservedStage=0}={}){
+  function select(pool,{mood='',rng=Math.random,reservedStage=0,expressionFit}={}){
    if(!pool.length)return null;refresh();const s=stats(), moodKey=norm(mood);let best=Infinity, team=[];
    for(const r of pool){
     const age=Math.max(s.age.get(r.id)??0,s.age.get('@'+r.same)??0);
@@ -172,27 +198,42 @@
      (reservedStage&&r.stage?Math.abs(reservedStage-r.stage)*1e5:0);
     if(weight<best){best=weight;team=[];}if(weight===best)team.push(r);
    }
+   // Personality acts as a tie breaker, not a way around freshness, stage or eligibility.
+   if(team.length>1&&typeof expressionFit==='function'){
+    let high=-Infinity,styled=[];
+    for(const row of team){
+     let fit=0;
+     try {const value=expressionFit(row.text,row); if(value===true)fit=1; else if(typeof value==='number'&&Number.isFinite(value))fit=value;}catch{}
+     if(fit>high){high=fit;styled=[];}if(fit===high)styled.push(row);
+    }
+    if(styled.length)team=styled;
+   }
    return team[Math.min(team.length-1,Math.max(0,Math.floor(rng()*team.length)))];
   }
-  function fallback(raw,{mood,rng,stage=1,force=null}={}){
+  function fallback(raw,{mood,rng,stage=1,force=null,expressionFit}={}){
    const data=catalog(typeof rows==='function'?rows():rows), kind=form(raw);
-   const group=key=>data.groups.get(key)??[];
+   const phrase=' '+norm(raw)+' ', question=interrogative(raw);
+   const group=key=>(data.groups.get(key)??[]).filter(r=>compatibility(r,phrase,question));
    if(force==='repeat'){
     refresh();const recent=stats().last?.[0];
     if(recent&&(log.filter(x=>x[0]===recent).length+ephemeral.filter(x=>x[0]===recent).length>=2)){
      penalties=[...penalties.filter(x=>x!==recent),recent].slice(-20);save();
     }
-    const p=select(group('repeat'),{mood,rng});if(p)return p;
+    const p=select(group('repeat'),{mood,rng,expressionFit});if(p)return p;
    }
-   if(stage>=2){const p=select(group('insist'),{mood,rng,reservedStage:stage});if(p)return p;}
+   if(stage>=2){const p=select(group('insist'),{mood,rng,reservedStage:stage,expressionFit});if(p)return p;}
    const byForm=group('form:'+kind), general=group('universal');
    if(byForm.length){
-    const f=select(byForm,{mood,rng});const s=stats();
-    if(f&&!s.age.has(f.id)&&!s.age.has('@'+f.same))return f;
-    const u=select(general,{mood,rng});
-    return u&&!s.age.has(u.id)&&!s.age.has('@'+u.same)?u:f;
+    const f=select(byForm,{mood,rng,expressionFit});const s=stats();
+    const fresh=r=>r&&!s.age.has(r.id)&&!s.age.has('@'+r.same);
+    // Keep specific question forms. Only a long run of ordinary statements
+    // can alternate with fact-free compatible universals.
+    const blend=kind==='affermazioni'&&!question&&(s.cats.get('form:affermazioni')??0)>=3&&s.topcat==='form:affermazioni';
+    if(fresh(f)&&!blend)return f;
+    const u=select(general,{mood,rng,expressionFit});
+    return fresh(u)?u:f;
    }
-   return select(general,{mood,rng});
+   return select(general,{mood,rng,expressionFit});
   }
   function note(row,scope,{persistent=true}={}){
    if(!row||!scope)return;refresh();ts=Math.max(ts+1,Math.floor(now())||0);
@@ -209,12 +250,17 @@
    if(old!==log.length||oldPenalties!==penalties.length)save(true);else epoch++;
   }
   function clear(){if(timer!==null){clearTimeout(timer);timer=null;}log=[];penalties=[];ephemeral=[];queued=[];dirty=false;cachedRaw=null;epoch++;try{storage?.removeItem(KEY);}catch{}}
-  return {fallback,selectLegacy:(items,options)=>select(items.map(text=>fromLegacy(text,options?.category)),options),
+  return {fallback,selectLegacy:(items,options)=>select(items.map(text=>{
+   const row=fromLegacy(text,options?.category);
+   if(typeof options?.moodMatch!=='function')return row;
+   return {...row,moodKey:options.moodMatch(text)?norm(options.mood??''):'unmatched'};
+  }),options),
     note,prune,clear,flush,inspect:()=>{refresh();return {size:log.length,temp:ephemeral.length,ids:merge(log,ephemeral).map(x=>x[0]),dirty};}};
  }
  // D23: richer text fallback must not expand the set of old, long waits.
  // A recognizable form can get an instant satire rather than another punishment.
  const legacyLongAllowed=plan=>{
+  if(plan?.slowGagEligible===false)return false;
   const h=plan?.humor;
   return !h||h.group==='universal'||h.group==='form'&&h.category==='affermazioni';
  };

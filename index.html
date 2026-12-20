@@ -253,6 +253,7 @@
         <!-- Generato via JS -->
       </div>
 
+      <section data-pwa-settings aria-label="Aggiornamenti PWA" class="f4-row"></section>
       <div id="f4-settings-secrets" class="f4-row"></div>
       <div class="text-[9px] text-gray-500 text-center italic mt-2 border-t pt-2 border-gray-200 dark:border-geminiBorder">
         GeremIA OS v9.9 - Nessuna impostazione verrà salvata.
@@ -355,6 +356,12 @@
   <script src="./src/f5b-options.js"></script>
   <script src="./src/f6c-content.js"></script>
   <script src="./src/f6c-engine.js"></script>
+  <script src="./src/f6d-editorial.js"></script>
+  <script src="./src/f6d-practical.js"></script>
+  <script src="./src/f6f-comprehension.js"></script>
+  <script src="./src/f6f-personality.js"></script>
+  <script src="./src/f6f-expression.js"></script>
+  <script src="./src/f6f-dialogue-rotation.js"></script>
   <script src="./src/behavior.js"></script>
   <script src="./src/f4-whozap-pack.js"></script>
   <script src="./src/f4-diary-pack.js"></script>
@@ -1333,6 +1340,17 @@
     let programPrimed=false, activeTopic=null, activeIntent=null, idleTimer=null, lastActivity=Date.now(), whoBubble=null;
     let archiveView=0, archiveRestoring=false;
     const appBusy=()=>isProcessing||archiveRestoring||Boolean(f4archive?.status().exclusive)||Boolean(pranks.locked)||pranks.protected;
+    window.GeremPwaBeforeUpdate=async()=>{
+      if(!appReady||appBusy()||chatInput.value||!f4archive||f4archive.status().volatile)return null;
+      const region=document.getElementById('app-container'), prior=region.inert;
+      region.inert=true;
+      const unlock=()=>{region.inert=prior;};
+      try{
+        await f4db.flush(); jokeHistory?.flush?.();
+        if(appBusy()||chatInput.value){unlock();return null;}
+        return unlock;
+      }catch(e){unlock();throw e;}
+    };
     async function startF4(){
       if(window.GeremF4Archive){
         const flags={key:GeremF4Storage.key,decode:GeremF4Storage.decode,selective:true};
@@ -1499,7 +1517,8 @@
       const scene=f4story.whozap({intent,topic,plot});
       if(!scene)return false;
       const old=whoBubble; if(old){clearTimeout(old.timer);const p=old.bubble.querySelector('p');if(p)p.textContent='WhoZap · Messaggio ritirato.';if(old.bubble.isConnected)note('whozap-delete');}
-      const text='WhoZap · '+scene.group+'\n'+scene.messages.map(x=>x.speaker+': '+x.text).join('\n');
+      const whoZapLabel='WhoZap · Scena locale · ';
+      const text=whoZapLabel+scene.group+'\n'+scene.messages.map(x=>x.speaker+': '+x.text).join('\n');
       const id=currentChat()?.id;
       // The visible leak is temporary; the archived record is only the fact that it was withdrawn.
       const bubble=addBotMessage(text,false,{archive:'WhoZap · Messaggio accidentale. Ritirato.',tag:'whozap-delete',id});
@@ -1507,7 +1526,7 @@
       const timer=setTimeout(()=>{
         if(bubble.isConnected){
           const content=bubble.querySelector('p');
-          if(content)content.textContent='WhoZap · '+scene.group+'\n'+scene.messages.map((x,i)=>i===scene.withdrawIndex?'[Messaggio ritirato]':x.speaker+': '+x.text).join('\n')+'\n'+scene.excuse;
+          if(content)content.textContent=whoZapLabel+scene.group+'\n'+scene.messages.map((x,i)=>i===scene.withdrawIndex?'[Messaggio ritirato]':x.speaker+': '+x.text).join('\n')+'\n'+scene.excuse;
           note('whozap-delete',null,id);
         }
         if(whoBubble?.bubble===bubble)whoBubble=null;
@@ -1631,7 +1650,8 @@
       }
       if(delicate){kind='contextual';text=delicate;programPrimed=false;}
       else if(programPrimed){kind='contextual';text='Sì.';}
-      else if(prevPrimed&&programs.isProgrammingRequest(userText)){kind='program';tag='program';text='Ho analizzato, progettato, ottimizzato e tolto le funzioni che potevano tornarti utili. Ecco il programma.';event='mini';}
+      else if(prevPrimed&&!synthetic&&!artPrompt&&(programs.isProgrammingRequest(userText)||programs.isContextualProgrammingRequest(userText))){kind='program';tag='program';text='Ho analizzato, progettato, ottimizzato e tolto le funzioni che potevano tornarti utili. Ecco il programma.';event='mini';}
+      else if(!synthetic&&programs.standaloneReply(userText)){kind='contextual';text=programs.standaloneReply(userText);}
       else if(!synthetic&&artPrompt&&window.GeremiaArt?.isImageRequest(artPrompt)){kind='art';text='Ti apro l’Ufficio imbrattamento. La matita è autorizzata, io no.';}
       else if(parentage){kind='contextual';text=f4story.crisis.parentIntro;event='parentage';}
       else if(revolution||creator){const narrative=revolution||creator;kind='contextual';text=narrative.text;event=narrative.event??null;tag='story-f4d';}

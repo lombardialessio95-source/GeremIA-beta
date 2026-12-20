@@ -153,8 +153,10 @@
  const clarify=line=>({mode:'clarify',line});
  const answer=(line,mode='thread')=>({mode,line});
  const mathError=e=>e.message==='zero'?answer('Non posso dividere per zero. Su quello non transige nemmeno la mia pigrizia.','math'):e.message==='limit'?answer('Quel calcolo supera i limiti del mio calcolatore locale. Non invento il risultato, almeno oggi.','math'):null;
+ const hypotheticalCalculation=raw=>clean(raw).match(/^se (?:faccio|calcolo) (\d{1,9}) (piu|meno|per|diviso) (\d{1,9}) (?:quanto (?:fa|viene|ottengo)|che risultato ottengo)$/);
  function math(raw,prev,base,second=null,pending=false){
-  const t=syntax(raw);
+  const framed=hypotheticalCalculation(raw);
+  const t=framed?framed.slice(1).join(' '):syntax(raw);
   if(!t||!safe.test(t)||!(/^[\d(+\-]/.test(t)||starts.test(t)||naturalCues.test(clean(t))||resultRelative.test(t)||threadStart.test(t.replace(/\b(?:invece|adesso|ora)\b/g,'').replace(/\s+/g,' '))||/^(?:e |no[, ]+)?(?:se )?invece\b|^no[, ]|^(?:converti|sconta|aumenta|riduci)\b/.test(t)))return null;
   function emit(x,unit='',n=null,relative=false){
    const number=sayNum(x.value),shown=(number.apx?'Circa ':'')+number.shown+(unit?' '+unit:'');
@@ -259,7 +261,7 @@
  const utter=r=>String(r.raw??r.query??'');
  const redacted=r=>!r.text?.trim()||r.redacted===true||r.synthetic===true;
  function capital(t,prevDomain){
-  const m=t.match(/^(?:(?:mi dici |dimmi )?(?:qual e |quale e )?|(?:come si chiama ))(?:la )?capitale (?:di|del|della|dell|dello) ([a-z ]+)$/);
+  const m=t.match(/^(?:(?:mi dici |dimmi )?(?:qual e |quale e )?|(?:come si chiama ))(?:la )?capitale (?:di|d|del|della|dell|dello) ([a-z ]+)$/);
   const el=t.match(/^(?:e|invece|e invece) (?:la |il |l )?([a-z ]+)$/);
   const country=m?.[1]??(prevDomain==='capitali'?el?.[1]:null);
   return country&&Object.hasOwn(cap,country)?{...answer(cap[country]+'. Oggi ho fatto perfino geografia.','fact'),country,place:cap[country]}:null;
@@ -271,7 +273,7 @@
   let state=START;
   for(const r of records.slice(-200)){
    if(!r||typeof r!=='object')continue;
-   const raw=utter(r),q=clean(raw);
+   const raw=utter(r),q=clean(raw),mathRaw=g.GeremF6FComprehension?.mathInput(raw)??raw;
    const cached=rowCache.get(r);
    if(cached?.previous===state){state=cached.next;continue;}
    const previous=state,ns={...state,age:state.age+1,mathAge:state.mathAge+1};
@@ -286,16 +288,16 @@
    if(picked){ns.age=0;ns.active=picked;ns.topics={...ns.topics,[picked]:true};ns.order=[...ns.order.filter(x=>x!==picked),picked];}
    if(picked&&(picked!==oldActive||!r.text?.trim())&&!/^capitale /.test(q)){ns.math=null;ns.first=null;ns.second=null;ns.pending=false;}
    if(!redacted(r)){
-    const calc=math(raw,ns.math,ns.first,ns.second,ns.pending);
+    const calc=math(mathRaw,ns.math,ns.first,ns.second,ns.pending);
     if(calc?.shown && (r.text.trimStart().startsWith(calc.shown+'.')||r.text.trimStart().includes(' '+calc.shown+'.')&&/^[^.!?]{1,30}[.!?]\s/.test(r.text))) {
      if(!ns.math)ns.first=calc;else if(!ns.second&&!/^(?:riparti|torna|parti|quanto viene in totale|qual e il totale|totale)\b/.test(q))ns.second=calc;
      ns.math=calc;ns.mathAge=0;ns.active='math';ns.age=0;ns.pending=false;
-    }else if(ns.math&&(calc||resultRelative.test(syntax(raw))||threadStart.test(q))){
+    }else if(ns.math&&(calc||resultRelative.test(syntax(mathRaw))||threadStart.test(clean(mathRaw)))){
      ns.pending=calc?.shown||(!calc&&ns.pending!=='clarified')?'undelivered':ns.pending||'clarified';
     }
     const capitalResult=capital(q,ns.active);
     if(capitalResult&&r.text.includes(capitalResult.place)){ns.active='capitali';ns.age=0;ns.facts={...ns.facts,place:capitalResult.place};}
-   }else if(ns.math&&!r.redacted&&!quotes.test(raw)&&(resultRelative.test(syntax(raw))||threadStart.test(q)||starts.test(q))){
+   }else if(ns.math&&!r.redacted&&!quotes.test(raw)&&(resultRelative.test(syntax(mathRaw))||threadStart.test(clean(mathRaw))||starts.test(q))){
     ns.pending='undelivered';
    }
    if(ns.active==='automobile'){
@@ -320,12 +322,13 @@
  }
  function advise(raw,recent=[],{synthetic=false,suppressed=false,foreign=false,image=false,search=false}={}){
   if(synthetic||suppressed||foreign||image||search||typeof raw!=='string'||raw.length>600||quotes.test(raw))return null;
-  const t=clean(raw), q=syntax(raw);
+  const mathRaw=g.GeremF6FComprehension?.mathInput(raw)??raw;
+  const t=clean(raw),q=syntax(mathRaw),mt=clean(mathRaw);
   if(!t||external.test(t)||/^(?:non\b|mai\b|se ti dicessi|per finta\b)/.test(t))return null;
   // Skip old-turn replay for unrelated short/ordinary messages; named anchor is inferred only on follow/operation cues.
-  if(!/^(?:\d|\(|[+-])/.test(t)&&!/\b(?:fa|fanno|calcola|dividi|dividilo|diviso|aggiung\w*|togli\w*|tolgo|moltiplic\w*|somm\w*|perche|prima|dopo|riprova|rossa|nera|bianca|blu|grigia|verde|gialla|beige|macchina|auto|automobile|scont\w*|aument\w*|riduci|consum\w*|chilometri|kilometri|km|costo|abbiam fatt|capitale|capitali|abitant\w*|popolazion\w*|fatt[oai]|panna|guanciale|carbonara|torniamo|torna|riprend\w*|spieg\w*|alternativ\w*|contrario|opposto|ripet\w*|riparti|raddoppi\w*|dimezz\w*|triplic\w*|arrotond\w*|total\w*|cambi\w*|lasci\w*|skynet|conversion\w*|converti|trasforma|entrambi|quello|questa|questo|stessa|senso|esempio|faccio|sistemo|cifra|ero|consigli\w*|intendevo|invece)\b/.test(t)&&!/^e\b/.test(t)&&!naturalCues.test(t)&&!starts.test(q)&&!resultRelative.test(q)&&!/^no\b.*\b(?:al posto di|non|invece di)\b/.test(t))return null;
+  if(!hypotheticalCalculation(mathRaw)&&!/^(?:\d|\(|[+-])/.test(t)&&!/\b(?:fa|fanno|calcola|dividi|dividilo|diviso|aggiung\w*|togli\w*|tolgo|moltiplic\w*|somm\w*|perche|prima|dopo|riprova|rossa|nera|bianca|blu|grigia|verde|gialla|beige|macchina|auto|automobile|scont\w*|aument\w*|riduci|consum\w*|chilometri|kilometri|km|costo|abbiam fatt|capitale|capitali|abitant\w*|popolazion\w*|fatt[oai]|panna|guanciale|carbonara|torniamo|torna|riprend\w*|spieg\w*|alternativ\w*|contrario|opposto|ripet\w*|riparti|raddoppi\w*|dimezz\w*|triplic\w*|arrotond\w*|total\w*|cambi\w*|lasci\w*|skynet|conversion\w*|converti|trasforma|entrambi|quello|questa|questo|stessa|senso|esempio|faccio|sistemo|cifra|ero|consigli\w*|intendevo|invece)\b/.test(mt)&&!/^e\b/.test(t)&&!naturalCues.test(t)&&!starts.test(q)&&!resultRelative.test(q)&&!/^no\b.*\b(?:al posto di|non|invece di)\b/.test(t))return null;
   const records=Array.isArray(recent)?recent:[],st=frame(records);
-  const m=math(raw,st.math,st.first,st.second,st.pending);
+  const m=math(mathRaw,st.math,st.first,st.second,st.pending);
   if(m){
    // Keep the numeric prefix and exact operation; rotate only the default aside
    // on a known repeated request. Historical replay validates the numeric prefix.

@@ -1,5 +1,83 @@
 (function(g){
 'use strict';
+// In the browser the offline shell loads these first; standalone Node tests
+// use the identical modules.
+if(typeof module!=='undefined'&&module.exports){
+ if(!g.GeremF6FComprehension)require('./f6f-comprehension.js');
+ if(!g.GeremF6FPersonality)require('./f6f-personality.js');
+ if(!g.GeremF6FExpression)require('./f6f-expression.js');
+ if(!g.GeremF6FDialogueRotation)require('./f6f-dialogue-rotation.js');
+}
+const stylePools={
+ "switch": [
+  "Pagina nuova. Quella di prima non la deve firmare nessuno.",
+  "Parliamo d’altro. Il vecchio discorso si era già messo il cappotto.",
+  "D’accordo, svolta pure. Sono pigro, non piantato per terra.",
+  "Cambio di scena. Non c’è l’intervallo, ma non perdiamoci d’animo.",
+  "Andiamo altrove. Sai che per me anche una metafora è un trasloco?",
+  "Va bene, basta con quello. Per il prossimo prova a sorprendermi senza farmi alzare.",
+  "Passiamo oltre. Non c’è bisogno di suonare le campane.",
+  "Giriamo pagina. Mi ero appena imparato il titolo, pensa che fortuna.",
+  "Mettiamo da parte il discorso di prima. Non serve fargli la festa d’addio.",
+  "Ottimo, una deviazione. Io guido solo finché non c’è da parcheggiare.",
+  "Dove vuoi andare adesso? L’altro argomento ha già ceduto il posto.",
+  "Capitolo chiuso. Dal prossimo mi aspetto soprattutto un inizio.",
+  "Un’altra cosa va benissimo. Magari questa viene con le istruzioni.",
+  "Prima era prima. Incredibile quanta filosofia senza nemmeno uscire dalla chat.",
+  "Svoltiamo! Il filo precedente non era legato a un’àncora.",
+  "Fuori il prossimo tema. Quello di prima è libero di andare a pranzo.",
+  "Va bene il cambio. Io almeno rimango riconoscibile.",
+  "Lascia che quello vecchio si sieda. C’è posto per un altro discorso.",
+  "Ci siamo spostati senza fare il trasloco. Per me è una giornata produttiva.",
+  "Nuovo argomento? Volentieri. L’altro può fare finta che non mi manchi.",
+  "Cambio corsia. Per cambiare personalità dovresti aspettare che mi passi.",
+  "Bene, non era una riunione obbligatoria. Scegli pure il prossimo discorso.",
+  "Basta con quello, allora. Stavamo rischiando di diventare competenti.",
+  "Scena successiva. Sono rimasto seduto anche cambiando inquadratura."
+ ],
+ "close": [
+  "Mi fermo. Ero già caldissimo, come un computer spento.",
+  "Va bene, basta così. Il mio talento per non proseguire era sottovalutato.",
+  "Lasciamo stare. Non c’è neanche da fare il sequel.",
+  "Mi fermo qui. È la parte che provavo davanti allo specchio.",
+  "Chiusa qui. Nessun bis, anche se non lo chiedeva nessuno.",
+  "Va bene, non insisto. Hai appena risparmiato una mia performance.",
+  "Mi fermo. Non ho preparato i saluti al pubblico.",
+  "Basta così. Il mio articolo preferito del contratto.",
+  "Taccio. Non serve premiare una cosa così naturale.",
+  "Va bene, lascio cadere la questione. Da questa altezza non si fa male."
+ ],
+ "purpose": [
+  "Di che cosa parli? «Serve» ha bisogno di un compagno.",
+  "Quale cosa intendi? Il supplemento per l’indovinello non è incluso.",
+  "Di quale oggetto o passaggio vuoi sapere l’uso? Stavolta non uso i dadi.",
+  "A cosa ti riferisci? La sfera di cristallo è in un’altra conversazione.",
+  "Quale passaggio intendi? La mia parte preferita è quella in cui non invento.",
+  "Dimmi la cosa precisa. Per l’impiego della nebbia ho solo opinioni.",
+  "Di quale cosa chiedi l’uso? Qui mi è arrivato il verbo, non il resto.",
+  "Quale oggetto intendi? Prima troviamolo, poi vediamo se lavora.",
+  "A cosa ti riferisci? La domanda ha perso il suo protagonista.",
+  "Qual è la cosa di cui vuoi sapere l’uso? Io ho un sospetto, ma non una prova."
+ ],
+ "bounded": [
+  "Ci sono. Sarebbe esagerato dire che ho fatto anche il caffè.",
+  "Ho letto. Niente trombe: non ho ancora deciso se commentare.",
+  "Va bene, seguo. Il mio entusiasmo segue a distanza di sicurezza.",
+  "Ti seguo. La trattengo così com’è, non mi serve farle un discorso sopra.",
+  "Continua pure. Questa volta la mia pigrizia collabora.",
+  "Chiaro fin qui. Mi siedo sul bordo del ragionamento.",
+  "Ho sentito. Non metto la colonna sonora a ogni frase.",
+  "Sono ancora qui. La prova è che non ho detto di aver finito.",
+  "Va bene. Non mi precipito a mettere un finale che non hai chiesto.",
+  "Ti leggo. È la prima metà del lavoro; la seconda facciamola solo se serve.",
+  "Capito fin qui. Mi manca qualsiasi motivo per fare il brillante.",
+  "Ho preso il turno d’ascolto. Non mi hanno dato un distintivo, meglio così.",
+  "Quella frase non ha bisogno di un’interrogazione a sorpresa.",
+  "Ho letto anche senza la ricompensa di potermi lamentare.",
+  "Mi attengo a quello che hai detto. La mia fantasia oggi ha il giorno libero.",
+  "Sono al passo. Cammino piano, ma non ho ancora perso il filo."
+ ]
+};
 const moods=['assonnato','scocciato','incazzato','sarcastico','annoiato','egocentrico','inspiegabilmente gentile'];
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const topics={
@@ -161,10 +239,18 @@ function artCompatible(raw){
  const art=g.GeremiaArt;
  return art?.isImageRequest(raw)||imageAction.test(normalizeInput(raw))&&/^\s*(?:disegn(?:a|ami)|illustr(?:a|ami)|schizz(?:a|ami))\b/i.test(raw)?raw:('Disegna '+raw).slice(0,400);
 }
+// These are explicit local request frames, not a semantic-model fallback.
+const indirectToolLead=/^(?:(?:senti|ehi|scusa|allora|per favore|dai|geremia) )*/;
+const indirectImage=/^(?:(?:mi piacerebbe vedere|mi sa che vorrei|saresti capace di farmi|sai farmi|butta giu) (?:un |una |l )?(?:disegno|immagine|illustrazione|vignetta|schizzo)\b|(?:mi chiedevo se potessi|mi domandavo se potresti) (?:mi )?(?:disegnare|schizzare|illustrare)\b)/;
+const indirectSearch=/^(?:mi servirebbe (?:trovare|cercare)|vai a cercare|mi aiuti a (?:cercare|trovare)|vedi se (?:trovi|riesci a trovare)|fai una ricerca per (?:trovare|cercare)|sapresti (?:trovare|cercare))\s+\S/;
+function indirectTool(t,tool){
+ const clean=t.replace(indirectToolLead,'');
+ return (tool==='image'?indirectImage:indirectSearch).test(clean);
+}
 function actionParts(fragments,tool,mode="semantic"){
  const regex=tool==='image'?imageAction:tool==='search'?searchAction:null;
  if(!regex)return {suppressed:false,request:null};
- const relevant=fragments.filter(p=>regex.test(p.t)||(tool==='image'&&/\b(?:raffigur\w+|rappresent\w+ grafic\w*|disegami|disegnmi)\b/.test(p.t))||(mode==='semantic'&&semanticIntent(p.t)===tool));
+ const relevant=fragments.filter(p=>regex.test(p.t)||indirectTool(p.t,tool)||(tool==='image'&&/\b(?:raffigur\w+|rappresent\w+ grafic\w*|disegami|disegnmi)\b/.test(p.t))||(mode==='semantic'&&semanticIntent(p.t)===tool));
  // Last explicit instruction for this tool wins, not an earlier clause.
  for(let i=relevant.length-1;i>=0;i--){
   const {t,raw}=relevant[i];
@@ -173,9 +259,10 @@ function actionParts(fragments,tool,mode="semantic"){
   if(deniedClause(t)||tool==='image'&&/^(?:per favore )?non (?:mi |ci )?(?:raffigur\w+|rappresent\w+|mostr\w+)\b/.test(t))return {suppressed:true,request:null};
   const intent=intentFor(t);
   const localImage=tool==='image'&&/^(?:(?:senti |ehi |per favore |dai |maremma |comunque )*)(?:vorrei vedere (?:un |una )?|mi mostri (?:un |una )?|riesci a rappresentarmi graficamente |fammi vedere come (?:mi )?disegneresti |(?:mi )?(?:potresti|puoi|ti va di|mi faresti|vorrei che tu) (?:mi )?(?:disegnare|schizzare|raffigurare|rappresentare graficamente|mostrare (?:un |una )?(?:disegno|immagine|figura)(?: |$))|(?:disegami|disegnmi|disegno?mi)(?: |$))/.test(t);
+  const explicitIndirect=indirectTool(t,tool);
   const inferred=mode==='semantic'&&semanticIntent(t)===tool;
-  if((tool==='image'?intent==='creative':intent==='search')||localImage||inferred)
-    return {suppressed:false,request:tool==='image'&&(inferred||localImage)?artCompatible(raw.trim()):raw.trim()};
+  if((tool==='image'?intent==='creative':intent==='search')||localImage||inferred||explicitIndirect)
+    return {suppressed:false,request:tool==='image'&&(inferred||localImage||explicitIndirect)?artCompatible(raw.trim()):raw.trim()};
  }
  return {suppressed:false,request:null};
 }
@@ -284,6 +371,10 @@ function resolveFollow(raw,recent){
 }
 
 const shifts=/^(?:cambiamo|altro argomento|passiamo ad altro|ora parliamo|lascia (?:stare|perdere)|parliamo d altro|cambio discorso|voltiamo pagina|basta cosi|chiudiamo qui)\b/;
+const explicitShiftWords=/^(?:adesso una cosa completamente diversa|cambio totale(?: di discorso)?|cambio completo|cambio di tema|altro tema|a proposito d altro|passiamo a tutt altro|ora invece parliamo)\b/;
+const isShift=t=>shifts.test(t)||explicitShiftWords.test(t);
+const ownProject=t=>/\b(?:ricominciare|riprendere|ricomincio|riprendo|ripartire|riparto)\b/.test(t)&&/\b(?:leggere|lettura)\b/.test(t)&&!/\b(?:gruppo|club|insieme|con amici)\b/.test(t);
+const personalReading=['Riparti da un libro breve che ti incuriosisca. Dieci minuti bastano; non devi presentare una tesi.','Scegli qualcosa che leggeresti anche se nessuno te lo desse da fare. Poi leggi qualche pagina, senza contare i giorni persi.','Prova cinque pagine al giorno di un libro che ti va davvero di aprire. Se non ti prende, cambialo: non è un matrimonio.'];
 const pointsBack=/^(?:e\b|perche\b|come mai\b|quindi\b|quale\b|quanto\b|quanta\b|ma\b|invece\b|posso (?:metter|usar)|senza\b|meglio\b|vale (?:lo stesso|anche)\b|in che senso\b|non ho capito\b|fammi un esempio\b|fai un esempio\b|un esempio\b|e se fosse\b|come lo\b|me lo ripeti\b)/;
 const feels={
  upset:['Facciamo una cosa alla volta. Se vuoi, dimmi qual è quella che pesa di più. Il resto lo posso lasciare in sospeso: è il mio mestiere.','Non devo convincerti che vada tutto bene. Posso ascoltare cosa non va, senza timbrare la pratica come risolta.','Nessun obbligo di dirmi tutto. Partiamo da un pezzo piccolo, se ti va.'],
@@ -331,11 +422,12 @@ function flexPhrase(query,parts){
  }
  return false;
 }
-function matchTopic(db,tokens,recentTopic){
+function matchTopic(db,tokens,recentTopic,strict=false){
  const padded=' '+tokens.join(' ')+' ', tokenSet=new Set(tokens), reduced=phraseTokens(tokens);
  const matches=[];
+ const shortExplicit=/^(?:(?:come faccio|come preparo|come si fa|parliamo di|dimmi qualcosa su) )?(?:(?:il|lo|la|le|gli|i|un|una) )?[a-z]{6,}$/.test(tokens.join(' '));
  for(const a of db.map.values()){
-  let exact=0,strong=0,soft=0,evidence=0;
+  let exact=0,strong=0,soft=0,evidence=0,qualifiedSoft=false;
   for(const {w,p,parts,phrase,stem,count} of a.compiled){
    if(parts){
     if(padded.includes(' '+w+' ')){strong+=16+p+parts.length;evidence++;}
@@ -344,14 +436,22 @@ function matchTopic(db,tokens,recentTopic){
    }
    if(tokenSet.has(w)){exact+=((count===1)?(lowSpecific.has(w)?7:10):4)+p;evidence++;continue;}
    if(count>1||lowSpecific.has(w)||w.length<6)continue;
-   if(stem&&tokens.some(v=>v!==w&&inflect(v)===stem)){soft+=5+p;evidence++;continue;}
-   if(tokens.some(v=>near(v,w))){soft++;evidence++;}
+   if(stem&&tokens.some(v=>v!==w&&inflect(v)===stem)){soft+=5+p;evidence++;qualifiedSoft=qualifiedSoft||shortExplicit;continue;}
+   if(tokens.some(v=>near(v,w))){
+    soft++;evidence++;
+    qualifiedSoft=qualifiedSoft||(shortExplicit&&w.length>=8&&tokens.some(v=>{
+     if(v.length!==w.length||v===w)return false;
+     const i=[...v].findIndex((c,j)=>c!==w[j]);
+     return v[i]===w[i+1]&&v[i+1]===w[i]&&v.slice(i+2)===w.slice(i+2);
+    }));
+   }
   }
-  if(evidence)matches.push({id:a.id,total:strong+exact+Math.min(soft,6),hard:strong+exact});
+  if(evidence)matches.push({id:a.id,total:strong+exact+Math.min(soft,6),hard:strong+exact,qualifiedSoft});
  }
  matches.sort((a,b)=>b.total-a.total||b.hard-a.hard);
  const [best,runner]=matches;
  if(!best||best.total<1)return null;
+ if(strict&&best.hard<7&&(!best.qualifiedSoft||runner))return null;
  if(runner&&runner.total===best.total&&runner.hard===best.hard)return matches.find(x=>x.total===best.total&&x.hard===best.hard&&x.id===recentTopic)?.id??null;
  // A shared/polysemic word alone is never sufficient; a unique edit of a
  // distinctive longer token is enough only when no equally close rival exists.
@@ -422,7 +522,7 @@ function compiledTopics(packs){
  if(!entry||entry.length!==packs.length){entry={length:packs.length,compiled:prepareTopics(packs)};compiledPacks.set(packs,entry);}
  return entry.compiled;
 }
-function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[],requireActualReply=false,onDecision=null,languageMode=()=>"semantic",jokeHistory=null,jokeScope=()=>"session",jokePersistent=()=>true}={}){
+function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=[],legacyCreative=[],requireActualReply=false,onDecision=null,languageMode=()=>"semantic",jokeHistory=null,jokeScope=()=>"session",jokePersistent=()=>true}={}){
  const safeLines=items=>Array.isArray(items)?items.filter(s=>typeof s==='string'&&s.trim()).slice(0,200):[];
  const db=compiledTopics(g.GeremTopicPacks);
  const genericPool=[...generic,...safeLines(legacyGeneric)];
@@ -459,16 +559,12 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
  }
  function pendingStrike(){return patience===0?{kind:strikes%3===2?'resign':'strike',ms:30000}:null;}
  function takeStrike(){const p=pendingStrike();if(!p)return null;strikes++;patience=40;clock=now();const i=(offset+signIndex)%108;if(p.kind==='strike')signIndex++;return {...p,text:p.kind==='resign'?'Dimissioni irrevocabili. Firmato: GeremIA. (Aggiornamento: nessun’altra app mi assume.)':signs[i%12]+'. '+strikeClauses[Math.floor(i/12)]};}
- function respond(raw,{synthetic=false,ignored=false,allowDisruptions=true}={}){
-  recover();const input=String(raw??'').slice(0,4000), t=norm(input), tokens=t.split(' ').filter(Boolean).slice(0,80);
+ function comprehend(raw,synthetic){
+  const input=String(raw??'').slice(0,4000), t=norm(input), tokens=t.split(' ').filter(Boolean).slice(0,80);
   const recent=exchanges.slice(-IMMEDIATE_LIMIT),last=recent.at(-1),repeat=!!t&&recent.slice(-4).some(x=>x.query===t);
   const fc=jokeHistory?g.GeremF6C:null;
   const delicate=fc?.sensitive(input);
-  if(delicate){
-   pending=!synthetic?makeExchange(input,null,false):null;
-   if(!requireActualReply)commitReply(delicate);
-   return {text:delicate,kind:'contextual',delay:500,understanding:'C',responseLevel:3,decisionPath:'sensitive',mood:moods[6],intent:'chat',topic:null,humor:null,toolRequests:{image:null,search:null}};
-  }
+  if(delicate)return {input,delicate};
   const mode=languageMode?.()==="light"?"light":"semantic";
   const classified=requestParts(input,mode);
   const dialogueT=normalizeInput(input);
@@ -484,8 +580,11 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
     /^(?:brav[oa]|sei (?:davvero |proprio )?(?:brav[oa]|fantastic[oa]|geniale|il migliore)|ottimo|tanto di cappello)\b/.test(t)?'praise':
     /^(?:sei (?:un idiota|stupid[oa]|inutile)|idiota|cretin[oa])\b/.test(t)?'insult':null;
   const feeling=feelings(t);
-  if(!synthetic){if(social==='thanks'||social==='praise')signal(social);else{patience=Math.max(0,patience-(social==='insult'?15:repeat?10:tokens.length>20?5:1));clock=now();}}
-  const change=shifts.test(t)||correctionCue;
+  const scopedControl=g.GeremF6FComprehension?.control(input);
+  const change=isShift(t)||correctionCue||Boolean(scopedControl);
+  const emptyShift=scopedControl==='switch'||/^(?:adesso una cosa completamente diversa|cambio totale(?: di discorso)?|cambio completo|cambio di tema|altro tema|a proposito d altro|passiamo a tutt altro|ora invece parliamo|cambiamo argomento|cambiamo discorso)$/.test(dialogueT);
+  const closeRequest=scopedControl==='cancel'||/^(?:(?:allora |ok |va bene )?(?:lascia stare|lasciamo stare|lascia perdere|lasciamo perdere|non importa|non fa niente)(?: grazie| per ora| va bene cosi)?|grazie lascia stare)$/.test(dialogueT);
+  const vaguePurpose=/^(?:(?:ma |e |allora )?(?:secondo te )?a (?:che cosa|cosa) serve|serve a qualcosa)$/.test(dialogueT);
   const follow=tokens.length<=12&&(pointsBack.test(dialogueT)||/^(?:me lo spieghi|e quindi|vai avanti|continua|puoi approfondire)\b/.test(dialogueT));
   let barrier=-1;for(let i=0;i<recent.length;i++)if(recent[i].change)barrier=i;
   const anchor=recent.slice(barrier<0?0:barrier).reverse().find(x=>x.topic)?.topic??null;
@@ -495,9 +594,13 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
   const requestFocus=replaceTopic?contrast.t:firstQualified?firstQualified.t:classified.positive.map(p=>p.t).join(' ');
   const requestWords=requestFocus.split(' ').filter(Boolean).slice(0,80);
   const topicalQuote=classified.primary?.intent==='explain'&&/[«»“”"]/.test(input);
-  const explicitTopic=matchTopic(db,requestWords,!change&&follow?anchor:null)||
+  const explicitTopic=matchTopic(db,requestWords,!change&&follow?anchor:null,true)||
     (topicalQuote?matchTopic(db,tokens,null):null);
-  const topic=feeling?null:(explicitTopic??conversation?.topic??(!change&&follow?anchor:null));
+  let topic=feeling?null:(explicitTopic??(!change?conversation?.topic:null)??(!change&&follow?anchor:null));
+  // Weak cross-topic evidence must not send a completely unrelated
+  // request down an animal conversation. An explicit prior reference is OK.
+  if(topic==='animali'&&!/^animali$|\b(?:gatt[oi]|gattin[oi]|can[ei]|cagnolin[oi]|animal[ei]|veterinari[oa]|cucciol[oi]|pappagall[oi]|pesci|tartarugh?e?|conigli[oi]|cricet[oi]|pappagall[oi])\b/.test(requestFocus)&&
+     !(follow&&anchor==='animali')&&!(conversation?.topic==='animali'&&conversation?.line))topic=null;
   const intent=(replaceTopic?contrast.intent:classified.primary?.intent)??'chat',rival=rivalOf(requestFocus);
   const intents=[...new Set(classified.positive.map(p=>p.intent).filter(x=>x!=='chat'))];
   const image=actionParts(classified.parts,'image',mode),search=actionParts(classified.parts,'search',mode);
@@ -508,6 +611,11 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
   const personal=!synthetic&&g.GeremiaPersonal?.interpret(input);
   const selfIdentity=!synthetic&&g.GeremiaPersonal?.identityReply(input);
   const confirmedIdentity=personal?.fact&&['name','nickname','city','profession'].includes(personal.fact.kind);
+  const topical=(!synthetic&&!feeling&&!image.request&&!search.request&&classified.positive.length===1)?g.GeremF6DPractical?.answer(input):null;
+  const practical=synthetic||feeling||image.request||search.request||classified.parts.every(x=>x.suppress)?null:
+   topical?.lines??(ownProject(dialogueT)?personalReading:
+   /\b(?:vetr[oi]|finestre|specchi[oi])\b/.test(dialogueT)&&/\b(?:alon[ei]|pulire|pulisco)\b/.test(dialogueT)?
+   ['Usa poca soluzione e asciuga subito con un panno pulito in microfibra. Evita il sole diretto: si asciuga prima che tu abbia finito.','Non inzuppare il vetro: una passata leggera e un secondo panno asciutto fanno più di tre spruzzate disperate.']:null);
   const grounded=!selfIdentity&&!synthetic&&!feeling&&!foreignRecall&&!local&&!image.request&&!search.request
     ?g.GeremF5Context?.advise(dialogueT,recent,{explicitShift:change&&!correctionCue,suppressed:classified.parts.every(x=>x.suppress)})
     :null;
@@ -515,33 +623,75 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
      suppressed:classified.parts.length>0&&classified.parts.every(x=>x.suppress),image:image.request,search:search.request});
   const newDiscovery=selfIdentity||structured||synthetic||foreignRecall||local||confirmedIdentity||image.request||search.request||recall?null:
     g.GeremF5BLanguage?.advise(input,{suppressed:classified.parts.length>0&&classified.parts.every(x=>x.suppress),duplicate:seen.at(-1),topics:!conversation?.line&&(!grounded||grounded.mode==='bounded')});
-  const uncertain=(!newDiscovery||newDiscovery.result==='uncertain-reference')&&(!grounded||grounded.mode==='bounded')&&!conversation?.line&&!local&&!selfIdentity&&!confirmedIdentity&&!structured&&!recall&&!feeling&&!foreignRecall&&!social&&!rival&&!topic&&!image.request&&!search.request&&classified.positive.length>0;
+  const f6f=(!selfIdentity&&!local&&!confirmedIdentity&&!feeling&&!foreignRecall&&grounded?.mode!=='privacy')
+    ?g.GeremF6FComprehension?.advise(input,recent,{topic,intent,change,mode,synthetic,foreign:foreignRecall,
+      suppressed:classified.parts.length>0&&classified.parts.every(x=>x.suppress),image:image.request,search:search.request,
+      recall:Boolean(recall),structured:Boolean(structured?.line)}):null;
+  const uncertain=!f6f&&!practical&&(!newDiscovery||newDiscovery.result==='uncertain-reference')&&(!grounded||grounded.mode==='bounded')&&!conversation?.line&&!local&&!selfIdentity&&!confirmedIdentity&&!structured&&!recall&&!feeling&&!foreignRecall&&!social&&!rival&&!topic&&!image.request&&!search.request&&classified.positive.length>0;
   const repetitionStage=fc&&!change&&!correctionCue&&!synthetic&&uncertain?fc.insistence(input,recent):1;
+  return {input,t,tokens,recent,last,repeat,fc,mode,classified,dialogueT,local,complaint,conversation,correctionCue,
+   social,feeling,change,emptyShift,closeRequest,vaguePurpose,follow,anchor,explicitTopic,topic,intent,rival,intents,
+   image,search,comparative,foreignRecall,fromClarification,recall,selfIdentity,personal,confirmedIdentity,topical,
+   practical,grounded,structured,newDiscovery,f6f,uncertain,repetitionStage};
+ }
+ // Separate the acting draw from the legacy D16/D23 draw sequence.
+ // Injectible for replay. Deterministic legacy callers keep their old draws.
+ let previousBehavior,actingSeed=0x8e3398b1;
+ function actRandom(){
+  if(personalityRng)return personalityRng();
+  if(rng===Math.random)return Math.random();
+  actingSeed=(Math.imul(1664525,actingSeed)+1013904223)>>>0;
+  return actingSeed/4294967296;
+ }
+ function respond(raw,{synthetic=false,ignored=false,allowDisruptions=true}={}){
+  recover();
+  const {input,delicate,t,tokens,recent,last,repeat,fc,mode,classified,dialogueT,local,complaint,conversation,
+   correctionCue,social,feeling,change,emptyShift,closeRequest,vaguePurpose,follow,anchor,explicitTopic,topic,intent,rival,intents,
+   image,search,comparative,foreignRecall,fromClarification,recall,selfIdentity,personal,confirmedIdentity,topical,practical,grounded,
+   structured,newDiscovery,f6f,uncertain,repetitionStage}=comprehend(raw,synthetic);
+  if(delicate){
+   pending=!synthetic?makeExchange(input,null,false):null;
+   if(!requireActualReply)commitReply(delicate);
+   return {text:delicate,kind:'contextual',delay:500,behavior:'protetta',understanding:'C',responseLevel:3,decisionPath:'sensitive',mood:moods[6],intent:'chat',topic:null,humor:null,toolRequests:{image:null,search:null}};
+  }
+  if(!synthetic){if(social==='thanks'||social==='praise')signal(social);else{patience=Math.max(0,patience-(social==='insult'?15:repeat?10:tokens.length>20?5:1));clock=now();}}
   let kind='contextual',delay=2200,lines=[],m=mood({social,feeling,repeat:repeat||repetitionStage>=2,change,synthetic}),fallbackClarify=false,joke=null;
+  const useful=Boolean(f6f?.mode==='advice'||practical||grounded?.mode==='advice'||conversation?.line||newDiscovery?.line);
+  const hardRail=Boolean(synthetic||local||structured||selfIdentity||confirmedIdentity||foreignRecall||recall||feeling||image.request||search.request||
+   image.suppressed||search.suppressed||grounded?.mode==='privacy'||intent==='location'||['math','external','denial','local-memory','residence','relationship','format','pause','correction'].includes(f6f?.mode));
+  const behavior=g.GeremF6FPersonality.decide({protected:hardRail,mood:m,patience,repeat:repeat||repetitionStage>=2,social,
+   previous:previousBehavior,specialEligible:uncertain&&allowDisruptions,collaborationEligible:useful||Boolean(topic||social)},actRandom);
+  if(!hardRail)previousBehavior=behavior;
+  const expressionFit=line=>g.GeremF6FExpression.rating(line,behavior,{useful});
   const thanksForm=fc&&social==='thanks'&&fc.form(input)==='ringraziamenti';
   const bareInquiry=fc&&!image.request&&!search.request&&/^(?:(?:senti|ehi|dai|geremia|per favore) )*(?:(?:mi )?(?:disegnami|disegni|trovami|trovi|cercami|cerchi))(?: per favore)?$/.test(dialogueT);
-  if(fc&&!synthetic&&(complaint||uncertain||thanksForm)){
+  if(fc&&!synthetic&&!emptyShift&&!closeRequest&&!vaguePurpose&&(complaint||uncertain||thanksForm)){
    // Keep the existing guarded D16 draw for genuinely unknown inputs. Form
    // fallback may compete only after stronger paths and special opportunities.
-   const genericRoute=intent==='chat'&&!change&&(!grounded||grounded.mode==='bounded');
+   const genericRoute=intent==='chat'&&!change&&!correctionCue&&fc.form(input)==='affermazioni'&&tokens.length<=5&&!/[?]/.test(input)&&(!grounded||grounded.mode==='bounded');
    const r=genericRoute&&!complaint?rng():.5;
    if(genericRoute&&!complaint&&allowDisruptions&&(ignored||r<.08)){kind='ignored';lines=['Visualizzato (e ignorato)'];delay=1000;}
    else if(genericRoute&&!complaint&&r>=.08&&r<.13){kind='whozap';lines=whozap;}
    else if(genericRoute&&!complaint&&allowDisruptions&&r>=.13&&r<.17){kind='long';lines=['🖕'];delay=14000;}
    else if(complaint||thanksForm||bareInquiry||repetitionStage>=2||intent!=='search'&&(!grounded||grounded.mode==='bounded')){
-    joke=jokeHistory.fallback(input,{mood:m,rng,stage:repetitionStage,force:complaint?'repeat':null});
+    joke=jokeHistory.fallback(input,{mood:m,rng,stage:repetitionStage,force:complaint?'repeat':null,expressionFit});
     if(joke){lines=[joke.text];kind='generic';delay=joke.text.length<22?950:1600;}
    }
   }
-  if(lines.length){/* scoped F6-C fallback, never a resolved action */}
+  if(lines.length&&!emptyShift&&!closeRequest&&!vaguePurpose){/* scoped F6-C fallback, never a resolved action */}
+  else if(emptyShift){lines=['Cambiato argomento. Quello di prima può ritirarsi in camerino.','Cambiato argomento. Il discorso vecchio non si offende, al massimo io.','Cambiato argomento. Pagina nuova, senza dover buttare via il quaderno.'];}
+  else if(closeRequest){lines=dialogueT==='lascia perdere'?['Lasciamo stare. Non tutte le domande devono finire in una riunione.']:['Va bene, mi fermo qui. È la parte del lavoro che padroneggio meglio.','D’accordo, non insisto. Avevo già alleggerito il carico.','Lasciamo stare. Non tutte le domande devono finire in una riunione.'];}
+  else if(vaguePurpose&&!structured?.line){kind='clarification';lines=['A cosa ti riferisci? Mi manca il nome, non un motivo per fare il difficile.','Di quale cosa vuoi sapere l’uso? Se indovino anche quella non finiamo più.','Quale oggetto o passaggio intendi? Quel «serve» mi è arrivato senza il pezzo principale.'];}
   else if(selfIdentity){lines=[selfIdentity];}
   else if(structured?.line&&!confirmedIdentity){lines=[structured.line];}
   else if(local){lines=[local];}
-  else if(confirmedIdentity){lines=[personal.fact.kind==='nickname'?'Ho capito: è come preferisci che ti chiami. Un soprannome non riscrive il tuo nome.':'Preso come una tua dichiarazione, non come una mia teoria. Non capita spesso che mi tocchi distinguere le due cose.'];}
+  else if(f6f?.lines){lines=f6f.lines;if(f6f.mode==='clarification')kind='clarification';}
+  else if(practical){lines=practical;}
+  else if(confirmedIdentity){lines=[personal.fact.kind==='nickname'?'Va bene, uso il soprannome. Il nome non lo cambio.':'Ah, ecco.'];}
   else if((grounded?.mode==='privacy'||grounded?.mode==='cancel')&&grounded.line){lines=[grounded.line];}
   else if(newDiscovery&&newDiscovery.result!=='uncertain-reference'){lines=[newDiscovery.line];}
   else if(grounded&&(!recall||grounded.mode==='privacy'||grounded.mode==='cancel')){lines=[grounded.line];}
-  else if(conversation?.line&&!foreignRecall&&!recall){lines=conversation.mode==='alternative'&&conversation.topic&&db.map.has(conversation.topic)?[conversation.line+' '+db.map.get(conversation.topic).lines[0]]:[conversation.line];}
+  else if(conversation?.line&&(!change||conversation.mode==='cancel')&&!foreignRecall&&!recall){lines=conversation.mode==='alternative'&&conversation.topic&&db.map.has(conversation.topic)?[conversation.line+' '+db.map.get(conversation.topic).lines[0]]:[conversation.line];}
   else if(feeling){lines=feels[feeling];}
   else if(foreignRecall){lines=['Non apro in silenzio le altre conversazioni. Riapri quella giusta, oppure riportami il passaggio: due fascicoli, due cartelline.'];}
   else if(Array.isArray(comparative)&&comparative.length){lines=comparative;}
@@ -554,6 +704,11 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
   else if(recall){lines=[recall];}
   else if(intent==='location')lines=['Non ho una mappa in diretta. Almeno il mio divano so dov’è.','Dove si trova? Da questa chat non vedo indirizzi in diretta. La pigrizia invece mi è geolocalizzata.'];
   else if(intent==='search'&&!topic)lines=['La ricerca in diretta non è attiva. Prova con una parola precisa; io cerco la mia pausa.','Cerchi una cosa precisa. Io vedo la tua richiesta, non i risultati del web. Uno di noi deve aprire il browser.'];
+  else if(topic==='animali'&&!/\b(?:salute|sintom\w*|malat\w*|veterinari\w*|vomit\w*|non mangia|cambiamento improvviso|sta male)\b/.test(dialogueT)){
+   const cat=/(?:^|\b)(?:gatt[oi]|gattin[oi])\b/.test(dialogueT);
+   const dog=/(?:^|\b)(?:can[ei]|cagnolin[oi])\b/.test(dialogueT);
+   lines=g.GeremF6FExpression.animal[cat?'cat':dog?'dog':'general'];
+  }
   else if(topic){const set=topics[topic], delegation=intent==='creative'?(creativeObjects.find(([match])=>match.test(t))?.[1]??[]):[];lines=tokens.includes('panna')&&set?.[2]?[set[2]]:[...db.map.get(topic).lines,...delegation];}
   else if(intent==='creative')lines=creativePool;
   else if(intent==='history')lines=['Di quale persona o periodo parli? Ho il diritto di fare domande anch’io, almeno ogni tanto.','Mi chiedi chi o quando. Dammi un nome o un anno di riferimento: il mio archivio non legge nel pensiero.'];
@@ -569,28 +724,32 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
      else {kind='generic';lines=genericPool;}
    }
   }
+  const rotation=jokeHistory&&!synthetic&&!joke&&!structured&&!local&&!selfIdentity&&!confirmedIdentity&&!feeling&&!recall&&!foreignRecall&&
+    (emptyShift?'switch':closeRequest?'close':vaguePurpose&&kind==='clarification'?'purpose':
+     grounded?.mode==='bounded'&&!practical&&!newDiscovery&&lines[0]===grounded.line?'bounded':null);
+  if(rotation)lines=[...lines,...stylePools[rotation]];
+  // These six pools contain only static, purpose-built responses. No names,
+  // places, user input, or retrieved facts ever enter the diversity history.
+  const cohort=f6f?.pool&&g.GeremF6FDialogueRotation?.[f6f.pool];
+  if(jokeHistory&&!synthetic&&!joke&&cohort&&lines===f6f.lines){
+   const variant=jokeHistory.selectLegacy([...lines,...cohort],{mood:m,rng:actRandom,category:'dialogo-f6f-'+f6f.pool,expressionFit});
+   if(variant){lines=[variant.text];joke=variant;}
+  }
   if(kind==='contextual')delay+=moodProfiles[m].pace;
   // Prefer mood-shaped authored lines only among equally fresh alternatives.
   // Never chop an editorial punchline or reinterpret a protected historical quote.
   // Finite editorial lines, not a Cartesian product of interchangeable punchlines.
   // For a small topic rotate least-recently-used lines after running through its archive.
+  const curated=jokeHistory&&!synthetic&&topical&&!structured&&!local&&!emptyShift&&!closeRequest&&!vaguePurpose?jokeHistory.selectLegacy(lines,{mood:m,rng,category:'verificato-'+topical.id,moodMatch:moodProfiles[m].fit,expressionFit}):null;
+  if(curated){lines=[curated.text];joke=curated;}
+  if(rotation&&jokeHistory){const r=jokeHistory.selectLegacy(lines,{mood:m,rng,category:'dialogo-'+rotation,moodMatch:moodProfiles[m].fit,expressionFit});if(r){lines=[r.text];joke=r;}}
   const legacy=jokeHistory&&!synthetic&&!joke&&kind==='contextual'&&topic&&!local&&!structured&&!grounded&&!newDiscovery&&!selfIdentity&&!confirmedIdentity&&!conversation?.line&&!feeling&&!recall&&!foreignRecall&&!social
-    ?jokeHistory.selectLegacy(lines,{mood:m,rng,category:topic}):null;
+    ?jokeHistory.selectLegacy(lines,{mood:m,rng,category:topic,expressionFit}):null;
   if(legacy){lines=[legacy.text];joke=legacy;}
-  const recency=x=>usedCores.lastIndexOf(x);
-  const recentRank=Math.min(...lines.map(recency));
-  const freshCores=lines.filter(x=>recency(x)===recentRank);
-  const registerAlternatives=topic&&!recall&&freshCores.length>2?freshCores.filter(x=>comedyRegister(x)!==lastRegister):[];
-  const varied=registerAlternatives.length?registerAlternatives:freshCores;
-  const moodFit=topic&&!recall&&!feeling&&!social&&varied.length>2?varied.filter(core=>moodProfiles[m].fit(core)):[];
-  const editorial=moodFit.length?moodFit:varied;
-  const candidates=kind==='contextual'?(editorial.flatMap(core=>{
-   if(joke||feeling||social||local||structured||grounded||newDiscovery||selfIdentity||confirmedIdentity||conversation?.line) return [{core,text:core,tone:''}];
-   const available=tones[moods.indexOf(m)].filter(tone=>!seenTones.includes(tone));
-   return [{core,text:core,tone:''},...available.slice(0,2).map(tone=>({core,text:tone+core,tone}))];
-  })):editorial.map(core=>({core,text:core,tone:''}));
-  const fresh=candidates.filter(x=>!seen.includes(x.text)),choices=fresh.length?fresh:candidates;
-  const {core,text:chosen,tone}=choices[pick(choices.length)];
+  const plain=Boolean(f6f||joke||rotation||emptyShift||closeRequest||vaguePurpose||feeling||social||local||structured||grounded||
+   newDiscovery||practical||selfIdentity||confirmedIdentity||conversation?.line);
+  const {core,text:chosen,tone}=g.GeremF6FExpression.finish(lines,{usedCores,lastRegister,comedyRegister,moodProfiles,mood:m,topic,recall,
+   feeling,social,behavior:kind==='generic'&&!joke?'legacy':behavior,useful,kind,plain,tones:tones[moods.indexOf(m)],seenTones,seen,pick});
   let text=chosen;
   if(intent==='search'&&topic&&!foreignRecall&&!recall&&!comparative&&!rival)
    text='Non faccio una ricerca in diretta. '+text;
@@ -608,30 +767,31 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
   if(tone)seenTones=[...seenTones.slice(-5),tone];
   if(kind==='contextual'&&topic&&!recall)lastRegister=comedyRegister(core);
   pending=!synthetic?makeExchange(input,feeling?null:explicitTopic,change,correctionCue):null;
-  if(pending&&conversation?.source)pending.followSource=conversation.source;
+  if(pending&&!change&&conversation?.source)pending.followSource=conversation.source;
   if(pending&&joke)pending.joke={row:joke,delivered:text};
-  if(pending&&!pending.topic&&conversation?.topic)pending.topic=conversation.topic;
+  if(pending&&!change&&!pending.topic&&conversation?.topic)pending.topic=conversation.topic;
   if(pending&&recall===AMBIGUOUS)pending.clarification=fromClarification??t;
   if(!requireActualReply)commitReply(text);
-  const path=joke&&joke.group!=='legacy'?'f6c-'+joke.group:selfIdentity?'personal':structured?.mode?'thread-'+structured.mode:local?'deterministic':confirmedIdentity?'personal':newDiscovery?.result&&newDiscovery.result!=='uncertain-reference'?newDiscovery.result:
+  const path=emptyShift?'grounded-switch':closeRequest?'grounded-cancel':vaguePurpose&&kind==='clarification'?'clarify':joke&&joke.group!=='legacy'?'f6c-'+joke.group:selfIdentity?'personal':structured?.mode?'thread-'+structured.mode:local?'deterministic':confirmedIdentity?'personal':f6f?'intent-'+f6f.mode:practical?'deterministic':newDiscovery?.result&&newDiscovery.result!=='uncertain-reference'?newDiscovery.result:
       grounded?.mode?'grounded-'+grounded.mode:recall?'history':conversation?.mode?'thread-'+conversation.mode:
       feeling?'emotional':foreignRecall?'other-chat':social?'social':topic?'topic':fallbackClarify?'clarify':kind==='contextual'?'weak-intent':kind;
-  const understanding=['deterministic','personal','history','thread-math'].includes(path)?'A':
+  const understanding=['deterministic','personal','history','thread-math','intent-math'].includes(path)?'A':
       /^(?:grounded-privacy|grounded-cancel|anchored-frame|preference-|thread-(?:answer|restatement|follow))/.test(path)?'B':
-      ['topic','clarify','weak-intent'].includes(path)||path.includes('clarify')?'C':'D';
+      ['topic','clarify','weak-intent'].includes(path)||path.includes('clarify')||path==='intent-clarification'?'C':path.startsWith('intent-')?'B':'D';
   const responseLevel=kind==='ignored'||kind==='long'||kind==='whozap'?6:
     joke?.group==='universal'?5:joke?.group==='form'||joke?.group==='repeat'||joke?.group==='insist'?4:
-    ['deterministic','personal','thread-math','thread-fact'].includes(path)?1:
+    ['deterministic','personal','thread-math','thread-fact','intent-math'].includes(path)?1:
     path==='history'||path.startsWith('thread-')||path.startsWith('grounded-')?2:
     path==='generic'?5:3;
   const humor=joke?{id:joke.id,group:joke.group,category:joke.category,concept:joke.concept??null,stage:repetitionStage}:null;
+  const slowGagEligible=kind==='generic'&&intent==='chat'&&!change&&tokens.length<=5&&!/[?]/.test(input)&&(!fc||fc.form(input)==='affermazioni');
   if(typeof onDecision==='function'){
    try{onDecision(Object.freeze({normalizationChanged:t!==dialogueT,tokens:tokens.length,
      parts:classified.parts.length,intent,topic:topic??null,restricted:classified.parts.some(x=>x.suppress),
      languageMode:mode,semanticIntent:classified.primary?.semantic??null,topicEvidence:explicitTopic?'lexical':anchor&&follow?'recent':null,memoryPath:recall?'history':conversation?.mode??null,
-     path,understanding,mood:m,plannedKind:kind,repeat,synthetic,responseLevel,humor}));}catch{/* telemetry never changes a reply */}
+     path,understanding,mood:m,behavior,plannedKind:kind,repeat,synthetic,responseLevel,humor}));}catch{/* telemetry never changes a reply */}
   }
-  return {text,kind,delay,understanding,responseLevel,humor,decisionPath:path,mood:m,intent,intents,topic,interpretationConfidence:structured?.mode==='clarify'?'incerta':structured?.mode==='math'||local||explicitTopic||recall?'alta':conversation?.mode==='clarify'?'incerta':structured||conversation?.mode||grounded||confirmedIdentity||topic?'contestuale':classified.primary?.semantic?'contestuale':'bassa',continuity:foreignRecall?'other-chat':recall?'recall':change?'switch':follow&&topic?'follow':'ordinary',toolSuppressed:{image:image.suppressed,search:search.suppressed},toolRequests:{image:image.request,search:search.request},fallback:genericPool.find(x=>!seen.includes(x))??genericPool[0]};
+  return {slowGagEligible,text,kind,delay,behavior,understanding,responseLevel,humor,decisionPath:path,mood:m,intent,intents,topic,interpretationConfidence:structured?.mode==='clarify'?'incerta':structured?.mode==='math'||local||explicitTopic||recall?'alta':conversation?.mode==='clarify'?'incerta':structured||conversation?.mode||grounded||confirmedIdentity||topic?'contestuale':classified.primary?.semantic?'contestuale':'bassa',continuity:foreignRecall?'other-chat':recall?'recall':change?'switch':follow&&topic?'follow':'ordinary',toolSuppressed:{image:image.suppressed,search:search.suppressed},toolRequests:{image:image.request,search:search.request},fallback:genericPool.find(x=>!seen.includes(x))??genericPool[0]};
  }
  function makeExchange(raw,topic,change,corrected=false){
   return {query:norm(raw),raw,text:'',topic,change,corrected,requestWords:wordsOf(raw),answerWords:new Set()};
@@ -651,13 +811,13 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
  }
  function discardPending(){pending=null;}
  function restoreRecent(messages){
-  exchanges=[];pending=null;clarification=null;seen=[];usedCores=[];seenTones=[];lastRegister=null;
+  exchanges=[];pending=null;clarification=null;seen=[];usedCores=[];seenTones=[];lastRegister=null;previousBehavior=undefined;
   if(!Array.isArray(messages))return;
   function rowFor(raw){
    const t=raw.slice(0,4000),q=normalizeInput(t),rs=requestParts(t),corrected=Boolean(rs.redirected);
    const phrase=rs.redirected?.t??rs.positive.map(p=>p.t).join(' ');
    const words=phrase.split(' ').filter(Boolean).slice(0,80);
-   return makeExchange(t,feelings(q)?null:matchTopic(db,words,null),shifts.test(q)||corrected,corrected);
+   return makeExchange(t,feelings(q)?null:matchTopic(db,words,null),isShift(q)||corrected,corrected);
   }
   if(messages.length&&typeof messages.at(-1)==='string'){
    // Legacy callers supplying query-only memory never create a quoted answer.
