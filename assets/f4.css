@@ -1,0 +1,28 @@
+.f4-bar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;padding:.5rem .85rem;border-bottom:1px solid #8190a44d;font-size:.81rem;flex-shrink:0}
+.f4-bar strong{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}
+.f4-btn,#pc-block.f4-btn{font:inherit;border:1px solid #8791a5;border-radius:.65rem;background:none;padding:.48rem .7rem;min-height:40px;cursor:pointer}
+.f4-btn:hover,.f4-btn:focus-visible{outline:2px solid #4f78df;outline-offset:1px}
+.f4-btn:disabled{opacity:.55;cursor:not-allowed}
+.f4-dialog{width:min(44rem,94vw);max-height:88dvh;overflow:auto;background:#fff;color:#172135;border:1px solid #8791a5;border-radius:1rem;padding:1rem;margin:auto;overscroll-behavior:contain}
+.dark .f4-dialog{background:#1c2330;color:#e9eef8}
+.f4-dialog::backdrop{background:#0b0f18b9}
+.f4-head,.f4-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.6rem;overflow-wrap:anywhere}
+.f4-head h2{flex:1;font-size:1.2rem;font-weight:700}
+.f4-row p,.f4-row label,.f4-field{min-width:0}
+.f4-field{flex:1;border:1px solid #8791a5;border-radius:.5rem;padding:.45rem;background:transparent;color:inherit;min-height:40px;width:100%}
+.f4-field option{color:#172135;background:#fff}
+.f4-text{margin:.5rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.f4-card{padding:.75rem;border:1px solid #8791a570;border-radius:.75rem;margin:.5rem 0;overflow-wrap:anywhere}
+.f4-card h3{font-weight:bold;margin-bottom:.25rem}
+.f4-card pre{max-height:10rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.f4-status{font-size:.84rem;margin:.35rem 0;min-height:1.2em;overflow-wrap:anywhere}
+.f4-note{border-left:3px solid #4f78df;padding-left:.6rem}
+.f4-dialog a,.f4-bar a{text-decoration:underline}
+@media (max-height:450px){.f4-dialog{max-height:94dvh;padding:.65rem}.f4-bar{padding:.25rem .65rem}.f4-btn{min-height:36px;padding:.3rem .55rem}}
+.f4-crisis{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#050609;color:#f5f6fb;padding:1rem;text-align:center}
+.f4-dialog pre,.f4-dialog code{user-select:text;-webkit-user-select:text}
+#chat-box p{white-space:pre-wrap}
+.f4-parentage{position:fixed;inset:0;pointer-events:none;z-index:60;display:grid;place-items:start center;padding:1rem;background:#05060933;color:white;text-shadow:0 1px 5px #000}
+.f4-btn[hidden],.f4-dialog [hidden]{display:none}
+.f4-bar .f4-status{max-width:100%;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.f4-bar .f4-status[hidden]{display:none}

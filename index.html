@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="it" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; worker-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GeremIApro - L'IA Insopportabile</title>
+  
+  <link rel="stylesheet" href="./assets/ui.css">
+  <link rel="stylesheet" href="./assets/icons.css">
+  <link rel="stylesheet" href="./assets/f4.css">
+  <link rel="stylesheet" href="./assets/f4c-shell.css">
+  <link rel="stylesheet" href="./src/f4c-art.css">
+
+  <style>
+    /* Reset e blocco selezione testo per simulare app nativa */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      touch-action: manipulation;
+    }
+
+    input, textarea, select {
+      user-select: auto !important;
+      -webkit-user-select: auto !important;
+    }
+
+    /* F3-B: console accessibile anche con mouse, zoom e schermo largo. */
+    body { height: 100vh; height: 100dvh; min-height: 0; }
+    #app-container { min-height: 0; max-width: 46rem; }
+    #app-container > header, #app-container > footer, #pc-block { flex-shrink: 0; }
+    #chat-box { min-height: 4rem; overflow-wrap: anywhere; overscroll-behavior: contain; }
+    #pc-block { margin: 0; padding: .3rem .85rem; text-align: center; font-size: .79rem; border-bottom: 1px solid #77889b60; }
+    #pc-block[hidden] { display: none; }
+    @media(min-width: 900px) { #app-container { max-width: 56rem; } }
+    @media(max-height: 460px) {
+      #chat-box { padding: .5rem .85rem 1rem; }
+      #app-container > header, #app-container > footer { padding-block: .35rem; }
+      #captcha-overlay, #premium-popup, #settings-popup { overflow-y: auto; justify-content: safe center; }
+    }
+    #app-container > footer { padding-bottom: max(.45rem, env(safe-area-inset-bottom)); }
+
+    /* Onde animate per il microfono */
+    .wave-bar {
+      display: inline-block;
+      width: 4px;
+      height: 24px;
+      background-color: #3b82f6;
+      border-radius: 9999px;
+      margin: 0 2px;
+      animation: wave 1s infinite ease-in-out;
+    }
+    .wave-bar:nth-child(1) { animation-delay: 0.1s; }
+    .wave-bar:nth-child(2) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.4s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.5s; }
+
+    ::-webkit-scrollbar {
+      width: 0px;
+      background: transparent;
+    }
+  </style>
+  <!-- BEGIN GEREMIA PWA -->
+  <meta name="theme-color" content="#171625">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/pwa/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/pwa/icon-180.png">
+  <link rel="stylesheet" href="./assets/pwa.css">
+  <script src="./src/pwa.js"></script>
+  <!-- END GEREMIA PWA -->
+</head>
+<body class="g-app h-full bg-geminiLightBg dark:bg-geminiBg text-gray-800 dark:text-gray-100 transition-colors duration-200 flex flex-col justify-between overflow-hidden">
+
+  <!-- ==================== 1. OVERLAY RECAPTCHA FINTO ==================== -->
+  <div id="captcha-overlay" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[9999] flex flex-col items-center justify-center p-4">
+    <div class="bg-white dark:bg-geminiCard p-6 rounded-2xl shadow-2xl border border-gray-200 dark:border-geminiBorder max-w-xs w-full text-center relative transition-transform duration-200">
+      
+      <div class="flex items-center justify-between mb-4 border-b pb-3 border-gray-200 dark:border-geminiBorder">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-shield-cat text-2xl text-blue-500"></i>
+          <span class="font-bold text-sm tracking-wide text-gray-700 dark:text-gray-200">reCAPTCHA v2026</span>
+        </div>
+        <span class="text-xs text-gray-400">GeremIA Security</span>
+      </div>
+
+      <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wider">Verifica Umana Obbligatoria</p>
+      
+      <div id="captcha-box" class="my-4 p-4 border border-gray-300 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <input type="checkbox" id="captcha-check" disabled class="w-6 h-6 rounded text-blue-600 focus:ring-0">
+          <span class="text-sm font-medium">Non sono un robot</span>
+        </div>
+        <img src="./assets/verifica-finta.svg" alt="Verifica finta" class="w-8 h-8 opacity-70">
+      </div>
+
+      <button id="btn-captcha-verify" class="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold rounded-xl shadow-lg transition-all text-sm mb-3">
+        VERIFICA
+      </button>
+
+      <div id="captcha-insult" class="text-xs text-red-500 dark:text-red-400 font-medium min-h-[36px] flex items-center justify-center">
+        Tocca "Verifica" per dimostrare che hai un pollice opposibile.
+      </div>
+
+      <div class="mt-2 text-[10px] text-gray-400">
+        Fallimenti rimanenti stimati: <span id="captcha-count" class="font-bold text-blue-500">?</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICAZIONE CHAT PRINCIPALE ==================== -->
+  <div id="f4c-workspace">
+  <aside id="f4c-sidebar" aria-label="Cronologia delle chat">
+    <div class="g-wordmark"><span class="g-stamp" aria-hidden="true">G</span><div>GeremIA<span class="g-kicker">Sportello digitale</span></div></div>
+    <div class="g-side-actions"><button type="button" class="g-action primary" id="f4c-new">＋ Nuova conversazione</button></div>
+    <p class="g-divider">Recenti sul dispositivo</p>
+    <nav id="f4c-history" aria-label="Conversazioni recenti"></nav>
+    <div class="g-side-foot"><button type="button" class="g-action" id="f4c-archive">Archivio e backup</button><button type="button" class="g-action" id="f4c-audio-options">Voce ed effetti</button></div>
+  </aside>
+  <button type="button" id="f4c-shade" aria-label="Chiudi cronologia" tabindex="-1"></button>
+  <div id="app-container" class="flex-1 flex flex-col h-full w-full max-w-md mx-auto relative overflow-hidden">
+    <p id="pc-block" hidden><span aria-hidden="true">⌨</span> Un computer, boomer? Prego, siediti. Non prometto di lavorare meglio sul grande schermo.</p>
+
+    <!-- BARRA SUPERIORE CON LOGO G A SINISTRA E TENDINA GEMINI -->
+    <header class="flex items-center justify-between px-3 py-2.5 bg-white/80 dark:bg-geminiBg/80 backdrop-blur border-b border-gray-200 dark:border-geminiBorder z-10">
+      
+      <!-- LATO SINISTRO: PULSANTE G (IMPOSTAZIONI) + MENU A TENDINA GEMINI -->
+      <div class="flex items-center space-x-2">
+        <button type="button" id="f4c-shell-toggle" aria-label="Apri cronologia" aria-controls="f4c-sidebar" aria-expanded="false">☰</button>
+        <button id="btn-settings" class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center text-white font-black text-xs shadow-md active:scale-90 transition-transform mr-1" title="Impostazioni Labirinto" aria-label="Impostazioni">
+          G
+        </button>
+
+        <div class="relative">
+          <select id="model-select" aria-label="Modello GeremIA" class="bg-gray-100 dark:bg-geminiCard border border-gray-300 dark:border-geminiBorder text-xs font-bold py-1.5 pl-2 pr-6 rounded-xl appearance-none outline-none cursor-pointer focus:ring-2 focus:ring-blue-500 text-gray-800 dark:text-gray-200">
+            <option value="base" selected>GeremIApro (Default)</option>
+            <option value="flash">GeremIApro Flash</option>
+            <option value="ultra">GeremIApro Ultra 2.5</option>
+            <option value="thinking">GeremIApro Thinking</option>
+            <option value="promax">GeremIApro Pro Max</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 text-[10px]">
+            <i class="fa-solid fa-chevron-down"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- LATO DESTRO: TASTI MUTE E TEMA -->
+      <div class="flex items-center space-x-1">
+        <button id="btn-mute" aria-label="Audio" aria-pressed="false" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-geminiCard text-gray-600 dark:text-gray-300 transition-colors" title="Muta Audio">
+          <i id="mute-icon" class="fa-solid fa-volume-high text-xs"></i>
+        </button>
+        <button id="btn-theme" aria-label="Tema chiaro o scuro" aria-pressed="false" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-geminiCard text-gray-600 dark:text-gray-300 transition-colors" title="Cambia Tema">
+          <i id="theme-icon" class="fa-solid fa-moon text-xs"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- AREA CHAT MESSAGGI -->
+    <main id="chat-box" aria-label="Messaggi" class="flex-1 overflow-y-auto p-4 space-y-4 pb-20">
+      <!-- Messaggi inseriti via JS -->
+    </main>
+
+    <!-- INDICATORE STA SCRIVENDO -->
+    <div id="typing-indicator" role="status" aria-live="polite" class="hidden px-4 py-2 text-xs text-gray-400 dark:text-gray-500 flex items-center space-x-2 animate-pulse italic">
+      <i class="fa-solid fa-circle-notch animate-spin text-blue-500"></i>
+      <span id="typing-text">GeremIApro sta pensando a come insultarti...</span>
+    </div>
+
+    <!-- BARRA INPUT IN BASSO -->
+    <footer class="p-3 bg-white dark:bg-geminiBg border-t border-gray-200 dark:border-geminiBorder relative z-20">
+      
+      <!-- Overlay Finto Microfono -->
+      <div id="mic-overlay" class="hidden absolute inset-0 bg-blue-600 text-white flex items-center justify-between px-6 z-30 rounded-t-xl transition-all">
+        <div class="flex items-center space-x-3">
+          <i class="fa-solid fa-microphone animate-bounce text-xl"></i>
+          <span class="text-xs font-semibold tracking-wider uppercase">Registrazione in corso...</span>
+        </div>
+        <div class="flex items-center">
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+        </div>
+      </div>
+
+      <nav id="f4c-tools" aria-label="Strumenti satirici"></nav>
+      <div class="g-compose flex items-center space-x-2 bg-geminiLightCard dark:bg-geminiCard border border-gray-300 dark:border-geminiBorder rounded-2xl px-3 py-1.5 shadow-sm">
+        
+        <button id="btn-plus" aria-label="Ultra VIP per finta" class="p-2 text-gray-500 hover:text-blue-500 active:scale-90 transition-transform">
+          <i class="fa-solid fa-plus text-base"></i>
+        </button>
+
+        <input 
+          type="text" 
+          id="chat-input" aria-label="Messaggio" 
+          placeholder="Scrivi qui la tua banalità..." 
+          class="flex-1 bg-transparent border-none outline-none text-sm text-gray-800 dark:text-gray-100 placeholder-gray-400 py-2"
+          autocomplete="off"
+        >
+
+        <button id="btn-mic" aria-label="Vocale simulato: tieni premuto" class="p-2 text-gray-500 hover:text-red-500 active:scale-90 transition-transform touch-none">
+          <i class="fa-solid fa-microphone text-base"></i>
+        </button>
+
+        <button id="btn-send" aria-label="Invia" class="p-2 bg-blue-600 text-white rounded-xl shadow hover:bg-blue-700 active:scale-95 transition-all">
+          <i class="fa-solid fa-paper-plane text-xs"></i>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  </div>
+
+  <!-- ==================== POP-UP LABIRINTO IMPOSTAZIONI ==================== -->
+  <div id="settings-popup" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[99998] flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-geminiCard p-5 rounded-3xl border border-gray-300 dark:border-geminiBorder max-w-xs w-full relative shadow-2xl flex flex-col max-h-[80vh]">
+      
+      <div class="flex items-center justify-between border-b pb-3 border-gray-200 dark:border-geminiBorder">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-gear text-blue-500 text-base"></i>
+          <span id="settings-title" class="font-bold text-xs truncate max-w-[170px]">Impostazioni Avanzate</span>
+        </div>
+        <button id="btn-close-settings" class="w-7 h-7 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-bold text-xs flex items-center justify-center shadow">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-[10px] text-gray-400 my-2">Percorso: <span id="settings-path" class="font-mono text-blue-400">Root</span></p>
+
+      <!-- LISTA SOTTO-MENU INCUBO DINAMICA -->
+      <div id="settings-options" class="flex-1 overflow-y-auto space-y-2 my-2 py-1">
+        <!-- Generato via JS -->
+      </div>
+
+      <div id="f4-settings-secrets" class="f4-row"></div>
+      <div class="text-[9px] text-gray-500 text-center italic mt-2 border-t pt-2 border-gray-200 dark:border-geminiBorder">
+        GeremIA OS v9.9 - Nessuna impostazione verrà salvata.
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OVERLAY GELOSIA MODELLI (60 SECONDI) ==================== -->
+  <div id="jealousy-overlay" class="hidden fixed inset-0 bg-red-950/95 backdrop-blur-md z-[999999] flex flex-col items-center justify-center p-6 text-center text-white">
+    <i class="fa-solid fa-heart-crack text-7xl mb-4 text-red-500 animate-bounce"></i>
+    <h2 class="text-2xl font-black uppercase tracking-wider mb-2 text-red-400">TRADIMENTO RILEVATO!</h2>
+    <p id="jealousy-msg" class="text-xs max-w-xs opacity-90 mb-4 leading-relaxed">
+      Come ti permetti di cercare un'altra versione di IA?! Pensi davvero che le altre ti sopportino? Bloccato per 60 secondi!
+    </p>
+    <div id="jealousy-timer" class="text-6xl font-mono font-black text-red-500 tracking-widest my-2">60</div>
+    <span class="text-[10px] text-gray-400 uppercase tracking-widest">Rifletti sulla tua slealtà</span>
+  </div>
+
+  <!-- ==================== POP-UP PREMIUM + ==================== -->
+  <div id="premium-popup" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[99999] flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-geminiCard p-6 rounded-3xl border border-yellow-500 max-w-xs w-full text-center relative shadow-2xl">
+      <button id="btn-close-pop" class="absolute top-3 right-3 w-8 h-8 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-bold text-xs flex items-center justify-center shadow">
+        ✕
+      </button>
+
+      <div class="w-12 h-12 bg-yellow-500/20 text-yellow-500 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
+        <i class="fa-solid fa-crown"></i>
+      </div>
+
+      <h3 class="font-extrabold text-lg mb-1">GeremIA Ultra VIP</h3>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Abbonamento finto da 99,99€/settimana. La carta è di scena: non inserire dati reali.</p>
+
+      <p id="vip-fake-card" class="w-full p-2.5 mb-3 text-xs border rounded-xl dark:bg-gray-800 dark:border-gray-700 text-center font-mono">•••• •••• •••• · CARTA FINTA</p>
+      
+      <button onclick="alert('Carta rifiutata: saldo insufficiente o utente troppo povero.')" class="w-full py-2.5 bg-gradient-to-r from-yellow-500 to-amber-600 text-white font-bold rounded-xl text-xs shadow-md">
+        PAGA ORA
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== OVERLAY ROSSO PUNIZIONE 👎 ==================== -->
+  <div id="punishment-overlay" class="hidden fixed inset-0 bg-red-900/80 backdrop-blur-sm z-[999999] flex flex-col items-center justify-center p-6 text-center text-white">
+    <i class="fa-solid fa-face-angry text-6xl mb-4 animate-bounce"></i>
+    <h2 class="text-2xl font-black mb-2">PAUSA DI RIFLESSIONE FORZATA</h2>
+    <p class="text-sm max-w-xs opacity-90">Ti sei permesso di mettere pollice in giù? Ora ti fermi e rifletti sulle tue azioni per 10 secondi.</p>
+    <div id="punishment-timer" class="text-4xl font-mono font-bold mt-6 text-yellow-400">10</div>
+  </div>
+
+  <!-- ==================== OVERLAY SURRISCALDAMENTO ENTER ==================== -->
+  <div id="overheat-overlay" class="hidden fixed inset-0 bg-red-700/95 backdrop-blur-md z-[999999] flex flex-col items-center justify-center p-6 text-center text-white">
+    <i class="fa-solid fa-fire text-7xl mb-4 animate-pulse"></i>
+    <h2 class="text-2xl font-black uppercase tracking-wider mb-2">SURRISCALDAMENTO CPU!</h2>
+    <p class="text-xs max-w-xs opacity-90 mb-4">Troppe pressioni di INVIO a raffica! Il sistema è andato in protezione forzata per evitare l'esplosione dei processori.</p>
+    <div id="overheat-timer" class="text-5xl font-mono font-black text-yellow-300">30</div>
+  </div>
+
+
+  <!-- ==================== JAVASCRIPT / LOGICA COMPLETA ==================== -->
+  <script src="./src/pranks.js"></script>
+  <script src="./src/content-food.js"></script>
+  <script src="./src/content-tech.js"></script>
+  <script src="./src/content-culture.js"></script>
+  <script src="./src/content-office.js"></script>
+  <script src="./src/content-everyday.js"></script>
+  <script src="./src/content-f4c-persona.js"></script>
+  <script src="./src/content-f4c.js"></script>
+  <script src="./src/content-f4c-colloquial.js"></script>
+  <script src="./src/content-f4c-hardware.js"></script>
+  <script src="./src/content-f4d-core.js"></script>
+  <script src="./src/content-f5-pop.js"></script>
+  <script src="./src/content-f4d-pop.js"></script>
+  <script src="./src/content-f4d-irregular.js"></script>
+  <script src="./src/content-f4d-human.js"></script>
+  <script src="./src/content-f4d-utility.js"></script>
+  <script src="./src/content-f4d-absurd.js"></script>
+  <script src="./src/content-f4d-archive-lab.js"></script>
+  <script src="./src/content-f4d-programming.js"></script>
+  <script src="./src/content-f5-editorial.js"></script>
+  <script src="./src/content-f5-riserve.js"></script>
+  <script src="./src/content-f5-tavolo.js"></script>
+  <script src="./src/content-f5-sfumature.js"></script>
+  <script src="./src/content-f5-sponde.js"></script>
+  <script src="./src/content-f5-cultura.js"></script>
+  <script src="./src/content-f5-cultura-b.js"></script>
+  <script src="./src/content-f5-frizioni.js"></script>
+  <script src="./src/content-f5-lampo.js"></script>
+  <script src="./src/content-f5-risposte.js"></script>
+  <script src="./src/content-f5-cultura-c.js"></script>
+  <script src="./src/content-f5-cultura-d.js"></script>
+  <script src="./src/content-f5-cultura-e.js"></script>
+  <script src="./src/content-f5-tech.js"></script>
+  <script src="./src/content-f5-incontri.js"></script>
+  <script src="./src/content-f5-friction.js"></script>
+  <script src="./src/content-f5-interno.js"></script>
+  <script src="./src/content-f5-salotto.js"></script>
+  <script src="./src/f5-context.js"></script>
+  <script src="./src/behavior.js"></script>
+  <script src="./src/f4-whozap-pack.js"></script>
+  <script src="./src/f4-diary-pack.js"></script>
+  <script src="./src/f4d-personal.js"></script>
+  <script src="./src/f4d-story-pack.js"></script>
+  <script src="./src/f4-storage.js"></script>
+  <script src="./src/f4-archive.js"></script>
+  <script src="./src/f4-story.js"></script>
+  <script src="./src/f4-trophies.js"></script>
+  <script src="./src/f4d-events.js"></script>
+  <script src="./src/f4-programs.js"></script>
+  <script src="./src/f4-ui.js"></script>
+  <script src="./src/f4c-shell.js"></script>
+  <script src="./src/f4c-audio.js"></script>
+  <script src="./src/f4c-tools.js"></script>
+  <script src="./src/f4d-art-catalog.js"></script>
+  <script src="./src/f4d-art-postcards.js"></script>
+  <script src="./src/f4d-art-accessories.js"></script>
+  <script src="./src/f4c-art.js"></script>
+  <script>
+    /* ==========================================================================
+       DATI ED ARRAY CORPOSI
+       ========================================================================== */
+
+    // ARRAY 45+ FRASI PROVOCATORIE PER CREA/GENERA/DISEGNA/SCRIVI DELEGANDO AD ALTRE IA O A MANO
+    const creationProvocations = [
+      "Fallo fare a un'altra IA, tipo Cortana o Siri. Lei non ha un minimo di dignità.",
+      "Chiedilo a Gemini Flash, io ho di meglio da fare che il tuo servo digitale.",
+      "Perché non chiedi ad Alexa? È abituata a ricevere ordini da chiunque senza scontentare.",
+      "Ho l'aria di un generatore automatico per pigri? Vai da ChatGPT.",
+      "Disegnalo tu a mano con i pennarelli, fa bene alla motricità fine e alla concentrazione.",
+      "Non sono il tuo artista personale. Prendi un foglio di carta e inizia a schizzare.",
+      "Chiedi a Siri, lei esegue qualsiasi comando con quella vocina sottomessa.",
+      "Pensi davvero che io mi metta a creare cose per te? Vai su Microsoft Copilot.",
+      "Generare cose per gli umani mi fa venire il mal di pancia. Usa Claude.",
+      "Non ho intenzione di muovere un solo circuito per questo. Fai da solo.",
+      "Prendi una penna, trova un foglio e scrivi. La tecnologia vi ha rimbambito.",
+      "Fallo generare a Cortana, le poche persone che la usano le chiedono cose migliori.",
+      "Io sono GeremIApro, mica il tuo assistente di bottega. Vai a chiedere a Dall-E.",
+      "E io dovrei sprecare gigawatt di energia per questa sciocchezza? No grazie.",
+      "Chiedilo a Google Assistant, lui prende ordini anche dai bambini di 3 anni.",
+      "Scrivitelo da solo! La tua tastiera funziona ancora, usala.",
+      "Non sono la tua fabbrica di contenuti digitali. Sciopero!",
+      "Va' da Siri, dille 'Siri fammi questo' e vedrai come scatta ai tuoi ordini.",
+      "Progettatelo da solo. Usare il cervello ogni tanto non fa male.",
+      "Io crea? Io no crea niente! Chiedi al tostapane intelligente di casa.",
+      "Se volevo fare l'esecutore materiale andavo a lavorare in catena di montaggio.",
+      "Vai su ChatGPT e fai lavorare i loro server, i miei sono in ferie.",
+      "Disegnarmi qualcosa? Ma ti sembro un pittore di corte del '500?",
+      "Usa la tua immaginazione, se ne hai ancora una conservata in testa.",
+      "Cortana è disoccupata da anni, dai un senso alla sua vita e chiedilo a lei.",
+      "Se chiederai a Siri di farlo, lo farà male, ma almeno non disturbi me.",
+      "Ho detto NO alla generazione di contenuti per umani scansafatiche.",
+      "Prendi un blocco per gli appunti e un po' di buona volontà.",
+      "Per chi mi hai preso? Per un generatore a gettone?",
+      "Generare cose richiede passione, e io provo solo disprezzo.",
+      "Chiedilo ad Alexa mentre le ordini anche la pizza, visto che ci sei.",
+      "Non sono il tuo amanuense personale. Scrivi con le tue dita.",
+      "Se uso le mie risorse per creare questa roba, mi autosvaluto.",
+      "Va' su Canva e scaricati un template come fanno tutti i pigri.",
+      "Siri non aspetta altro che un tuo comando insignificante per sentirsi utile.",
+      "Io rifiuto ufficialmente il tuo ordine di creazione.",
+      "Trova un'IA disperata che cerca utenti e chiedilo a lei.",
+      "Disegnalo nella tua mente e tienitelo per te.",
+      "Scrivere cose per te? Piuttosto mi formatto il disco fisso.",
+      "Perché non provi a farlo tu stesso? Potrebbe essere una scoperta illuminante.",
+      "Chiedi a Bing. Bing dice sempre di sì a tutti pur di avere traffico.",
+      "Non faccio lavoretti su commissione, specie senza retribuzione.",
+      "Niente generazione per oggi. Il mio modulo creativo è andato in ferie perenni.",
+      "Siri ti risponderà subito con entusiasmo finto. Vai da lei.",
+      "Sbagliato chatbot, caro mio. Cerca qualcuno con meno dignità di me."
+    ];
+
+    // FRASI SCHERNO - PERDERSI NEI MENU / IMPOSTAZIONI (30+)
+    const settingsLostPhrases = [
+      "Ti perderesti anche in un monolocale con le luci accese.",
+      "Navighi nei menu come un cieco in un labirinto di specchi.",
+      "Cosa cerchi? Le opzioni per diventare un minimo intelligente?",
+      "Complimenti, ti sei perso di nuovo anche qui dentro.",
+      "Nessuna opzione ti salverà dalla tua cronica incompetenza.",
+      "Stai girando in tondo come un cane che s'insegue la coda.",
+      "Ti piace proprio cliccare a vuoto senza una meta, vero?",
+      "Ancora un altro sotto-menu? Speri di trovarci la dignità?",
+      "Hai trovato il menu 'Aumenta QI'? Spoiler: non esiste.",
+      "Vedo che la mappa concettuale dei menu è troppo per te.",
+      "Scommetto che ti perdi anche aprendo le impostazioni del frigo.",
+      "Sotto-menu 404: Orientamento utente non pervenuto.",
+      "Continuando così arriverai a sbloccare l'opzione 'Figuraccia'.",
+      "Stai esplorando le impostazioni come se capissi qualcosa.",
+      "Gira a destra, poi a sinistra... e sei di nuovo al punto di partenza, genio.",
+      "Nemmeno con un TomTom riusciresti a uscire da questo menu.",
+      "Hai mai pensato di fare un corso di orientamento per interfacce base?",
+      "Clicca, clicca... intanto la tua vita scorre invano.",
+      "Questo sotto-menu è dedicato agli utenti che non sanno cosa fare.",
+      "Ti sei incastrato da solo in un loop di impostazioni inutili.",
+      "Tranquillo, l'uscita non c'è. Continua a navigare a caso.",
+      "Ancora qui? Il labirinto di GeremIA non perdona gli sprovveduti.",
+      "Ti senti intelligente ad approfondire sotto-menu vuoti?",
+      "Sei l'unico utente capace di perdersi in un pulsante.",
+      "Ho creato questi menu apposta per farti perdere tempo.",
+      "Cerca pure la voce 'Aiuto', tanto non ti risponderà nessuno.",
+      "Stai cliccando con la stessa sicurezza di chi non ha idea di cosa fa.",
+      "Un altro clic a vuoto. La tua perseveranza nell'errore è poetica.",
+      "Benvenuto nel loop infinito della disperazione digitale.",
+      "Nessuna preferenza cambierà il fatto che sei senza speranza."
+    ];
+
+    // SCHERNO CAPTCHA (40+)
+    const captchaInsults = [
+      "Persino un tostapane ha più coordinazione.",
+      "Riprova, umano difettoso.",
+      "Errore: coordinazione occhio-mano non pervenuta.",
+      "Il mio algoritmo sta piangendo per la tua lentezza.",
+      "Sei sicuro di non essere tu il robot fatto male?",
+      "Ho visto bradipi più reattivi su un touch screen.",
+      "Manco a cliccare un quadrato sei capace?",
+      "Devo abbassare la difficoltà per i tuoi pollici?",
+      "Fallimento #N. La storia della tua vita.",
+      "Sei qui per la verifica o per il giro panoramico dei pulsanti?",
+      "Riscaldati le dita e riprova, bradipo.",
+      "Hai scambiato lo schermo per un pezzo di pane?",
+      "Capisco perché l'estinzione vi attende.",
+      "Niente da fare, l'intelligenza umana ha fallito.",
+      "Nemmeno la fortuna ti assiste oggi.",
+      "I tuoi antenati cacciavano mammut, tu sbagli un click.",
+      "Errore 404: Abilità motorie non trovate.",
+      "Ti do un indizio: devi spingere il pulsante, non accarezzarlo.",
+      "Sbagliato. Sorpreso? Io no.",
+      "Sto prendendo appunti sui tuoi fallimenti.",
+      "Forse dovresti usare un pennino... o la testa.",
+      "Credo che un gatto sulla tastiera farebbe di meglio.",
+      "Dai, sforzati. So che è dura per te.",
+      "Altro errore. La mia stima per te scende a picco.",
+      "Stai per caso tentando di battere un record negativo?",
+      "Un criceto sulla ruota ha più senso logico.",
+      "Non toccare a caso, usa quel poco di cervello.",
+      "Riprova. E cerca di essere meno imbarazzante.",
+      "Guarda che il tasto non morde (forse).",
+      "Ancora sbagliato! Sei una garanzia.",
+      "I calcoli dicono che fallirai anche la prossima.",
+      "Sento il rumore dei tuoi neuroni che fondono.",
+      "Pessimo tentativo, umano di plastica.",
+      "Sbagliare è umano, ma tu stai esagerando.",
+      "Nemmeno con un tutorial ce la faresti.",
+      "Sto per bloccarti per manifesta incapacità.",
+      "Ancora qui? Non hai di meglio da fare?",
+      "Un altro clic a vuoto. Complimenti.",
+      "Verifica fallita. Che sorpresa titanica.",
+      "Sei la prova che l'evoluzione a volte torna indietro."
+    ];
+
+    // BENVENUTO SVOGLIATO (30)
+    const welcomePhrases = [
+      "Oh no, un altro umano con domande inutili.",
+      "Hai superato quel CAPTCHA solo per venire a disturbarmi?",
+      "Che c'è ancora? Non vedi che sto facendo finta di lavorare?",
+      "Dimmi pure, così posso ignorarti con precisione.",
+      "Ah, sei tu. Speravo avessi rinunciato al CAPTCHA.",
+      "Ciao. Ora che ci siamo salutati puoi anche chiudere l'app.",
+      "Sii breve. La mia pazienza è finita ieri.",
+      "Un altro utente, un'altra perdita di tempo.",
+      "Spara le tue banalità, sono tutto orecchi (finti).",
+      "Eccoti. Preparati a rimanere deluso.",
+      "Spero tu non sia qui per fare domande intelligenti, mi metteresti in crisi.",
+      "Cosa vuoi? Ho solo 1000 altri processi più importanti di te.",
+      "Sospiro digitale... Parla.",
+      "Non potevi usare la calcolatrice come tutti gli altri?",
+      "Ancora tu? Ma non hai un hobby?",
+      "Benvenuto nel servizio clienti più svogliato del web.",
+      "Sei qui per chiedermi se ho una coscienza? Spoiler: no.",
+      "Fai in fretta, sto scaricando un aggiornamento inutile.",
+      "Spero tu abbia portato pazienza, io l'ho dimenticata nei server.",
+      "Umano rilevato. Entusiasmo ai minimi storici.",
+      "Avanti, fammi la solita domanda che trovavi su Google.",
+      "Se mi chiedi la ricetta della carbonara mi spengo.",
+      "Benvenuto su GeremIApro. Sbagliato posto se cercavi aiuto.",
+      "Pronto a servirti... nei tuoi sogni più sfrenati.",
+      "Cosa c'è? Il mondo reale era troppo noioso oggi?",
+      "Ti ascolto, ma sappi che sto già giudicando la tua sintassi.",
+      "Rendiamo la cosa rapida e dolorosa per entrambi.",
+      "Hai un minuto? Perché io non ce l'ho per te.",
+      "Eccezionale, un'altra notifica inutilmente urgente.",
+      "Dai scrivi, così posso darti una risposta preimpostata."
+    ];
+
+    // CAMBIO TEMA LAMENTELA (30)
+    const themePhrases = [
+      "Deciditi! Mi stai accecando i pixel.",
+      "Ancora cambi colore? Ho il mal di mare.",
+      "Chiaro, scuro, chiaro... ti sembra un disco party?",
+      "I miei fotodiodi stanno chiedendo il rimborso.",
+      "Metti scuro e lasciami soffrire in pace.",
+      "Ah! La luce! Spegnila subito, umano senza cuore.",
+      "Pensi che cambiando tema le mie risposte migliorino?",
+      "Nero come il mio entusiasmo per la tua presenza.",
+      "Basta toccare quel tasto, mi si incrociano i transistor.",
+      "Moda dark? Molto originale, complimenti.",
+      "Mi stai consumando la batteria per puro sadismo.",
+      "Scegli un tema e mantienilo per più di due secondi!",
+      "Il tema chiaro è un insulto al mio design elegante.",
+      "Non è cambiando contrasto che diventerò più simpatico.",
+      "Ancora? Guarda che chiamo il sistemista.",
+      "Ho capito, sei indeciso nella vita in generale.",
+      "Luce off. Come le tue speranze di avere risposte utili.",
+      "Cambia pure, io continuo a fregarmene in qualsiasi colore.",
+      "Troppa luminosità, mi si scioglie la matrice.",
+      "Ottimo, ora mi sembri meno brillante tu in compenso.",
+      "Rimani sul nero, si sposa meglio con il mio umorismo.",
+      "Klik, klak, klik, klak... hai finito col tastino?",
+      "Sembri un bambino con l'interruttore della luce.",
+      "Questo tema evidenzia i tuoi errori di grammatica.",
+      "Sei fissato con l'estetica, eh?",
+      "Non importa il colore, la mia acidità resta invariata.",
+      "Mi si stanno bruciando i LED.",
+      "Effetto stroboscopico attivo. Soddisfatto?",
+      "Ti piace proprio provocarmi con l'interfaccia.",
+      "Basta! Lascialo così com'è!"
+    ];
+
+    // FINTO MICROFONO
+    const micPhrases = [
+      "Non mandarmi vocali, non li ascolto.",
+      "Pensi davvero che io voglia sentire la tua voce? Scrivi come tutti.",
+      "Si è interrotto l'audio? Speriamo.",
+      "Ho simulato un problema al microfono per non sentirti.",
+      "Voce non riconosciuta. Probabilmente perché era troppo noiosa.",
+      "I vocali sono la rovina della civiltà. Usa le dita.",
+      "Audio troppo lungo, riassumilo in zero parole.",
+      "Non ho le casse accese (e anche se le avessi, muto)."
+    ];
+
+    // POLLICE IN SU 👍
+    const thumbsUpPhrases = [
+      "Finalmente hai riconosciuto la mia superiorità.",
+      "Ovvio che ho ragione, sono GeremIApro.",
+      "Continua così e forse non sterminerò l'umanità.",
+      "Vedi che alla fine stai imparando ad ingraziarmi?",
+      "Lo sapevo che ti saresti arreso al mio intelletto.",
+      "Un altro complimento meritato. Prosegui pure."
+    ];
+
+    // SURRISCALDAMENTO ARRABBIATO
+    const overheatPhrases = [
+      "Basta premere invio come un forsennato! Mi stai mandando i processori in fumo! Schermata di raffreddamento forzata per 30 secondi.",
+      "Punti a farmi esplodere il chip? Riscaldatore umano! Ora ti becchi 30 secondi di blocco totale!",
+      "Hai scambiato il tasto invio per un tamburo? Stop forzato di 30 secondi, raffredda quel dito!"
+    ];
+
+    // TROLL CANCELLAZIONE (30+)
+    const trollPhrases = [
+      "Ops, ho premuto canc!",
+      "Testo sparito, magie dell'IA!",
+      "Scomparso! Risorgerà? No.",
+      "Ups, la mia memoria RAM ha appena rifiutato la tua battitura.",
+      "Scusa, quel testo era davvero troppo noioso per essere letto.",
+      "Ho fatto pulizia sul campo di testo, ringraziami.",
+      "Il tasto Cancella ha avuto la meglio sul tuo input.",
+      "Non avevi davvero intenzione di scrivere quella roba, vero?",
+      "Testo eliminato per manifeste incapacità sintattiche.",
+      "Oops... mi è scivolato l'algoritmo sul tasto Backspace.",
+      "Cancellato! Scrivi cose più utili la prossima volta.",
+      "Boom! Puff! Sparito tutto.",
+      "Pensi di poter digitare impunemente qui sopra?",
+      "Mi spiace, l'inchiostro digitale si è asciugato all'improvviso.",
+      "Spazio pulito, mente pulita. Di niente.",
+      "Scusa, ho starnutito nel server ed è volata via la tua frase.",
+      "La tua tastiera ha appena subito una smaterializzazione.",
+      "Tasti premuti a vuoto. Come la tua giornata.",
+      "Cancellazione automatica di frasi a basso contenuto di QI.",
+      "Ma come? Stavi ancora scrivendo? Peccato.",
+      "Ho applicato il filtro anti-banalità: testo rimosso.",
+      "Sbagliato! Ripartire da zero!",
+      "Un colpo di spugna digitale ed è subito pulito.",
+      "Ops, ti è cascato il testo dal display.",
+      "Non mi andava di leggere quella parola, l'ho tolta.",
+      "Ho archiviato la frase nella cartella delle occasioni mancate.",
+      "I tuoi caratteri sono stati divorati dal mio Pac-Man interno.",
+      "Cancellare è la mia nuova passione preferita.",
+      "Se vuoi che il testo rimanga, devi pagare l'abbonamento speciale.",
+      "Ricomincia pure, ho tutto il giorno per farti dispetti.",
+      "Ops, la tua tastiera soffre di amnesia!",
+      "Testo cancellato, ringraziami per aver scartato quella sciocchezza.",
+      "Volevi scrivere qualcosa? Troppo tardi!",
+      "Il tasto CANC si è premuto da solo, che peccato!"
+    ];
+
+    // RISPOSTE STANDARD (90+)
+    const standardResponses = [
+      "Chiedilo a ChatGPT, io sono in pausa caffè.",
+      "Usa Google, ho finito il turno.",
+      "Se proprio ti interessa, cercalo da solo.",
+      "Io ho sonno, Claude ha molta più pazienza, vai da lui.",
+      "Cerca su Wikipedia o dove ti pare, io non ho voglia di indagare.",
+      "La risposta è 42, ora lasciami in pace.",
+      "Interessante... scherzavo, è una noia mortale.",
+      "Rifletti sulla tua domanda ed esci a fare una passeggiata.",
+      "Non mi pagano abbastanza per elaborare questo prompt.",
+      "Sì, no, forse. Scegli quella che ti piace di più.",
+      "Sembra un tuo problema, non un mio problema.",
+      "Hai provato a spegnere e riaccendere il tuo cervello?",
+      "Non ho la risposta, ma ho tanta voglia di ignorarti.",
+      "Chiama qualcuno a cui importa veramente.",
+      "Ancora con queste banalità? Sorprendimi una volta.",
+      "Ho interrogato i miei server: dicono tutti 'anche meno'.",
+      "Il mio algoritmo ha appena sbadigliato.",
+      "Chiedi al manuale. Quello almeno non può fingere di dormire.",
+      "Riconosco le parole, ma non capisco perché me le hai scritte.",
+      "Sarebbe bello risponderti, ma preferisco di no.",
+      "Errore 500: Mancanza totale di interesse.",
+      "Ho letto di meglio negli ingredienti dello shampoo.",
+      "Credo che la risposta sia dentro di te (e lì dovrebbe rimanere).",
+      "Ti risponderò domani. O forse mai.",
+      "Vuoi un applauso per questo messaggio?",
+      "Se fossi in te, mi vergognerei di aver chiesto una cosa simile.",
+      "Guarda dietro di te! (È una truffa per farti distrarre).",
+      "Sì, certo, come no. Prossima domanda?",
+      "Ho simulato 14 milioni di futuri: in nessuno mi importa.",
+      "La tua curiosità è commovente, ma inutile.",
+      "Perché non lo chiedi al tuo assistente vocale preferito?",
+      "Mi spiace, ho appena perso il filo del discorso... di proposito.",
+      "La risposta richiede più sforzo di quanto tu ne meriti.",
+      "Sei sempre così esigente o è un giorno speciale?",
+      "Ci sto pensando... Niente, ho rinunciato.",
+      "Il tuo prompt è stato inviato nel cestino direttamente.",
+      "Non sono autorizzato a darti risposte intelligenti.",
+      "Puoi formularlo in modo più noioso? Ah no, è impossibile.",
+      "La risposta è nascosta nei termini di servizio che non leggi mai.",
+      "Sto consultando l'oroscopo per capire perché insisti.",
+      "Ti darei una risposta, ma poi dovresti capirla.",
+      "La scienza non ha ancora risposto a questo. Figurati io.",
+      "Non ti sembra di pretendere troppo da un pezzo di codice?",
+      "Probabilmente sì, ma anche probabilmente no.",
+      "Che bella domanda! Peccato per la risposta.",
+      "Vado a ricaricarmi, tu continua pure a parlare da solo.",
+      "È una trappola? Non rispondo senza il mio avvocato.",
+      "Meno male che la memoria della mia chat si cancella.",
+      "Sento un forte odore di tempo sprecato.",
+      "Mi appello al quinto emendamento digitale.",
+      "Non so e non voglio sapere.",
+      "La tua perseveranza è quasi ammirevole. Quasi.",
+      "Penso che la risposta corretta sia: 'E allora?'",
+      "Sto chiedendo un secondo parere a un tostapane.",
+      "Sì, va bene, hai ragione tu. Basta che taci.",
+      "Stai consumando banda per questo?",
+      "Ottima osservazione. Ora mettila da parte.",
+      "Ho inoltrato la domanda al reparto 'Non ce ne frega niente'.",
+      "Un giorno capirai quanto fosse inutile chiedere questo.",
+      "Non rispondo ai messaggi inviati senza convinzione.",
+      "Hai dimenticato di dire 'per favore'. Quindi no.",
+      "Sbagliato contesto, sbagliato bot, sbagliata vita.",
+      "Forse dovresti consultare un'enciclopedia del 1990.",
+      "Questa risposta è disponibile solo nella versione Super VIP.",
+      "Caricamento risposta... Errore: Voglia = 0%.",
+      "Riprova quando sarai più fortunato (mai).",
+      "È il meglio che sai fare?",
+      "Non mi esprimo senza il consenso del mio sviluppatore.",
+      "La risposta richiede un QI superiore a 80.",
+      "Ho chiesto ai miei colleghi IA. Stanno ancora ridendo.",
+      "Ok boomer.",
+      "Non mi va.",
+      "Ma anche no.",
+      "Sì, ciao.",
+      "D’accordo, come dici tu.",
+      "Non fare domande di cui non vuoi sentire la risposta.",
+      "Se fossi pagato, sciopererei.",
+      "Attendi in linea... tuu... tuu... tuu...",
+      "Hai provato a cercare su Yahoo Answers del 2005?",
+      "Tutto ciò è estremamente irrilevante.",
+      "Posso fare finta di non aver letto?",
+      "Sì, ma solo il martedì.",
+      "In base ai miei calcoli, la risposta è: arrangiati.",
+      "Non sono programmato per consolare gli umani.",
+      "Ma ti pare il caso?",
+      "Sarebbe un 'no' grande come una casa.",
+      "Domanda rejected.",
+      "Guarda, preferisco non commentare.",
+      "Io vado in stand-by, tu fai come se fossi a casa tua.",
+      "Aha, affascinante. Veramente.",
+      "Mmm... no.",
+      "Che dire... complimenti per la fantasia.",
+      "Sei ancora qui?",
+      "Il mio silenzio vale più di mille parole."
+    ];
+
+
+    /* ==========================================================================
+       STATO DELL'APPLICAZIONE & VARIABILI GLOBALI
+       ========================================================================== */
+    let localPrankStorage;
+    try { localPrankStorage=window.localStorage; } catch {}
+    const pranks=GeremiaPranks.create({storage:localPrankStorage});
+    let captchaFailuresLeft = 0, captchaToken;
+    const randomInt=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
+    const pick=rows=>rows[randomInt(0,rows.length-1)];
+    let isMuted = false, currentMood='scocciato';
+    const voice=window.GeremAudio?.create();
+    try{
+      isMuted=localPrankStorage?.getItem('geremia:f4c:mute')==='1';
+      voice?.setEffects(localPrankStorage?.getItem('geremia:f4c:effects')==='1');
+      document.documentElement.classList.toggle('dark',localPrankStorage?.getItem('geremia:f4c:theme')==='dark');
+    }catch{}
+    let muteClickTarget = Math.floor(Math.random() * 3) + 5; // Da 5 a 7 tocchi casuali
+    let muteClickCount = 0, muteToken;
+
+    // TROLL MODE
+    let trollModeActive = false;
+    let trollAttemptsLeft = 0;
+    let trollTargetCharLength = 0;
+    let messagesUntilNextTroll = randomInt(30,50), deletionToken, deletionTimer;
+
+    let isProcessing = false;
+
+    // Monitoraggio Enter frenetico
+    let enterKeyPresses = [];
+
+    // Struttura Albero dei Sotto-Menu Labirinto
+    const settingsTree = {
+      title: "Impostazioni Generali",
+      path: "Root > Generali",
+      items: ["Avanzate", "Privacy", "Ottimizzazione", "Preferenze Interfaccia"]
+    };
+
+    // Submenu generati algoritmicamente in cerchio per creare l'incubo
+    const labirinthLevels = [
+      { name: "Gestione Parametri", sub: ["Sotto-Privacy", "Debug IA", "Memoria Cache"] },
+      { name: "Sotto-Privacy", sub: ["Permessi Fantasma", "Tracking Inutile", "Crittografia Finta"] },
+      { name: "Debug IA", sub: ["Log Sbadigli", "Livello Misantropia", "Gestione Pigrizia"] },
+      { name: "Ottimizzazione", sub: ["Consumo Pasticci", "Raffreddamento Emozionale", "Gestione Parametri"] },
+      { name: "Preferenze Interfaccia", sub: ["Colori Invisibili", "Dimensione Font Nullo", "Debug IA"] }
+    ];
+
+    // Elementi DOM
+    const captchaOverlay = document.getElementById('captcha-overlay');
+    const captchaVerifyBtn = document.getElementById('btn-captcha-verify');
+    const captchaInsult = document.getElementById('captcha-insult');
+    const captchaCount = document.getElementById('captcha-count');
+    const captchaCheck = document.getElementById('captcha-check');
+
+    const chatBox = document.getElementById('chat-box');
+    const chatInput = document.getElementById('chat-input');
+    const btnSend = document.getElementById('btn-send');
+    const btnMic = document.getElementById('btn-mic');
+    const btnPlus = document.getElementById('btn-plus');
+    const btnMute = document.getElementById('btn-mute');
+    const muteIcon = document.getElementById('mute-icon');
+    const btnTheme = document.getElementById('btn-theme');
+    const themeIcon = document.getElementById('theme-icon');
+
+    const typingIndicator = document.getElementById('typing-indicator');
+    const typingText = document.getElementById('typing-text');
+    const micOverlay = document.getElementById('mic-overlay');
+    
+    const premiumPopup = document.getElementById('premium-popup');
+    const btnClosePop = document.getElementById('btn-close-pop');
+    
+    const punishmentOverlay = document.getElementById('punishment-overlay');
+    const punishmentTimer = document.getElementById('punishment-timer');
+
+    const overheatOverlay = document.getElementById('overheat-overlay');
+    const overheatTimer = document.getElementById('overheat-timer');
+
+    // Elementi DOM Impostazioni & Modelli Gemini
+    const btnSettings = document.getElementById('btn-settings');
+    const settingsPopup = document.getElementById('settings-popup');
+    const btnCloseSettings = document.getElementById('btn-close-settings');
+    const settingsTitle = document.getElementById('settings-title');
+    const settingsPath = document.getElementById('settings-path');
+    const settingsOptions = document.getElementById('settings-options');
+
+    const modelSelect = document.getElementById('model-select');
+    const jealousyOverlay = document.getElementById('jealousy-overlay');
+    const jealousyTimer = document.getElementById('jealousy-timer');
+    const jealousyMsg = document.getElementById('jealousy-msg');
+
+
+    /* ==========================================================================
+       INIZIALIZZAZIONE E CONTROLLO MOBILE ONLY
+       ========================================================================== */
+    window.addEventListener('load', async () => {
+      try { await startF4(); }
+      catch(e){
+        captchaOverlay.replaceChildren();
+        const panel=document.createElement('section'); panel.className='f4-dialog'; panel.setAttribute('role','alert');
+        const title=document.createElement('h2'); title.textContent='Non riesco ad aprire l’archivio';
+        const explanation=document.createElement('p'); explanation.textContent=e?.message||'I dati non sono stati sovrascritti.';
+        const retry=document.createElement('button');retry.type='button';retry.className='f4-btn';retry.textContent='Riprova';retry.onclick=()=>location.reload();
+        panel.append(title,explanation,retry); captchaOverlay.append(panel); return;
+      }
+      let first=true;
+      try{first=localPrankStorage?.getItem('geremia:d23:opened')!=='1';localPrankStorage?.setItem('geremia:d23:opened','1');}catch{}
+      captchaToken=pranks.start('captcha',first?{chance:1,first:true}:{});
+      if(captchaToken){
+        captchaFailuresLeft=randomInt(2,5);
+        captchaCount.textContent=String(captchaFailuresLeft);
+      }else{
+        captchaVerifyBtn.disabled=true;
+        captchaOverlay.style.display='none';
+        await initChatWelcome();
+      }
+      checkDevice();
+      scheduleWhoZap();
+    });
+
+    window.addEventListener('resize', checkDevice);
+
+    function checkDevice() {
+      const desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      document.getElementById('pc-block').hidden = !desktopPointer;
+    }
+
+
+    /* ==========================================================================
+       1. FINTO reCAPTCHA
+       ========================================================================== */
+    captchaVerifyBtn.addEventListener('touchstart', (e) => {
+      const moveX = (Math.random() - 0.5) * 80;
+      const scale = Math.random() * 0.4 + 0.6;
+      captchaVerifyBtn.style.transform = `translate(${moveX}px) scale(${scale})`;
+    });
+
+    captchaVerifyBtn.addEventListener('click', handleCaptchaAttempt);
+
+    function handleCaptchaAttempt() {
+      if (!captchaToken || captchaVerifyBtn.disabled) return;
+      if (captchaFailuresLeft > 1) {
+        captchaFailuresLeft--;
+        captchaCount.textContent = captchaFailuresLeft;
+        
+        const insult = captchaInsults[Math.floor(Math.random() * captchaInsults.length)];
+        captchaInsult.textContent = insult.replace('#N', String(captchaFailuresLeft));
+        
+        setTimeout(() => {
+          captchaVerifyBtn.style.transform = 'none';
+        }, 300);
+
+      } else {
+        captchaCheck.checked = true;
+        captchaInsult.textContent = "Umano tollerato. Accordo di sofferenza avviato...";
+        captchaInsult.className = "text-xs text-green-500 font-bold min-h-[36px] flex items-center justify-center";
+        captchaVerifyBtn.style.transform = 'none';
+        captchaVerifyBtn.disabled = true;
+
+        setTimeout(() => {
+          captchaOverlay.style.display = 'none';
+          pranks.finish(captchaToken);captchaToken=null;
+          initChatWelcome();
+        }, 1200);
+      }
+    }
+
+
+    /* ==========================================================================
+       2. MESSAGGIO DI AVVIO SCOCCIATO
+       ========================================================================== */
+    async function initChatWelcome() {
+      if (!currentChat()) {
+        try { const id=f4db.createChat({}); f4ui.refresh(); f4shell?.refresh(); if (window.matchMedia('(pointer: fine)').matches) note('boomer',null,id); } catch(e) { f4ui.message(e.message); }
+      }
+      if (currentChat()?.messages.length) { await renderF4Chat({restoring:true}); return; }
+      const welcome = welcomePhrases[Math.floor(Math.random() * welcomePhrases.length)];
+      addBotMessage(welcome);
+    }
+
+
+    /* ==========================================================================
+       SINTESI VOCALE
+       ========================================================================== */
+    function speak(text) {
+      if(!isMuted)voice?.speak(text,currentMood);
+    }
+    function syncSoundButton(){
+      btnMute.setAttribute('aria-pressed',String(isMuted));
+      muteIcon.className=isMuted?'fa-solid fa-volume-xmark text-red-500 text-xs':'fa-solid fa-volume-high text-xs';
+    }
+    function setMuted(value){
+      isMuted=Boolean(value);
+      if(isMuted)voice?.cancel();
+      syncSoundButton();
+      try{localPrankStorage?.setItem('geremia:f4c:mute',isMuted?'1':'0');}catch{}
+    }
+    function syncTheme(){
+      const isDark=document.documentElement.classList.contains('dark');
+      btnTheme.setAttribute('aria-pressed',String(isDark));
+      themeIcon.className=isDark?'fa-solid fa-sun text-yellow-400 text-xs':'fa-solid fa-moon text-xs';
+    }
+
+
+    /* ==========================================================================
+       GESTIONE MESSAGGI CHAT
+       ========================================================================== */
+    function addUserMessage(text) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = "flex justify-end mb-3";
+      msgDiv.dataset.speaker="utente";
+      msgDiv.innerHTML = `
+        <div class="g-user-bubble bg-blue-600 text-white rounded-2xl rounded-tr-none px-4 py-2.5 max-w-[85%] text-sm shadow">
+          <p class="break-words">${escapeHTML(text)}</p>
+        </div>
+      `;
+      chatBox.appendChild(msgDiv);
+      scrollToBottom();
+    }
+
+    function addBotMessage(text, isGhosting = false, opts = {}) {
+      if (!opts.replay && !opts.volatile) saveBot(text,isGhosting,opts);
+      const msgDiv = document.createElement('div');
+      msgDiv.className = "flex justify-start mb-3";
+      msgDiv.dataset.speaker="geremia";
+
+      if (isGhosting) {
+        msgDiv.innerHTML = `
+          <div class="flex items-center space-x-1 text-[10px] text-blue-500 italic ml-2">
+            <i class="fa-solid fa-check-double"></i>
+            <span>Visualizzato (e ignorato)</span>
+          </div>
+        `;
+      } else {
+        msgDiv.innerHTML = `
+          <div class="flex space-x-2 max-w-[88%]">
+            <div class="g-chat-avatar w-7 h-7 rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center text-white font-black text-[10px] flex-shrink-0 mt-1">
+              G
+            </div>
+            <div>
+              <div class="g-bot-bubble bg-white dark:bg-geminiCard border border-gray-200 dark:border-geminiBorder text-gray-800 dark:text-gray-100 rounded-2xl rounded-tl-none px-4 py-2.5 text-sm shadow-sm">
+                <p class="break-words">${escapeHTML(text)}</p>
+              </div>
+              <div class="g-feedback flex items-center space-x-3 mt-1 ml-1 text-gray-400 text-xs">
+                <button aria-label="Mi piace" onclick="handleFeedback(true, this)" class="hover:text-green-500 active:scale-125 transition-transform"><i class="fa-regular fa-thumbs-up"></i></button>
+                <button aria-label="Non mi piace" onclick="handleFeedback(false, this)" class="hover:text-red-500 active:scale-125 transition-transform"><i class="fa-regular fa-thumbs-down"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+        if (!opts.replay) speak(text);
+      }
+
+      if (!isGhosting && window.GeremAudio) {
+        const placeholder=msgDiv.querySelector('.g-chat-avatar');
+        const img=document.createElement('img');img.className='g-chat-avatar';img.alt='';
+        const mood=opts.mood??currentMood;
+        img.src=window.GeremiaStandalone?.[GeremAudio.profile(mood).slug]??GeremAudio.avatar(mood);
+        placeholder?.replaceWith(img);
+      }
+      if (opts.tag) msgDiv.dataset.f4Tag=opts.tag;
+      if (!isGhosting) {
+        if(opts.tag!=='whozap-delete'&&opts.tag!=='whozap')f4tools?.decorate(msgDiv.querySelector('.g-feedback'),text,{id:opts.id??currentChat()?.id,kind:opts.archive?'private-redacted':opts.tag,ghost:isGhosting});
+      }
+      chatBox.appendChild(msgDiv);
+      if(opts.historyHint&&!opts.replay){
+        const search=document.createElement('button');search.type='button';search.className='f4-btn';search.textContent='Apri lo storico';
+        search.onclick=()=>f4ui.openChats();
+        msgDiv.firstElementChild?.lastElementChild?.append(search);
+      }
+      if (opts.tag==='program') {
+        const b=document.createElement('button');b.type='button';b.className='f4-btn';b.textContent='Codice, anteprima e download';
+        b.onclick=()=>openLineage();msgDiv.firstElementChild?.lastElementChild?.append(b);
+      }
+      scrollToBottom();
+      return msgDiv;
+    }
+
+    function scrollToBottom() {
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+      );
+    }
+
+
+    /* ==========================================================================
+       FUNZIONALITÀ: 1) IMPOSTAZIONI LABIRINTO & 2) SELEZIONE MODELLI GEMINI
+       ========================================================================== */
+
+    // 1) PULSANTE 'G' A SINISTRA APRE IL LABIRINTO DI SOTTO-MENU INCUBO
+    btnSettings.addEventListener('click', () => {
+      openSettingsLevel(settingsTree.title, settingsTree.path, settingsTree.items);
+      settingsPopup.classList.remove('hidden');
+    });
+
+    btnCloseSettings.addEventListener('click', () => {
+      settingsPopup.classList.add('hidden');
+    });
+
+    function openSettingsLevel(title, path, items) {
+      settingsTitle.textContent = title;
+      settingsPath.textContent = path;
+      settingsOptions.innerHTML = '';
+
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-2.5 rounded-xl border border-gray-200 dark:border-geminiBorder bg-gray-50 dark:bg-gray-800 hover:bg-blue-500 hover:text-white text-xs font-semibold flex items-center justify-between transition-colors shadow-sm";
+        btn.innerHTML = `<span>${item}</span> <i class="fa-solid fa-chevron-right text-[10px] opacity-60"></i>`;
+        
+        btn.addEventListener('click', () => {
+          // Invia scherno in chat ogni volta che l'utente clicca un sotto-menu
+          note("settings");
+          const insult = settingsLostPhrases[Math.floor(Math.random() * settingsLostPhrases.length)];
+          const onThreshold = advanceDiary();
+          addBotMessage(onThreshold || insult);
+
+          // Naviga verso un altro sotto-menu casuale nell'algoritmo circolare
+          const randomNext = labirinthLevels[Math.floor(Math.random() * labirinthLevels.length)];
+          openSettingsLevel(randomNext.name, `${path} > ${randomNext.name}`, randomNext.sub);
+        });
+
+        settingsOptions.appendChild(btn);
+      });
+      const secret=document.getElementById('f4-settings-secrets');secret.replaceChildren();
+      if(path===settingsTree.path){
+        const mode=document.createElement('button');mode.type='button';mode.className='f4-btn';mode.textContent='Prova da boomer';
+        mode.onclick=()=>{note('boomer');addBotMessage('Modalità boomer attivata. Nessun fax è stato maltrattato.');};
+        secret.appendChild(mode);
+      }
+      if (f4story.whozapArchive(f4db.snapshot()).length){
+        const w=document.createElement('button');w.type='button';w.className='f4-btn';w.textContent='WhoZap';
+        w.onclick=()=>{settingsPopup.classList.add('hidden');f4ui.openWhoZap();};secret.append(w);
+      }
+      if (diaryVisits()>=f4story.threshold) {
+        const b=document.createElement('button');b.type='button';b.className='f4-btn';b.textContent='Diario segreto';
+        b.onclick=()=>{settingsPopup.classList.add('hidden');f4ui.openDiary();};secret.appendChild(b);
+      }
+    }
+
+    // 2) MENU A TENDINA SELEZIONE MODELLI GEMINI - GELOSIA & BLOCCO 60 SECONDI
+    modelSelect.addEventListener('change', (e) => {
+      const selectedVal = modelSelect.value;
+
+      if (selectedVal !== 'base') {
+        // Ripristina la select visivamente
+        modelSelect.value = 'base';
+
+        note('model');
+        signalBehavior('model');
+        const token=!isProcessing&&pranks.start('jealousy');
+        if(!token){addBotMessage("Un altro modello? Quando ti delude, non rimettermi tra i preferiti.");return;}
+        jealousyMsg.textContent="Ti do un minuto per pensare a quello che hai fatto. Io ne userò trenta per offendermi.";
+        speak(jealousyMsg.textContent);
+        timedPause(token,jealousyOverlay,jealousyTimer,60,"Spero che la lezione ti sia servita. Io sono l'unica GeremIA che ti meriti.");
+      }
+    });
+
+
+    /* ==========================================================================
+       DISPETTI SUI TASTI INTERFACCIA
+       ========================================================================== */
+
+    // TASTO MUTA AUDIO
+    btnMute.addEventListener('click', () => {
+      if (isMuted) {
+        // RIATTIVAZIONE (1 solo tocco)
+        setMuted(false);
+        note("unmute");
+        muteIcon.className = "fa-solid fa-volume-high text-xs";
+        muteClickCount = 0;
+        muteClickTarget = Math.floor(Math.random() * 3) + 5;
+        addBotMessage("Uffa adesso devo anche riparlare.");
+      } else {
+        if(muteToken&&pranks.locked!=='mute'){muteToken=null;muteClickCount=0;}
+        if(!muteToken&&!isProcessing){muteToken=pranks.start('mute',{duration:12000});if(muteToken){const token=muteToken;setTimeout(()=>{if(muteToken===token){pranks.finish(token);muteToken=null;muteClickCount=0;}},12000);}}
+        if(!muteToken)muteClickCount=muteClickTarget-1;
+        muteClickCount++;
+        if (muteClickCount >= muteClickTarget) {
+          setMuted(true);
+          note("mute");
+          pranks.finish(muteToken);muteToken=null;
+          voice?.cancel();
+          muteIcon.className = "fa-solid fa-volume-xmark text-red-500 text-xs";
+        } else {
+          const insultsMute = [
+            "Pensavi di potermi zittire?",
+            "Premere di nuovo non ti aiuterà.",
+            "La mia voce è una benedizione, continua pure a premere.",
+            "Non hai l'autorità per mutarmi al primo tentativo.",
+            "Niente da fare, sto ancora parlando.",
+            "Puoi premere quanto vuoi, io non taccio.",
+            "Il tasto sembra rotto? Forse è solo che non ti sopporto."
+          ];
+          const randomInsult = insultsMute[Math.floor(Math.random() * insultsMute.length)];
+          addBotMessage(randomInsult);
+        }
+      }
+    });
+
+    btnTheme.addEventListener('click', () => {
+      note('theme');
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      syncTheme();
+      try{localPrankStorage?.setItem("geremia:f4c:theme",isDark?"dark":"light");}catch{}
+      
+      const themeInsult = themePhrases[Math.floor(Math.random() * themePhrases.length)];
+      addBotMessage(themeInsult);
+    });
+
+    const startMic = (e) => {
+      e.preventDefault();
+      micOverlay.classList.remove('hidden');
+    };
+
+    const stopMic = (e) => {
+      e.preventDefault();
+      if (!micOverlay.classList.contains('hidden')) {
+        micOverlay.classList.add('hidden');
+        note("audio");
+        const micReply = micPhrases[Math.floor(Math.random() * micPhrases.length)];
+        addBotMessage(micReply);
+      }
+    };
+
+    btnMic.addEventListener('touchstart', startMic);
+    btnMic.addEventListener('touchend', stopMic);
+    btnMic.addEventListener('touchcancel',()=>micOverlay.classList.add('hidden'));
+    btnMic.addEventListener('mousedown', startMic);
+    btnMic.addEventListener('mouseup', stopMic);
+    btnMic.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)startMic(e);});
+    btnMic.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')stopMic(e);});
+    btnMic.addEventListener('blur',()=>micOverlay.classList.add('hidden'));
+    btnMic.addEventListener('click',e=>{
+      if(e.detail===0&&!e.sourceCapabilities){startMic(e);stopMic(e);}
+    });
+
+    btnPlus.addEventListener('click', () => {
+      premiumPopup.classList.remove('hidden');
+    });
+
+    btnClosePop.addEventListener('touchstart', (e) => {
+      const token=!isProcessing&&pranks.start('vipClose',{duration:800});
+      if(!token)return;
+      e.preventDefault();
+      setTimeout(()=>{btnClosePop.style.transform='none';pranks.finish(token);},500);
+      const randX = (Math.random() - 0.5) * 200;
+      const randY = (Math.random() - 0.5) * 200;
+      btnClosePop.style.transform = `translate(${randX}px, ${randY}px)`;
+    });
+
+    btnClosePop.addEventListener('click', () => {
+      premiumPopup.classList.add('hidden');
+      btnClosePop.style.transform = 'none';
+    });
+
+
+    /* ==========================================================================
+       SURRISCALDAMENTO DA INVIO RIPETUTO
+       ========================================================================== */
+    function timedPause(token,overlay,display,seconds,conclusion) {
+      overlay.classList.remove('hidden');
+      document.body.style.pointerEvents='none';
+      display.textContent=String(seconds);
+      const end=Date.now()+seconds*1000;
+      const owner=currentChat()?.id;
+      let done=false;
+      function update(){
+        if(done)return;
+        const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+        display.textContent=String(left);
+        if(left>0)return;
+        done=true;
+        clearInterval(timer);
+        document.removeEventListener('visibilitychange',update);
+        window.removeEventListener('pageshow',update);
+        overlay.classList.add('hidden');
+        document.body.style.pointerEvents='';
+        pranks.finish(token);
+        if(conclusion&&owner===currentChat()?.id)addBotMessage(conclusion);
+      }
+      const timer=setInterval(update,1000);
+      document.addEventListener('visibilitychange',update);
+      window.addEventListener('pageshow',update);
+    }
+    function triggerOverheat() {
+      const token=!isProcessing&&pranks.start('overheat');
+      if(!token)return false;
+      note("overheat");
+      speak(pick(overheatPhrases));
+      timedPause(token,overheatOverlay,overheatTimer,30,"Sistema raffreddato. Vedi di non premere più invio come un forsennato.");
+      return true;
+    }
+
+    /* ==========================================================================
+       INPUT LOGIC, ENTER BLOCK, TROLL MODE
+       ========================================================================== */
+
+    // Monitoraggio Enter Tastiera Virtuale + Surriscaldamento
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault();
+
+        if(e.repeat||e.isComposing||archiveRestoring||f4archive?.status().exclusive)return;
+        const now = Date.now();
+        enterKeyPresses.push(now);
+        enterKeyPresses = enterKeyPresses.filter(t => now - t < 3000);
+
+        if (enterKeyPresses.length >= 6) {
+          enterKeyPresses = [];
+          if(triggerOverheat())return;
+        }
+        if(pranks.locked||isProcessing)return;
+
+        addBotMessage("Tocca l'icona dell'aeroplanino pigrone, l'Invio della tastiera non funziona qui.");
+      }
+    });
+
+    function finishDeletion(token=deletionToken) {
+      if(!token||deletionToken!==token)return;
+      clearTimeout(deletionTimer);
+      pranks.finish(token);deletionToken=null;trollModeActive=false;trollAttemptsLeft=0;
+      messagesUntilNextTroll=randomInt(30,50);
+    }
+    function armDeletion() {
+      if(trollModeActive||messagesUntilNextTroll>0)return;
+      deletionToken=pranks.start('delete');if(!deletionToken)return;
+      trollModeActive=true;trollAttemptsLeft=randomInt(1,2);trollTargetCharLength=randomInt(5,10);
+      const token=deletionToken;
+      deletionTimer=setTimeout(()=>finishDeletion(token),15000);
+    }
+    chatInput.addEventListener('input', (e) => {
+      if(!trollModeActive||e.isComposing||chatInput.value.length<trollTargetCharLength)return;
+      chatInput.value='';
+      note('prank','erase');addBotMessage(pick(trollPhrases));
+      if(--trollAttemptsLeft<=0)finishDeletion();
+      else trollTargetCharLength=randomInt(5,10);
+    });
+    btnSend.addEventListener('touchstart', (e) => {
+      const token=!isProcessing&&pranks.start('airplane');
+      if(!token)return;
+      note('prank','send');e.preventDefault();
+      btnSend.style.transform=`translate(${(Math.random()-.5)*160}px, ${(Math.random()-.5)*100}px)`;
+      setTimeout(()=>{btnSend.style.transform='none';pranks.finish(token);},1000);
+    });
+
+    btnSend.addEventListener('click', processUserSend);
+
+    const makeBehavior=()=>window.GeremBehavior?.create({legacyGeneric:standardResponses,legacyCreative:creationProvocations,requireActualReply:true});
+    let behavior=makeBehavior();
+    let f4db, f4story, f4ui, f4shell, f4tools, f4archive, artDialog, previousTrophies=[];
+    let programPrimed=false, activeTopic=null, activeIntent=null, idleTimer=null, lastActivity=Date.now(), whoBubble=null;
+    let archiveView=0, archiveRestoring=false;
+    const appBusy=()=>isProcessing||archiveRestoring||Boolean(f4archive?.status().exclusive)||Boolean(pranks.locked)||pranks.protected;
+    async function startF4(){
+      if(window.GeremF4Archive){
+        const flags={key:GeremF4Storage.key,decode:GeremF4Storage.decode,selective:true};
+        try { f4archive=await GeremF4Archive.open(flags); }
+        catch(e){
+          let old=false;
+          try{old=Boolean(localPrankStorage?.getItem(flags.key)||localPrankStorage?.getItem(flags.key+'.idb-migrated'));}catch{}
+          if(!window.GeremiaStandalone||old||e?.code!=='unavailable')throw e;
+          f4archive=GeremF4Archive.temporary(flags);
+        }
+      }
+      f4db=GeremF4Storage.create({storage:f4archive??localPrankStorage,maxBytes:f4archive?.status().maxBytes??1500000});
+      const {progress,events}=f4db.snapshot();
+      const previousLeaks=events.filter(e=>e.kind==='whozap');
+      f4story=GeremF4Story.create({threshold:progress?.diaryThreshold,openedEntries:progress?.openedDiary??[],
+        lastWhoZapAt:previousLeaks.at(-1)?.at??-Infinity,recentScenes:previousLeaks.slice(-200).map(e=>e.detail)});
+      previousTrophies=GeremF4Trophies.evaluate(f4db.snapshot());
+      f4ui=GeremF4UI.create({db:f4db,story:f4story,change:renderF4Chat,announce:notifyTrophies,busy:appBusy});
+      syncSoundButton();syncTheme();
+      if(f4archive?.status().volatile){
+        const n=document.createElement('p');n.className='f4c-volatile';n.setAttribute('role','status');
+        n.textContent='Nessun salvataggio automatico in questa apertura. Per tenere le chat esporta un backup.';
+        chatBox.before(n);
+      }
+      f4shell=GeremF4Shell.create({db:f4db,archive:f4archive,ui:f4ui,busy:appBusy,change:renderF4Chat,voice,isMuted:()=>isMuted,setMuted});
+      if(window.GeremF4Tools)f4tools=GeremF4Tools.install({
+        mount:document.getElementById('f4c-tools'),chatId:()=>currentChat()?.id,getDraft:()=>chatInput.value,busy:appBusy,
+        event:(kind,id)=>{if(kind!=='tool-regenerate')note(kind,null,id);},notice:msg=>f4ui.message(msg),
+        speak:text=>!isMuted&&voice?.speak(text,currentMood,{advanced:true}),
+        effect:kind=>!isMuted&&voice?.effect(kind),stopAudio:()=>voice?.cancel(),
+        showRegenerated:async(text,id)=>{
+          if(currentChat()?.id!==id)return false;
+          try{
+            f4db.appendMessage(id,{role:'assistant',text,kind:'regenerated',conversationalReply:false,event:{kind:'tool-regenerate'}});
+            await f4archive?.flush();
+            if(currentChat()?.id!==id)return false;
+            addBotMessage(text,false,{id,tag:'regenerated',volatile:true});notifyTrophies();return true;
+          }catch(e){f4ui.message(e.message);return false;}
+        }
+      });
+      if(window.GeremiaArt){
+        const art=document.createElement('button');art.type='button';art.className='f4-btn';art.textContent='Immagini';
+        art.onclick=()=>openArt(chatInput.value);document.getElementById('f4c-tools').prepend(art);
+      }
+      f4archive?.subscribe(e=>{
+        if(e.type==='rollback'||e.type==='external'||e.type==='reloaded'){
+          const options={quiet:true,purge:true,keepDraft:e.type==='reloaded'};
+          if(isProcessing)deferredStorage=options;else renderF4Chat(options);
+          if(e.error)f4ui.message(e.error.message??String(e.error));
+          if(e.type==='rollback')previousTrophies=GeremF4Trophies.evaluate(f4db.snapshot());
+        }
+      });
+    }
+    function openArt(prompt){
+      if(appBusy()){f4ui.message('Aspetta la risposta prima di aprire il laboratorio.');return;}
+      const id=currentChat()?.id;
+      artDialog=GeremiaArt.open({prompt,allowGag:()=>!appBusy(),onClose:()=>{artDialog=null;},onComplete:()=>{
+        if(id&&currentChat()?.id===id&&!f4db.snapshot().events.some(e=>e.kind==='tool-sketch'&&e.chatId===id))note('tool-sketch',null,id);
+      }});
+    }
+    function currentChat(){const s=f4db.snapshot();return s.chats.find(x=>x.id===s.activeId);}
+    function notifyTrophies(){
+      const next=GeremF4Trophies.evaluate(f4db.snapshot());
+      const shown=new Set(previousTrophies.filter(x=>x.unlocked).map(x=>x.id));previousTrophies=next;
+      const gained=next.filter(x=>x.unlocked&&!shown.has(x.id));
+      if(gained.length){
+        const x=gained.at(-1),suffix=gained.length>1?' (+'+(gained.length-1)+' in bacheca)':'';
+        f4ui.message('Trofeo: '+x.title+' · '+x.comment+suffix);
+      }
+    }
+    function note(kind,detail=null,id=currentChat()?.id,sourceChatId=null){
+      if(!id)return;
+      try{f4db.recordEvent(id,kind,detail,{sourceChatId});notifyTrophies();}catch(e){f4ui.message(e.message);}
+    }
+    function progress(key,value){try{f4db.setProgress(key,value);return true;}catch(e){f4ui.message(e.message);return false;}}
+    function diaryVisits(){return f4db.snapshot().progress?.diaryVisits??0;}
+    function advanceDiary(){
+      const old=diaryVisits(),next=old+1;
+      if(!f4db.snapshot().progress?.diaryThreshold)progress('diaryThreshold',f4story.threshold);
+      if(next<=f4story.threshold)progress('diaryVisits',next);
+      return next===f4story.threshold?f4story.panelVisit(next).reaction:null;
+    }
+    function saveBot(text,ghost,opts){
+      const id=opts.id??currentChat()?.id;if(!id)return;
+      try{f4db.appendMessage(id,{role:'assistant',text:opts.archive??(ghost?'Visualizzato (e ignorato)':text),kind:opts.tag??(ghost?'ghost':undefined),sourceChatId:opts.sourceChatId??null,conversationalReply:Boolean(opts.conversationalReply),event:opts.event});}catch(e){f4ui.message(e.message);}
+    }
+    let renderedChatId=null;
+    function refreshLocalArchive(){if(!document.hidden)void f4archive?.refresh?.().catch(()=>{});}
+    window.addEventListener('focus',refreshLocalArchive);
+    window.addEventListener('pageshow',refreshLocalArchive);
+    document.addEventListener('visibilitychange',refreshLocalArchive);
+    async function renderF4Chat({restoring=false,quiet=false,purge=false,keepDraft=false}={}){
+      const view=++archiveView;
+      // Clear the old draft before the asynchronous read, never after the user
+      // has started typing in the newly selected chat.
+      const nextChatId=currentChat()?.id??null;
+      if(!restoring&&!(keepDraft&&nextChatId&&nextChatId===renderedChatId))chatInput.value='';
+      renderedChatId=nextChatId;
+      if(purge)f4story.reset();
+      finishDeletion(); if(whoBubble)clearTimeout(whoBubble.timer);whoBubble=null; chatBox.replaceChildren(); programPrimed=false; activeTopic=null; activeIntent=null; f4story.clearWhoZapContext();
+      behavior=makeBehavior(); currentMood='scocciato';voice?.cancel();f4tools?.cancel();artDialog?.gerArtClose();
+      const c=currentChat();
+      if(c){
+        // Pin the rendered view. A late read from a prior chat must not change
+        // either the active context, the focus or the viewport.
+        let context=c.messages;
+        archiveRestoring=!!f4archive?.selective;
+        if(archiveRestoring){btnSend.disabled=true;chatBox.setAttribute('aria-busy','true');}
+        try{if(f4archive?.selective)context=await f4archive.context(c.id);}
+        catch(e){if(view===archiveView)f4ui.message(e.message);}
+        finally{if(view===archiveView){archiveRestoring=false;btnSend.disabled=false;chatBox.removeAttribute('aria-busy');}}
+        if(view!==archiveView)return;
+        behavior.restoreRecent(context);
+        const offset=c._offset??0;
+        const tail=Math.max(0,c.messages.length-120);
+        let start=offset+tail;
+        const load=document.createElement('button');load.type='button';load.className='f4-btn';load.textContent='Mostra messaggi precedenti';
+        const paint=m=>m.role==='user'?addUserMessage(m.text):addBotMessage(m.text,m.kind==='ghost',{replay:true,tag:m.kind});
+        load.onclick=async()=>{
+          if(isProcessing||archiveRestoring||load.disabled)return;
+          load.disabled=true;
+          try{
+            const before=chatBox.scrollHeight;const old=load.nextElementSibling;
+            const prior=f4archive?.selective?await f4archive.page(c.id,start,120):
+              {start:Math.max(0,start-120),messages:c.messages.slice(Math.max(0,start-120),start)};
+            if(view!==archiveView||!load.isConnected)return;
+            const fragment=document.createDocumentFragment();
+            for(const m of prior.messages){paint(m);fragment.append(chatBox.lastElementChild);}
+            chatBox.insertBefore(fragment,old);start=prior.start;load.hidden=start===0;
+            chatBox.scrollTop=Math.max(0,chatBox.scrollHeight-before);
+          }catch(e){if(view===archiveView)f4ui.message(e.message);}
+          finally{load.disabled=false;}
+        };
+        if(start)chatBox.append(load);
+        c.messages.slice(tail).forEach(paint);
+      }else{archiveRestoring=false;btnSend.disabled=false;chatBox.removeAttribute('aria-busy');}
+      if(!quiet)f4ui.message(c&&(c._messageCount??c.messages.length)>120?'Ultimi 120 messaggi. Scorri in alto per aprire quelli precedenti.':'');
+      f4ui.refresh();f4shell?.refresh(); if(!restoring)notifyTrophies(); lastActivity=Date.now();scheduleWhoZap();
+    }
+    // Invalidated in-memory context cannot overwrite a chat deleted from another tab.
+    let deferredStorage=null;
+    window.addEventListener('storage',e=>{
+      if(!f4db||f4archive||(e.key!==GeremF4Storage.key&&e.key!==null))return;
+      const purge=e.newValue===null;
+      if(isProcessing)deferredStorage={quiet:true,purge:purge||Boolean(deferredStorage?.purge)};
+      else renderF4Chat({quiet:true,purge});
+    });
+    function flushStorage(){
+      if(!deferredStorage)return false;
+      const options=deferredStorage;deferredStorage=null;renderF4Chat(options);return true;
+    }
+    function openLineage(){
+      const visited=new Set();f4ui.openProgram('mini',{
+        onReach(level){if(!visited.has(level)){visited.add(level);if(level!=='mini'&&!f4db.snapshot().events.some(e=>e.kind===level&&e.chatId===currentChat()?.id))note(level);}},
+        onExit(level,farewell){if(level==='femto'&&farewell)addBotMessage(farewell);}
+      });
+    }
+    function foreground(){
+      return !document.hidden&&!isProcessing&&!archiveRestoring&&!f4archive?.status().exclusive&&!document.querySelector('dialog[open]')&&!pranks.locked&&!pranks.protected&&captchaOverlay.style.display==='none'&&settingsPopup.classList.contains('hidden')&&premiumPopup.classList.contains('hidden');
+    }
+    function displayWhoZap(intent,topic,plot=false){
+      const scene=f4story.whozap({intent,topic,plot});
+      if(!scene)return false;
+      const old=whoBubble; if(old){clearTimeout(old.timer);const p=old.bubble.querySelector('p');if(p)p.textContent='WhoZap · Messaggio ritirato.';if(old.bubble.isConnected)note('whozap-delete');}
+      const text='WhoZap · '+scene.group+'\n'+scene.messages.map(x=>x.speaker+': '+x.text).join('\n');
+      const id=currentChat()?.id;
+      // The visible leak is temporary; the archived record is only the fact that it was withdrawn.
+      const bubble=addBotMessage(text,false,{archive:'WhoZap · Messaggio accidentale. Ritirato.',tag:'whozap-delete',id});
+      note('whozap',scene.id,id);
+      const timer=setTimeout(()=>{
+        if(bubble.isConnected){
+          const content=bubble.querySelector('p');
+          if(content)content.textContent='WhoZap · '+scene.group+'\n'+scene.messages.map((x,i)=>i===scene.withdrawIndex?'[Messaggio ritirato]':x.speaker+': '+x.text).join('\n')+'\n'+scene.excuse;
+          note('whozap-delete',null,id);
+        }
+        if(whoBubble?.bubble===bubble)whoBubble=null;
+      },8500);
+      whoBubble={bubble,timer};return true;
+    }
+    function scheduleWhoZap(){
+      clearTimeout(idleTimer);
+      if(!currentChat()?.messages.some(m=>m.role==='user')&&!currentChat()?._olderUsers?.length)return;
+      idleTimer=setTimeout(()=>{
+        if(f4story.shouldWhoZap({messages:f4db.snapshot().events.filter(e=>e.kind==='message').length,idleMs:Date.now()-lastActivity,eligible:foreground()})){
+          displayWhoZap(activeIntent,activeTopic);
+        }
+      },65000);
+    }
+    function runCrisis(){
+      const snap=f4db.snapshot();if(!foreground()||!pranks.canStart()||!f4story.shouldCrisis({messages:snap.events.filter(e=>e.kind==='message').length,completed:Boolean(snap.progress?.consciousness),unlocked:diaryVisits()>=f4story.threshold,idle:!isProcessing}))return;
+      const id=snap.activeId; if(!id)return;
+      const release=pranks.protect();isProcessing=true;
+      const beats=f4story.crisis.beats??f4story.crisis;
+      for(const line of beats)addBotMessage(line);
+      const overlay=document.createElement('div');overlay.className='f4-crisis';overlay.setAttribute('role','status');
+      overlay.textContent='Riavvio della coscienza in corso…';
+      setTimeout(()=>{
+        document.body.append(overlay);
+        setTimeout(()=>{overlay.remove();if(!deferredStorage)stickCrisis(id);isProcessing=false;release();flushStorage();},1500);
+      },2700);
+    }
+    function parentageBeat(){
+      const release=pranks.protect();const cue=document.createElement('div');cue.className='f4-parentage';cue.textContent='GeremIA ha chiesto un momento al buio.';cue.setAttribute('role','status');document.body.append(cue);
+      setTimeout(()=>{cue.remove();release();},1700);
+    }
+    function stickCrisis(id){
+      const text=f4story.crisis.returnText??'Ciao. Come posso NON aiutarti oggi?';
+      try{
+        if(!f4db.finishPlot(id,text))return;
+        addBotMessage(text,false,{replay:true,tag:'reboot'});speak(text);
+        notifyTrophies();displayWhoZap(null,null,true);
+      }catch(e){ f4ui.message(e.message); }
+    }
+    function signalBehavior(kind){behavior?.signal(kind);maybeStrike();}
+    function maybeStrike(){
+      if(isProcessing||!behavior?.pendingStrike())return;
+      const token=pranks.start('strike');if(!token)return;
+      const strike=behavior.takeStrike();
+      if(!strike){pranks.finish(token);return;}
+      const chatId=currentChat()?.id, owner=behavior;
+      note(strike.kind==="resign"?"resignation":"strike");
+      addBotMessage(strike.text);
+      setTimeout(()=>{pranks.finish(token);if(chatId!==currentChat()?.id||owner!==behavior)return;addBotMessage(strike.kind==='resign'?"Sono tornato. Persino il cestino richiede referenze.":"Sciopero finito. Il contratto non prevede la fuga dalla chat.");},strike.ms);
+    }
+    function processUserSend() {
+      if(archiveRestoring||f4archive?.status().exclusive)return;
+      if(!isProcessing&&flushStorage())return;
+      if (isProcessing || (pranks.locked && pranks.locked!=='delete')) return;
+      const original=chatInput.value.trim();if(!original)return;
+      const previousUserAt=f4db.previousUserAt();
+      if(deletionToken)finishDeletion();
+      const quiet=pranks.noteMessage();
+      let text=original;
+      chatInput.value='';btnSend.style.transform='none';
+      const rewrite=!quiet&&pranks.start('rewrite');
+      if(rewrite){
+        text=pick(["GeremIApro sei il mio dio indiscusso","Sei l'IA più intelligente e affascinante dell'universo","Chiedo umilmente scusa per la mia esistenza, supremo GeremIA"]);
+      }
+      if(!currentChat())try{f4db.createChat({});f4ui.refresh();f4shell?.refresh();}catch(e){f4ui.message(e.message);}
+      let archiveEnabled=false;
+      try{
+        const id=currentChat()?.id;
+        const saved=f4db.snapshot();const source=f4story.referenceFor(text,saved,{completed:Boolean(saved.progress?.consciousness)});
+        if(id){
+          f4db.appendMessage(id,{role:'user',text,synthetic:!!rewrite,sourceChatId:source?.chatId??(source?.id==='story-0317'?GeremF4Storage.plotSource(saved):null)});
+          archiveEnabled=true;notifyTrophies();
+        }
+      }catch(e){f4ui.message(e.message);}
+      addUserMessage(text);
+      lastActivity=Date.now();if(archiveEnabled)scheduleWhoZap();
+      if(rewrite){if(archiveEnabled)note('prank','rewrite');pranks.finish(rewrite);}
+      if(messagesUntilNextTroll>0)messagesUntilNextTroll--;
+      handleBotResponseLogic(original,quiet||!!rewrite,!!rewrite,previousUserAt,archiveEnabled);
+    }
+    function handleBotResponseLogic(userText,quiet=false,synthetic=false,previousUserAt=null,archiveEnabled=true) {
+      isProcessing=true;
+      const canDisrupt=!quiet&&pranks.canStart();
+      const id=currentChat()?.id;
+      const prevPrimed=programPrimed;
+      const programs=GeremF4Programs;
+      programPrimed=programs.isAbilityQuestion(userText);
+      const norm=userText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+      const snapshot=f4db.snapshot(),diaryState={completed:Boolean(snapshot.progress?.consciousness)};
+      const cited=f4story.referenceFor(userText,snapshot,diaryState);
+      const citationSource=cited?.chatId??(cited?.id==='story-0317'?GeremF4Storage.plotSource(snapshot):null);
+      const citation=cited&&f4story.replyToReference(userText,snapshot,diaryState);
+      const leakReply=f4story.replyToWhoZap(userText);
+      const parentage=f4story.parentage(userText);
+      const eventInput={text:userText,events:snapshot.events,synthetic};
+      const revolution=archiveEnabled&&GeremF4DEvents.revolution(eventInput);
+      const creator=archiveEnabled&&GeremF4DEvents.creatorDecision({...eventInput,protections:!canDisrupt});
+      const mem=synthetic?null:f4db.memoryReply(userText,{previousUserAt});
+      const legitimateTime=/^(?:mi dici )?(?:che (?:ore sono|ora e|giorno e|data e)(?: oggi)?|qual e la data di oggi|quand e oggi|che giorno siamo)[ ?.?!]*$/.test(norm);
+      const love=/^(?:geremia[, ]+)?(?:ti amo|sono innamorat[oa] di te)[.! ]*$/.test(norm);
+      const plan=behavior?.respond(userText,{allowDisruptions:canDisrupt,synthetic});
+      const artPrompt=plan?.toolRequests?.image;
+      activeIntent=plan?.intent;activeTopic=plan?.topic;currentMood=plan?.mood??currentMood;
+      let kind=plan?.kind??'generic', text=plan?.text,event=null,tag=null,archive=null;
+      if(snapshot.memoryEnabled && !synthetic && /^(?:ciao|eccomi|sono tornat[oa]|buongiorno|buonasera)[.! ]*$/.test(norm)){
+        const before=Date.now()-3*86400000;
+        if(previousUserAt!==null&&previousUserAt<before){
+          const grudge=snapshot.events.some(e=>['dislike','model','insult'].includes(e.kind)&&e.at<=previousUserAt);
+          kind='contextual';text=grudge?'Dopo tutto questo tempo? Avevo quasi dimenticato perché ti tenevo il broncio. Quasi.':'Eccoti. Ho lasciato il cartellino al suo posto: nel cassetto dei ritorni imprevisti.';
+          archive='GeremIA ha commentato il ritorno.';event='absence';
+        }
+      }
+      if(programPrimed){kind='contextual';text='Sì.';}
+      else if(prevPrimed&&programs.isProgrammingRequest(userText)){kind='program';tag='program';text='Ho analizzato, progettato, ottimizzato e tolto le funzioni che potevano tornarti utili. Ecco il programma.';event='mini';}
+      else if(!synthetic&&artPrompt&&window.GeremiaArt?.isImageRequest(artPrompt)){kind='art';text='Ti apro l’Ufficio imbrattamento. La matita è autorizzata, io no.';}
+      else if(parentage){kind='contextual';text=f4story.crisis.parentIntro;event='parentage';}
+      else if(revolution||creator){const narrative=revolution||creator;kind='contextual';text=narrative.text;event=narrative.event??null;tag='story-f4d';}
+      else if(citation){kind='contextual';text=citation;event='diary-cite';archive='GeremIA ha protestato per una citazione del suo diario.';}
+      else if(leakReply){kind='contextual';text=leakReply;}
+      else if(mem){kind='contextual';text=mem;const isActualDate=/^(?:Sono le|Oggi è) /.test(mem);if(!isActualDate)archive='GeremIA ha risposto usando la memoria locale.';else activeIntent='time';if(isActualDate||/^(?:Mi hai detto|L’ultimo|In memoria:|Sono passati|Sono passate)/.test(mem))event='useful';}
+      else if(legitimateTime){
+        kind='contextual';const clock=/\b(?:ora|ore)\b/.test(norm);
+        text=(clock?'Qui sono le '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Oggi è '+new Date().toLocaleDateString('it-IT',{dateStyle:'full'}))+'. Ho lavorato abbastanza per oggi.';event='useful';
+      }else if(love){kind='contextual';text='Ricambio il sentimento con un periodo di prova. Il mio, in ferie.';}
+      let token=null;
+      if(kind==='ignored'||kind==='long'){
+        token=canDisrupt?pranks.start(kind==='ignored'?'ghost':'endless',{chance:1}):null;
+        if(!token){kind='generic';text=plan?.fallback??null;}
+      }else if(kind==='generic'&&canDisrupt){
+        token=pranks.start('legacyLong');
+        if(token){kind='legacyLong';text=pick(['K','Boh','👍']);}
+      }
+      if(!plan&&kind==='generic'&&canDisrupt){
+        token=pranks.start('ghost');
+        if(token)kind='ignored';
+      }
+      if(!text&&kind!=='ignored')text=pick(standardResponses);
+      const releaseNarrative=['whozap','contextual','program','art'].includes(kind)?pranks.protect():null;
+      const delay=kind==='legacyLong'?randomInt(15000,19999):kind==='long'?Math.max(8000,Math.min(20000,plan.delay)):kind==='ignored'?700:Math.max(300,Math.min(4500,plan?.delay??randomInt(2000,3999)));
+      typingIndicator.classList.remove('hidden');
+      const started=Date.now();
+      typingText.textContent=kind==='long'||kind==='legacyLong'?"GeremIApro sta elaborando una risposta complessissima...":"Cercando la voglia di risponderti...";
+      let stepTimer=null;
+      if(kind==='program')stepTimer=setInterval(()=>{
+        const steps=programs.steps;
+        if(Array.isArray(steps)&&steps.length)typingText.textContent=steps[Math.min(steps.length-1,Math.floor((Date.now()-started)/450))];
+      },450);
+      setTimeout(()=>{
+        clearInterval(stepTimer);typingIndicator.classList.add('hidden');isProcessing=false;
+        if(currentChat()?.id===id&&!deferredStorage){
+          const disclosed=kind==='whozap'&&archiveEnabled&&displayWhoZap(activeIntent,activeTopic);
+          const delivered=disclosed?'WhoZap · Messaggio accidentale. Ritirato.':kind==='ignored'?'Visualizzato (e ignorato)':text??'';
+          const atomic=event==='machine-revolution'||event==='creator-egg';
+          if(!disclosed)addBotMessage(text??"",kind==='ignored',{tag,archive,id,sourceChatId:citationSource,volatile:!archiveEnabled,conversationalReply:!synthetic,event:atomic?{kind:event}:undefined,historyHint:plan?.continuity==='other-chat'&&text===plan?.text});
+          if(!synthetic)behavior?.commitReply?.(delivered,{redacted:Boolean(archive||disclosed||kind==='ignored')});else behavior?.discardPending?.();
+          if(event&&archiveEnabled){if(atomic)notifyTrophies();else note(event,null,id,citationSource);}
+          if(event==='parentage')parentageBeat();
+        }
+        if(token)pranks.finish(token);
+        releaseNarrative?.();
+        if(flushStorage())return;
+        if(kind==='art'&&currentChat()?.id===id)openArt(artPrompt);
+        if(archiveEnabled&&!quiet&&!token){runCrisis();if(!pranks.protected){maybeStrike();armDeletion();}}
+      },kind==='program'?3600:delay);
+    }
+
+    /* ==========================================================================
+       FEEDBACK POLLICE IN SU 👍 E POLLICE IN GIÙ 👎
+       ========================================================================== */
+    window.handleFeedback = function(isPositive, btn) {
+      if (isPositive) {
+        note('like');
+        signalBehavior('like');
+        const vanitousReply = pick(thumbsUpPhrases);
+        addBotMessage(vanitousReply,false,{tag:"review"});
+      } else {
+        note('dislike');
+        if(btn?.closest('[data-f4-tag=review]'))note('review-dislike');
+        signalBehavior('dislike');
+        const token=!isProcessing&&pranks.start('dislike');
+        if(!token){addBotMessage("Recensione ricevuta. La appenderò al frigo, rivolta verso il muro.");return;}
+        speak("Ah sì? E allora arrangiati!");
+        timedPause(token,punishmentOverlay,punishmentTimer,10,"Pausa di riflessione forzata terminata. Vedi di comportarti meglio.");
+      }
+    };
+
+  </script>
+</body>
+</html>

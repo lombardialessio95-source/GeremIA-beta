@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Verifica finta di GeremIA">
+  <rect x="3" y="3" width="42" height="42" rx="11" fill="#19263c"/>
+  <path d="M24 8l13 6v10c0 8-7 13-13 16-6-3-13-8-13-16V14z" fill="#60a5fa"/>
+  <path d="M18 22l4 4 8-8" fill="none" stroke="#12203a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
