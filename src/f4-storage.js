@@ -101,8 +101,17 @@
       s.facts.every(f => isObj(f) && unique(f.id,'f') && chatIds.has(f.chatId) &&
         isDate(f.at) && typeof f.value === 'string' && factValue(f.kind,f.value) === f.value);
   }
-  function classifyFact(text) { return Personal?.interpret(text,PREFERENCES)??{}; }
+  const gAssociation=()=>root.GeremF5Association;
+  function classifyFact(text) {
+    const raw=String(text);const moved=raw.match(/^prima (?:abitavo|vivevo) a .{2,55},? (?:ma )?(?:ora|adesso) (?:abito|vivo) a ([^?!.]{2,55})[.!]*$/iu);
+    if(moved)return Personal?.interpret('Vivo a '+moved[1],PREFERENCES)??{};
+    return Personal?.interpret(raw.replace(/^(?:mi correggo|rettifico|anzi)[,:]\s*/i,'Correggo: ').replace(/^da oggi\s+/i,'Correggo: '),PREFERENCES)??{}; }
   function explicitFact(text) { return classifyFact(text).fact??null; }
+  const explicitChange=/^(?:(?:mi correggo|correggo|in realt[aà]|preciso|confermo|rettifico|anzi)[,:]\s*|da oggi\s+)/i;
+  const protectedFacts=new Set(['name','nickname','city','age','profession','relationship']);
+  function contradiction(current,existing,input) {
+    return current&&protectedFacts.has(current.kind)&&existing&&normalize(current.value)!==normalize(existing.value)&&!explicitChange.test(input.trim())&&!/^prima (?:abitavo|vivevo) a .{2,55},? (?:ma )?(?:ora|adesso) (?:abito|vivo) a /iu.test(input.trim());
+  }
   function confirmFromMessages(rows,current,t) {
     if(!Personal||!/(?:confermo|salva)/i.test(current))return null;
     // At most the immediately preceding user turn (brief expiry); do not
@@ -323,8 +332,15 @@
       const usage=s.events.findIndex(e=>e.chatId===c.id && e.kind==='use' && dayKey(e.at)===day);
       if (usage<0) addEvent(s,c,'use',1,at);
       else s.events[usage]={...s.events[usage],detail:Math.min(100000,s.events[usage].detail+1)};
-      const extracted = sourceChatId===null ? explicitFact(text)??confirmFromMessages(c.messages,text,at) : null;
-      if (extracted) {
+      const confirmed=sourceChatId===null?confirmFromMessages(c.messages,text,at):null;
+      const claim=sourceChatId===null?classifyFact(text):{};
+      const selected=confirmed?[confirmed]:(claim.facts??(claim.fact?[claim.fact]:[]));
+      // One explicit disclosure is one proposal. If any fact conflicts,
+      // ask before saving another clause: otherwise «non cambio nulla» lies.
+      const needsConfirmation=!confirmed&&selected.some(
+        fact=>contradiction(fact,factsFor(s,fact.kind)[0],text));
+      for (const extracted of needsConfirmation?[]:selected) {
+        if(factValue(extracted.kind,extracted.value)!==extracted.value)continue;
         // Preserve provenance for each chat; deletion can reveal other still-valid sources.
         const existing = s.facts.findIndex(f => f.chatId === c.id && f.kind === extracted.kind);
         if (existing>=0)s.facts[existing]={...s.facts[existing],...extracted,at};
@@ -381,8 +397,10 @@
       }
       return null;
     };
-    function memoryReply(input,{previousUserAt}={}) {
+    function memoryReply(input,{previousUserAt,history}={}) {
       const s = snapshot(), t = time(), n = normalize(input).replace(/[.!?]+$/,'').trim();
+      const identity=Personal?.identityReply(input);
+      if(identity)return identity;
       const temporal = dateTimeReply(n,s,t,previousUserAt);
       if (temporal) return temporal;
       const claim = classifyFact(input), told=claim.fact;
@@ -401,10 +419,30 @@
       if(claim.clarify==='preference')return 'Questa preferenza è un po’ indecisa. Se vuoi che la ricordi, dimmi quale scegli: il mio archivio non tira a sorte.';
       if(claim.clarify)return 'Non sono sicuro del dato. Per registrarlo, dichiaralo da solo in una frase, senza nomi di altre persone né recapiti.';
       if (told) {
+        if(s.memoryEnabled&&(claim.facts??[told]).some(f=>contradiction(f,factsFor(s,f.kind)[0],input)))
+          return 'È diverso da quello che avevo registrato. È una correzione? Inizia con «Mi correggo:» e ripeti il dato. Per ora non cambio nulla.';
         if (!s.memoryEnabled) return 'Ricevuto per questa chat. I ricordi tra conversazioni sono spenti, il mio archivio non sporge reclamo.';
+        if(claim.facts?.length>1)return 'Preso nota: '+claim.facts.map(f=>Personal.labels[f.kind].toLowerCase()+' «'+f.value+'»').join(', ')+'. Per una volta ho letto tutta la frase.';
         if(told.kind==='name')return 'Piacere. Io sono quello con la scrivania e nessuna intenzione di alzarsi.';
         if(told.kind==='preference')return 'Una preferenza, ricevuto. Per una volta il fascicolo contiene una cosa interessante.';
         return 'Dato dichiarato, ricevuto. Puoi correggerlo o dimenticarlo nei Ricordi locali.';
+      }
+      const assoc=gAssociation();
+      if(assoc?.query(input)){
+        if(!s.memoryEnabled)return 'I ricordi personali sono disattivati. Non tiro fuori un nome a caso: almeno questo risparmio è volontario.';
+        if(c){
+          const linked=assoc.answer(input,{history:history??c.messages,chatId:c.id,memoryEnabled:s.memoryEnabled});
+          if(linked)return linked.text;
+        }
+      }
+      const options=root.GeremF5Options;
+      const selection=options?.intent(input);
+      if(selection&&s.memoryEnabled&&c){
+        const scope={history:history??c.messages,chatId:c.id,memoryEnabled:s.memoryEnabled};
+        if(options.recover(scope)) {
+          const linked=options.answer(input,scope);
+          if(linked) return linked.text;
+        }
       }
       if (!s.memoryEnabled) return null;
       if (/^(?:(?:ti ricordi|ricordi|sai) (?:come mi chiamo|qual e il mio nome|il mio nome)|come mi chiamo|qual e il mio nome)$/.test(n)) {
@@ -418,6 +456,7 @@
       const kind=Personal?.recallKind(n);
       if(kind){
         const value=factsFor(s,kind)[0]?.value;
+        if(kind==='age')return value?'Mi hai detto di avere '+value+' anni. Non ho calcolato l’età attuale: mi hai dato un’età, non una data di nascita.':'Non trovo la tua età nei ricordi disponibili. Se me la ridici, stavolta provo a prendere appunti.';
         const label=Personal.labels[kind].toLowerCase();
         return value?'Mi hai detto: '+label+' «'+value+'». Avevo archiviato la pratica giusta.':
           'Non ho un dato da ricordare per «'+label+'». La commissione per le supposizioni non ha aperto.';

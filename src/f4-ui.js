@@ -6,9 +6,9 @@
   const btn=(label,fn)=>{const b=el('button',label,'f4-btn');b.type='button';b.addEventListener('click',fn);return b;};
   function field(placeholder,value=''){const i=el('input',null,'f4-field');i.placeholder=placeholder;i.setAttribute('aria-label',placeholder);i.value=value;return i;}
   const card=(title,text)=>{const c=el('article',null,'f4-card');if(title)c.append(el('h3',title));if(text)c.append(el('p',text,'f4-text'));return c;};
-  const bar=el('nav',null,'f4-bar');bar.setAttribute('aria-label','Strumenti di GeremIA');const label=el('strong','Conversazione');bar.append(label,btn('Chat',()=>openChats()),btn('Ricordi',openMemory),btn('Trofei',openTrophies));
-  const banner=el('span',null,'f4-status');banner.hidden=true;banner.setAttribute('role','status');bar.append(banner);
-  document.getElementById('chat-box').before(bar);
+  const bar=el('nav',null,'f4-bar');bar.setAttribute('aria-label','Strumenti di GeremIA');const label=el('strong','Conversazione');bar.append(label,btn('Cronologia',()=>openChats()),btn('Ricordi',openMemory),btn('Trofei',openTrophies),btn('Modalità anonima',()=>newChat(true,banner)));
+  const banner=el('span',null,'f4-status');banner.hidden=true;banner.setAttribute('role','status');banner.classList.add('f5c-status');document.getElementById('chat-box').before(banner);
+  document.getElementById('f4c-history').before(bar);
   const modal=el('dialog',null,'f4-dialog');modal.setAttribute('aria-labelledby','f4-heading');document.body.append(modal);
   let teardown=null;
   const dispose=()=>{teardown?.();teardown=null;};
@@ -75,7 +75,7 @@
     const cp=page('Cancella i ricordi');cp.content.append(el('p','Questa azione rimuove i ricordi e i relativi contatori, non i messaggi nella cronologia.','f4-text'),
      btn('Conferma cancellazione',()=>act(cp.status,async()=>{db.clearMemory();await db.flush();if(modal.open&&cp.content.isConnected)openMemory();})),btn('Annulla',openMemory));
    }));p.content.append(r);
-   const names={name:'Nome',nickname:'Soprannome',profession:'Professione',city:'Città',relationship:'Relazione personale',food:'Cibo',drink:'Bevanda',music:'Musica',hobby:'Passatempo',compliment:'Complimenti',insult:'Insulti',preference:'Preferenza',pet:'Animale'};
+   const names={age:'Età dichiarata',name:'Nome',nickname:'Soprannome',profession:'Professione',city:'Città',relationship:'Relazione personale',food:'Cibo',drink:'Bevanda',music:'Musica',hobby:'Passatempo',compliment:'Complimenti',insult:'Insulti',preference:'Preferenza',pet:'Animale'};
    for(const f of s.facts){
     const c=card(names[f.kind]||f.kind,String(f.value));const row=el('div',null,'f4-row');
     row.append(btn('Correggi',()=>{const t=page('Correggi ricordo'),i=field('Valore',String(f.value));t.content.append(i,btn('Salva',()=>act(t.status,()=>{db.editFact(f.id,i.value);openMemory();})),btn('Annulla',openMemory));}),btn('Dimentica',()=>act(p.status,()=>{db.deleteFact(f.id);openMemory();})));

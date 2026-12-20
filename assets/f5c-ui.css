@@ -1,0 +1,40 @@
+/* F5-C. The shared archive, dialogs and underlying app controls remain unchanged. */
+:root{--g-bg:#eef2f8;--g-surface:#fff;--g-side:#f7f9fc;--g-ink:#202a38;--g-soft:#526071;--g-line:#dce2e9;--g-brand:#215fdc;--g-bot:#fff;--g-user:#225fd9;--g-focus:#175bd5;--g-shadow:0 2px 6px #1027460a}
+:root.dark{--g-bg:#121925;--g-surface:#192332;--g-side:#182233;--g-ink:#f0f4fc;--g-soft:#aab8ca;--g-line:#35445a;--g-brand:#93b9ff;--g-bot:#1c293c;--g-user:#255cca;--g-focus:#9dc2ff;--g-shadow:0 2px 8px #0005}
+body.g-app{height:var(--f5c-height,100dvh);background:var(--g-bg);color:var(--g-ink)}
+#f4c-sidebar{display:none;position:fixed;inset:0 auto auto 0;height:var(--f5c-height,100dvh);z-index:102;width:min(22rem,90vw);overflow:auto;gap:.45rem;box-shadow:0 0 2rem #10274640}
+#f4c-sidebar[data-open=true]{display:flex}
+#f4c-sidebar[data-open=true]+#f4c-shade{display:block;position:fixed;inset:0;z-index:101;background:#14233977;border:0}
+#f4c-sidebar .f4-bar{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;padding:0;border:0;background:transparent}
+#f4c-sidebar .f4-bar strong{grid-column:1/-1;color:var(--g-soft);overflow:hidden;text-overflow:ellipsis}
+#app-container>#pc-block{position:absolute;width:1px;height:1px;padding:0;clip-path:inset(50%);overflow:hidden}
+#app-container>header{background:var(--g-surface);padding-inline:max(.65rem,calc((100% - 48rem)/2));padding-bottom:.55rem;box-shadow:none}
+#f4c-shell-toggle{display:grid;place-items:center;padding:0;border:0;background:transparent;width:42px}
+#f4c-shell-toggle img{width:34px;height:34px}
+#model-select{background:var(--g-side);border-color:var(--g-line);color:var(--g-ink);font-size:.875rem;max-width:none;padding-inline:.7rem 1.55rem}
+#chat-box{padding:.95rem max(.78rem,calc((100% - 46.5rem)/2)) 1rem;min-height:0}
+#chat-box .g-chat-avatar{width:30px;height:30px}
+#chat-box .g-bot-bubble,#chat-box .g-user-bubble{font-size:.955rem;line-height:1.55;border-radius:1rem;padding:.58rem .82rem}
+#chat-box .g-user-bubble{background:var(--g-user);color:white}
+#chat-box .g-bot-bubble{color:var(--g-ink);background:var(--g-bot);border-color:var(--g-line);box-shadow:var(--g-shadow)}
+#chat-box .g-feedback{color:var(--g-soft);gap:.3rem}
+#chat-box .g-feedback button,#chat-box .g-feedback summary{min-width:28px;min-height:26px}
+#app-container>footer{background:var(--g-surface);border-color:var(--g-line);padding:.55rem max(.66rem,calc((100% - 47.5rem)/2)) max(.6rem,env(safe-area-inset-bottom))}
+#app-container>footer .g-compose{border-radius:1.18rem;gap:.16rem;padding:.25rem .4rem}
+#chat-input{min-width:0;font-size:16px}
+#btn-send{background:#2363e1;color:#fff;min-width:42px;min-height:42px}
+#btn-plus,#btn-mic{color:var(--g-soft);flex:none}
+#f4c-tools[hidden]{display:none}
+#f4c-tools:not([hidden]){position:absolute;inset:auto auto calc(100% + .35rem) max(.66rem,calc((100% - 47.5rem)/2));z-index:31;display:flex;flex-direction:column;align-items:stretch;width:min(15rem,calc(100% - 1.32rem));max-height:calc(var(--f5c-height,100dvh) - 5.2rem);overflow:auto;margin:0;padding:.4rem;border:1px solid var(--g-line);border-radius:1rem;background:var(--g-surface);box-shadow:0 8px 26px #0e23472c}
+#f4c-tools button{text-align:start;color:var(--g-ink);padding-inline:.7rem}
+.f5c-message-tools summary{list-style:none;display:grid;place-items:center;cursor:pointer}
+.f5c-message-tools summary::-webkit-details-marker{display:none}
+.f5c-message-actions{display:flex;gap:.25rem;flex-wrap:wrap}
+.f5c-message-actions .f4-btn{color:var(--g-ink)}
+.f5c-status:not([hidden]){padding:.35rem .8rem;color:var(--g-ink);background:var(--g-surface)}
+@media(max-height:460px){#chat-box{padding-block:.45rem}#app-container>header,#app-container>footer{padding-block:.22rem}#f4c-sidebar{gap:.2rem}}
+
+.g-language-mode {display:grid;gap:.45rem;margin: .5rem .75rem;padding:.65rem .25rem;font-size:.88rem;font-weight:650;}
+.g-language-mode select{font:inherit;min-height:44px;padding:.35rem .5rem;color:inherit;background:inherit;border:1px solid currentColor;border-radius:.65rem;}
+.g-language-mode small{font-weight:400;line-height:1.35;}
+html.dark .g-language-mode select{color-scheme:dark;}

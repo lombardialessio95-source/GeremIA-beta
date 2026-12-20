@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./assets/icons.css">
   <link rel="stylesheet" href="./assets/f4.css">
   <link rel="stylesheet" href="./assets/f4c-shell.css">
+  <link rel="stylesheet" href="./assets/f5c-ui.css">
   <link rel="stylesheet" href="./src/f4c-art.css">
 
   <style>
@@ -79,14 +80,21 @@
 </head>
 <body class="g-app h-full bg-geminiLightBg dark:bg-geminiBg text-gray-800 dark:text-gray-100 transition-colors duration-200 flex flex-col justify-between overflow-hidden">
 
+  <div id="geremia-startup">
+    <section class="f4-dialog" role="status" aria-live="polite">
+      <h2>Apertura di GeremIA</h2>
+      <p>Sto caricando l’archivio sul dispositivo.</p>
+    </section>
+  </div>
+
   <!-- ==================== 1. OVERLAY RECAPTCHA FINTO ==================== -->
-  <div id="captcha-overlay" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[9999] flex flex-col items-center justify-center p-4">
+  <div id="captcha-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="captcha-title" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[9999] flex flex-col items-center justify-center p-4">
     <div class="bg-white dark:bg-geminiCard p-6 rounded-2xl shadow-2xl border border-gray-200 dark:border-geminiBorder max-w-xs w-full text-center relative transition-transform duration-200">
       
       <div class="flex items-center justify-between mb-4 border-b pb-3 border-gray-200 dark:border-geminiBorder">
         <div class="flex items-center space-x-2">
           <i class="fa-solid fa-shield-cat text-2xl text-blue-500"></i>
-          <span class="font-bold text-sm tracking-wide text-gray-700 dark:text-gray-200">reCAPTCHA v2026</span>
+          <span id="captcha-title" class="font-bold text-sm tracking-wide text-gray-700 dark:text-gray-200">reCAPTCHA v2026</span>
         </div>
         <span class="text-xs text-gray-400">GeremIA Security</span>
       </div>
@@ -101,7 +109,7 @@
         <img src="./assets/verifica-finta.svg" alt="Verifica finta" class="w-8 h-8 opacity-70">
       </div>
 
-      <button id="btn-captcha-verify" class="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold rounded-xl shadow-lg transition-all text-sm mb-3">
+      <button id="btn-captcha-verify" disabled type="button" class="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold rounded-xl shadow-lg transition-all text-sm mb-3">
         VERIFICA
       </button>
 
@@ -116,13 +124,20 @@
   </div>
 
   <!-- ==================== APPLICAZIONE CHAT PRINCIPALE ==================== -->
-  <div id="f4c-workspace">
+  <div id="f4c-workspace" inert>
   <aside id="f4c-sidebar" aria-label="Cronologia delle chat">
     <div class="g-wordmark"><span class="g-stamp" aria-hidden="true">G</span><div>GeremIA<span class="g-kicker">Sportello digitale</span></div></div>
     <div class="g-side-actions"><button type="button" class="g-action primary" id="f4c-new">＋ Nuova conversazione</button></div>
     <p class="g-divider">Recenti sul dispositivo</p>
+    <button type="button" class="g-action" id="f5c-close">Chiudi menu</button>
     <nav id="f4c-history" aria-label="Conversazioni recenti"></nav>
-    <div class="g-side-foot"><button type="button" class="g-action" id="f4c-archive">Archivio e backup</button><button type="button" class="g-action" id="f4c-audio-options">Voce ed effetti</button></div>
+    <div id="f5c-sidebar-settings"><label class="g-language-mode" for="f6-language-mode">Comprensione
+      <select id="f6-language-mode" aria-describedby="f6-language-help">
+        <option value="light">Leggera</option>
+        <option value="semantic">Semantica locale</option>
+      </select>
+      <small id="f6-language-help">Entrambe funzionano offline. La semantica riconosce più formulazioni, senza scaricare un modello.</small>
+    </label></div><div class="g-side-foot"><button type="button" class="g-action" id="btn-settings">Impostazioni</button><button type="button" class="g-action" id="f4c-archive">Archivio e backup</button><button type="button" class="g-action" id="f4c-audio-options">Voce ed effetti</button></div>
   </aside>
   <button type="button" id="f4c-shade" aria-label="Chiudi cronologia" tabindex="-1"></button>
   <div id="app-container" class="flex-1 flex flex-col h-full w-full max-w-md mx-auto relative overflow-hidden">
@@ -133,14 +148,10 @@
       
       <!-- LATO SINISTRO: PULSANTE G (IMPOSTAZIONI) + MENU A TENDINA GEMINI -->
       <div class="flex items-center space-x-2">
-        <button type="button" id="f4c-shell-toggle" aria-label="Apri cronologia" aria-controls="f4c-sidebar" aria-expanded="false">☰</button>
-        <button id="btn-settings" class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center text-white font-black text-xs shadow-md active:scale-90 transition-transform mr-1" title="Impostazioni Labirinto" aria-label="Impostazioni">
-          G
-        </button>
-
+        <button type="button" id="f4c-shell-toggle" aria-label="Apri menu GeremIA" aria-controls="f4c-sidebar" aria-expanded="false"><img src="./assets/avatars/scocciato.svg" alt="" width="34" height="34"></button>
         <div class="relative">
           <select id="model-select" aria-label="Modello GeremIA" class="bg-gray-100 dark:bg-geminiCard border border-gray-300 dark:border-geminiBorder text-xs font-bold py-1.5 pl-2 pr-6 rounded-xl appearance-none outline-none cursor-pointer focus:ring-2 focus:ring-blue-500 text-gray-800 dark:text-gray-200">
-            <option value="base" selected>GeremIApro (Default)</option>
+            <option value="base" selected>GeremIA Pro</option>
             <option value="flash">GeremIApro Flash</option>
             <option value="ultra">GeremIApro Ultra 2.5</option>
             <option value="thinking">GeremIApro Thinking</option>
@@ -192,10 +203,10 @@
         </div>
       </div>
 
-      <nav id="f4c-tools" aria-label="Strumenti satirici"></nav>
+      <nav id="f4c-tools" aria-label="Strumenti satirici" hidden><button type="button" class="f4-btn" id="f5c-vip">Ultra VIP per finta</button></nav>
       <div class="g-compose flex items-center space-x-2 bg-geminiLightCard dark:bg-geminiCard border border-gray-300 dark:border-geminiBorder rounded-2xl px-3 py-1.5 shadow-sm">
         
-        <button id="btn-plus" aria-label="Ultra VIP per finta" class="p-2 text-gray-500 hover:text-blue-500 active:scale-90 transition-transform">
+        <button id="btn-plus" aria-label="Strumenti" aria-expanded="false" aria-controls="f4c-tools" class="p-2 text-gray-500 hover:text-blue-500 active:scale-90 transition-transform">
           <i class="fa-solid fa-plus text-base"></i>
         </button>
 
@@ -338,6 +349,10 @@
   <script src="./src/content-f5-interno.js"></script>
   <script src="./src/content-f5-salotto.js"></script>
   <script src="./src/f5-context.js"></script>
+  <script src="./src/f5b-language.js"></script>
+  <script src="./src/f5b-thread.js"></script>
+  <script src="./src/f5b-association.js"></script>
+  <script src="./src/f5b-options.js"></script>
   <script src="./src/behavior.js"></script>
   <script src="./src/f4-whozap-pack.js"></script>
   <script src="./src/f4-diary-pack.js"></script>
@@ -357,6 +372,7 @@
   <script src="./src/f4d-art-postcards.js"></script>
   <script src="./src/f4d-art-accessories.js"></script>
   <script src="./src/f4c-art.js"></script>
+  <script src="./src/f6-preference.js"></script>
   <script>
     /* ==========================================================================
        DATI ED ARRAY CORPOSI
@@ -770,6 +786,9 @@
     ];
 
     // Elementi DOM
+    const startup = document.getElementById('geremia-startup');
+    const workspace = document.getElementById('f4c-workspace');
+    let appReady=false;
     const captchaOverlay = document.getElementById('captcha-overlay');
     const captchaVerifyBtn = document.getElementById('btn-captcha-verify');
     const captchaInsult = document.getElementById('captcha-insult');
@@ -816,30 +835,49 @@
     /* ==========================================================================
        INIZIALIZZAZIONE E CONTROLLO MOBILE ONLY
        ========================================================================== */
+    function showStartupError(error) {
+      captchaVerifyBtn.disabled=true;
+      captchaOverlay.hidden=true;
+      startup.hidden=false;
+      startup.replaceChildren();
+      const panel=document.createElement('section'); panel.className='f4-dialog'; panel.setAttribute('role','alert');
+      const title=document.createElement('h2'); title.textContent='Non riesco ad aprire l’archivio';
+      const explanation=document.createElement('p'); explanation.textContent=error?.message||'I dati non sono stati sovrascritti.';
+      const retry=document.createElement('button');retry.type='button';retry.className='f4-btn';retry.textContent='Riprova';retry.onclick=()=>location.reload();
+      panel.append(title,explanation,retry); startup.append(panel); retry.focus();
+    }
+
+    async function finishStartup() {
+      captchaVerifyBtn.disabled=true;
+      captchaOverlay.hidden=true;
+      startup.hidden=false;
+      try {
+        await initChatWelcome();
+        checkDevice();
+        appReady=true;
+        workspace.removeAttribute('inert');
+        startup.hidden=true;
+        // Kept for older browser harnesses; visibility is controlled by hidden.
+        captchaOverlay.style.display='none';
+        scheduleWhoZap();
+      } catch(error) { showStartupError(error); }
+    }
+
     window.addEventListener('load', async () => {
       try { await startF4(); }
-      catch(e){
-        captchaOverlay.replaceChildren();
-        const panel=document.createElement('section'); panel.className='f4-dialog'; panel.setAttribute('role','alert');
-        const title=document.createElement('h2'); title.textContent='Non riesco ad aprire l’archivio';
-        const explanation=document.createElement('p'); explanation.textContent=e?.message||'I dati non sono stati sovrascritti.';
-        const retry=document.createElement('button');retry.type='button';retry.className='f4-btn';retry.textContent='Riprova';retry.onclick=()=>location.reload();
-        panel.append(title,explanation,retry); captchaOverlay.append(panel); return;
-      }
+      catch(error){ showStartupError(error); return; }
       let first=true;
       try{first=localPrankStorage?.getItem('geremia:d23:opened')!=='1';localPrankStorage?.setItem('geremia:d23:opened','1');}catch{}
       captchaToken=pranks.start('captcha',first?{chance:1,first:true}:{});
-      if(captchaToken){
-        captchaFailuresLeft=randomInt(2,5);
-        captchaCount.textContent=String(captchaFailuresLeft);
-      }else{
-        captchaVerifyBtn.disabled=true;
-        captchaOverlay.style.display='none';
-        await initChatWelcome();
-      }
+      if(!captchaToken){ await finishStartup(); return; }
+      captchaFailuresLeft=randomInt(2,5);
+      captchaCount.textContent=String(captchaFailuresLeft);
+      captchaVerifyBtn.disabled=false;
+      captchaOverlay.hidden=false;
+      startup.hidden=true;
       checkDevice();
-      scheduleWhoZap();
-    });
+      captchaVerifyBtn.focus({preventScroll:true});
+    }, {once:true});
 
     window.addEventListener('resize', checkDevice);
 
@@ -881,9 +919,8 @@
         captchaVerifyBtn.disabled = true;
 
         setTimeout(() => {
-          captchaOverlay.style.display = 'none';
           pranks.finish(captchaToken);captchaToken=null;
-          initChatWelcome();
+          void finishStartup();
         }, 1200);
       }
     }
@@ -1162,9 +1199,21 @@
       if(e.detail===0&&!e.sourceCapabilities){startMic(e);stopMic(e);}
     });
 
-    btnPlus.addEventListener('click', () => {
-      premiumPopup.classList.remove('hidden');
-    });
+    const toolsMenu=document.getElementById('f4c-tools');
+    const toggleTools=(open,focus=false)=>{
+      toolsMenu.hidden=!open;btnPlus.setAttribute('aria-expanded',String(open));
+      if(focus)(open?toolsMenu.querySelector('button'):btnPlus).focus();
+    };
+    btnPlus.addEventListener('click',()=>toggleTools(toolsMenu.hidden,true));
+    document.addEventListener('pointerdown',e=>{if(!toolsMenu.hidden&&!toolsMenu.contains(e.target)&&!btnPlus.contains(e.target))toggleTools(false);});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!toolsMenu.hidden){e.preventDefault();toggleTools(false,true);}});
+    toolsMenu.addEventListener('click',e=>{if(e.target.closest('button'))toggleTools(false);});
+    document.getElementById('f5c-vip').onclick=()=>premiumPopup.classList.remove('hidden');
+    const visual=window.visualViewport;
+    if(visual){
+      const size=()=>document.documentElement.style.setProperty('--f5c-height',visual.scale===1?visual.height+'px':'100dvh');
+      visual.addEventListener('resize',size,{passive:true});size();
+    }
 
     btnClosePop.addEventListener('touchstart', (e) => {
       const token=!isProcessing&&pranks.start('vipClose',{duration:800});
@@ -1273,7 +1322,7 @@
 
     btnSend.addEventListener('click', processUserSend);
 
-    const makeBehavior=()=>window.GeremBehavior?.create({legacyGeneric:standardResponses,legacyCreative:creationProvocations,requireActualReply:true});
+    const makeBehavior=()=>window.GeremBehavior?.create({legacyGeneric:standardResponses,legacyCreative:creationProvocations,requireActualReply:true,languageMode:()=>window.GeremiaLanguagePreference?.current()??'light'});
     let behavior=makeBehavior();
     let f4db, f4story, f4ui, f4shell, f4tools, f4archive, artDialog, previousTrophies=[];
     let programPrimed=false, activeTopic=null, activeIntent=null, idleTimer=null, lastActivity=Date.now(), whoBubble=null;
@@ -1437,7 +1486,7 @@
       });
     }
     function foreground(){
-      return !document.hidden&&!isProcessing&&!archiveRestoring&&!f4archive?.status().exclusive&&!document.querySelector('dialog[open]')&&!pranks.locked&&!pranks.protected&&captchaOverlay.style.display==='none'&&settingsPopup.classList.contains('hidden')&&premiumPopup.classList.contains('hidden');
+      return appReady&&!document.hidden&&!isProcessing&&!archiveRestoring&&!f4archive?.status().exclusive&&!document.querySelector('dialog[open]')&&!pranks.locked&&!pranks.protected&&captchaOverlay.style.display==='none'&&settingsPopup.classList.contains('hidden')&&premiumPopup.classList.contains('hidden');
     }
     function displayWhoZap(intent,topic,plot=false){
       const scene=f4story.whozap({intent,topic,plot});
@@ -1504,7 +1553,7 @@
       setTimeout(()=>{pranks.finish(token);if(chatId!==currentChat()?.id||owner!==behavior)return;addBotMessage(strike.kind==='resign'?"Sono tornato. Persino il cestino richiede referenze.":"Sciopero finito. Il contratto non prevede la fuga dalla chat.");},strike.ms);
     }
     function processUserSend() {
-      if(archiveRestoring||f4archive?.status().exclusive)return;
+      if(!appReady||archiveRestoring||f4archive?.status().exclusive)return;
       if(!isProcessing&&flushStorage())return;
       if (isProcessing || (pranks.locked && pranks.locked!=='delete')) return;
       const original=chatInput.value.trim();if(!original)return;
@@ -1533,7 +1582,7 @@
       if(messagesUntilNextTroll>0)messagesUntilNextTroll--;
       handleBotResponseLogic(original,quiet||!!rewrite,!!rewrite,previousUserAt,archiveEnabled);
     }
-    function handleBotResponseLogic(userText,quiet=false,synthetic=false,previousUserAt=null,archiveEnabled=true) {
+    async function handleBotResponseLogic(userText,quiet=false,synthetic=false,previousUserAt=null,archiveEnabled=true) {
       isProcessing=true;
       const canDisrupt=!quiet&&pranks.canStart();
       const id=currentChat()?.id;
@@ -1550,7 +1599,13 @@
       const eventInput={text:userText,events:snapshot.events,synthetic};
       const revolution=archiveEnabled&&GeremF4DEvents.revolution(eventInput);
       const creator=archiveEnabled&&GeremF4DEvents.creatorDecision({...eventInput,protections:!canDisrupt});
-      const mem=synthetic?null:f4db.memoryReply(userText,{previousUserAt});
+      let history;
+      if(!synthetic&&archiveEnabled&&snapshot.memoryEnabled&&id&&(GeremF5Association.query(userText)||GeremF5Options.intent(userText))&&f4archive?.selective){
+        const view=archiveView, owner=behavior;
+        try{history=await f4archive.context(id);}catch{history=undefined;}
+        if(currentChat()?.id!==id||view!==archiveView||owner!==behavior||deferredStorage){isProcessing=false;flushStorage();return;}
+      }
+      const mem=synthetic?null:f4db.memoryReply(userText,{previousUserAt,history});
       const legitimateTime=/^(?:mi dici )?(?:che (?:ore sono|ora e|giorno e|data e)(?: oggi)?|qual e la data di oggi|quand e oggi|che giorno siamo)[ ?.?!]*$/.test(norm);
       const love=/^(?:geremia[, ]+)?(?:ti amo|sono innamorat[oa] di te)[.! ]*$/.test(norm);
       const plan=behavior?.respond(userText,{allowDisruptions:canDisrupt,synthetic});

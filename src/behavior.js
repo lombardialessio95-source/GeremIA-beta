@@ -126,24 +126,62 @@ function deniedClause(t){
  if(plain&&/^(?:trovo|troviamo|trovate|cerco|cerchiamo|disegno|scrivo|genero|preparo|creo|invento|progetto|rintraccio|scovo|compongo|illustro|googlo)\b/.test(continuation))return false;
  return deniedVerb.test(continuation);
 }
-function actionParts(fragments,tool){
+// Compact concept-vector classifier: both interaction frame and evidence
+// domain are required. The index is static, local, and never learns personal
+// facts. No tokens/utterances leave the request scope.
+const semanticFeatures=[
+ ['request',/^(?:(?:allora|per favore|senti|ehi|geremia|dai|scusa|magari|non e che) )*(?:.*? )?(?:vorrei|mi piacerebbe|sarebbe possibile|mi (?:mostri|fai|spieghi|dai|trovi|servirebbe)|puoi|potresti|riesci a|sapresti|ti va di|famm[ielo]+|disegnami|illustrami|spiegami|riassumimi|butta giu|prova a|avrei bisogno)\b/],
+ ['visual',/\b(?:immagin[ei]|disegn[oi]|disegn\w+|ritratt\w*|schizz\w+|vignett\w*|raffigur\w+|rappresent\w+ grafic\w*|(?:sotto forma di|in) (?:un )?(?:grafica|figura)|illustr\w+ (?:in figura|graficamente))\b/],
+ ['visualize',/\b(?:vedere|mostr\w*|fai|fare|cre\w+|gener\w+|disegn\w+|schizz\w+|tracci\w+|raffigur\w+|rappresent\w+ grafic\w*)\b/],
+ ['source',/\b(?:font[ei]|riferiment\w*|pagina|pagine|sito|siti|link|internet|in rete|risorse online)\b/],
+ ['locate',/\b(?:recuper\w+|scov\w+|reper\w+|rintracci\w+|cerc\w+|trov\w+|segnal\w*|consigli\w*)\b/],
+ ['explain',/\b(?:capir\w*|comprend\w*|chiar\w+|decifr\w+|signific\w+|spieg\w+|delucid\w+|riformul\w+|illustr\w+)\b/],
+ ['learning',/\b(?:passagg\w+|esempi\w*|meccanism\w*|funzion\w+|concett\w*|differenz\w*|signific\w*|problems?|procedur\w*|dubbi\w*|in parole|che senso)\b/],
+ ['draft',/\b(?:butta giu|metti giu|scriv\w+|abbozz\w+|compon\w+|riassum\w+|invent\w+|prepar\w+|redig\w+)\b/],
+ ['artifact',/\b(?:test[oi]|mail|email|bozz\w+|invito|messagg\w+|letter\w+|riassunt\w+|poesi\w+|raccont\w+|scalett\w+|list[ae])\b/],
+];
+const semanticMasks=[
+ ['image',[1,3,2,0,0,0,0,0,0]],
+ ['search',[1,0,0,3,2,0,0,0,0]],
+ ['explain',[1,0,0,0,0,3,2,0,0]],
+ ['creative',[1,0,0,0,0,0,0,3,2]],
+];
+function semanticIntent(raw){
+ const t=normalizeInput(String(raw??""));
+ // Prevent transformation of discussion, rhetorical and hypothetical
+ // statements, tool negations, and explicit textual refusals.
+ if(!t||t.length>440||deniedClause(t)||/\b(?:cosa pensi di|che ne pensi di|come si fa a|come faccio a|se (?:ti|te lo) chiedessi|sto parlando di|non ho chiesto|non lo fare|non farlo|non (?:voglio|vorrei|serve|devi)|non (?:mi |ci )?(?:rappresent\w+|raffigur\w+|mostr\w+))\b/.test(t))return null;
+ const v=semanticFeatures.map(([,pattern])=>Number(pattern.test(t)));
+ if(!v[0])return null;
+ const ranking=semanticMasks.map(([id,w])=>({id,score:w.reduce((a,b,i)=>a+b*v[i],0),all:w.every((x,i)=>!x||v[i])})).sort((a,b)=>b.score-a.score);
+ return ranking[0].all&&ranking[0].score-ranking[1].score>=2?ranking[0].id:null;
+}
+function artCompatible(raw){
+ // Retain original request where the renderer already understands it.
+ const art=g.GeremiaArt;
+ return art?.isImageRequest(raw)||imageAction.test(normalizeInput(raw))&&/^\s*(?:disegn(?:a|ami)|illustr(?:a|ami)|schizz(?:a|ami))\b/i.test(raw)?raw:('Disegna '+raw).slice(0,400);
+}
+function actionParts(fragments,tool,mode="semantic"){
  const regex=tool==='image'?imageAction:tool==='search'?searchAction:null;
  if(!regex)return {suppressed:false,request:null};
- const relevant=fragments.filter(p=>regex.test(p.t));
+ const relevant=fragments.filter(p=>regex.test(p.t)||(tool==='image'&&/\b(?:raffigur\w+|rappresent\w+ grafic\w*)\b/.test(p.t))||(mode==='semantic'&&semanticIntent(p.t)===tool));
  // Last explicit instruction for this tool wins, not an earlier clause.
  for(let i=relevant.length-1;i>=0;i--){
   const {t,raw}=relevant[i];
-  if(deniedClause(t))return {suppressed:true,request:null};
+  if(deniedClause(t)||tool==='image'&&/^(?:per favore )?non (?:mi |ci )?(?:raffigur\w+|rappresent\w+|mostr\w+)\b/.test(t))return {suppressed:true,request:null};
   const intent=intentFor(t);
-  if(tool==='image'?intent==='creative':intent==='search')return {suppressed:false,request:raw.trim()};
+  const localImage=tool==='image'&&/^(?:vorrei vedere (?:un |una )?|mi mostri (?:un |una )?|riesci a rappresentarmi graficamente |fammi vedere come (?:mi )?disegneresti )/.test(t);
+  const inferred=mode==='semantic'&&semanticIntent(t)===tool;
+  if((tool==='image'?intent==='creative':intent==='search')||localImage||inferred)
+    return {suppressed:false,request:tool==='image'&&(inferred||localImage)?artCompatible(raw.trim()):raw.trim()};
  }
  return {suppressed:false,request:null};
 }
 function suppressesTool(raw,tool){
  return actionParts(clausesOf(String(raw??'')),tool).suppressed;
 }
-function toolRequest(raw,tool){
- return actionParts(clausesOf(String(raw??'')),tool).request;
+function toolRequest(raw,tool,mode="semantic"){
+ return actionParts(clausesOf(String(raw??'')),tool,mode).request;
 }
 function intentFor(t){
  const q=t.replace(/^(?:(?:comunque|poi|piuttosto|anzi|pero|ormai|ma|e|alla fine|volendo|se puoi|se te la senti|mi chiedevo se|chiedevo se|non e che per caso|non e che|per caso) )+/,'');
@@ -151,8 +189,10 @@ function intentFor(t){
  if(/^(?:mi dai|mi daresti|sai darmi|vorrei) (?:una |un |qualche )?(?:dritta|spunto|idea|esempio)\b/.test(q))return 'explain';
  return classify(q,q.split(' ').filter(Boolean));
 }
-function requestParts(raw){
- const parts=clausesOf(raw).map(({t,raw})=>{const suppress=Boolean(deniedClause(t));return {t,raw,suppress,intent:suppress?'chat':intentFor(t)};});
+function requestParts(raw,mode="semantic"){
+ const parts=clausesOf(raw).map(({t,raw})=>{const suppress=Boolean(deniedClause(t));const lexical=suppress?'chat':intentFor(t);
+  const semantic=!suppress&&lexical==='chat'&&mode==='semantic'?semanticIntent(t):null;
+  return {t,raw,suppress,semantic,intent:semantic==='image'?'creative':semantic??lexical};});
  const redirected=parts.findLast(p=>!p.suppress&&directCorrection.test(p.t));
  const primary=parts.find(x=>x.intent!=='chat'&&!x.suppress)??parts.find(x=>!x.suppress)??parts[0];
  return {parts,primary,redirected,positive:parts.filter(x=>!x.suppress)};
@@ -380,7 +420,7 @@ function compiledTopics(packs){
  if(!entry||entry.length!==packs.length){entry={length:packs.length,compiled:prepareTopics(packs)};compiledPacks.set(packs,entry);}
  return entry.compiled;
 }
-function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[],requireActualReply=false}={}){
+function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[],requireActualReply=false,onDecision=null,languageMode=()=>"semantic"}={}){
  const safeLines=items=>Array.isArray(items)?items.filter(s=>typeof s==='string'&&s.trim()).slice(0,200):[];
  const db=compiledTopics(g.GeremTopicPacks);
  const genericPool=[...generic,...safeLines(legacyGeneric)];
@@ -420,7 +460,8 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
  function respond(raw,{synthetic=false,ignored=false,allowDisruptions=true}={}){
   recover();const input=String(raw??'').slice(0,4000), t=norm(input), tokens=t.split(' ').filter(Boolean).slice(0,80);
   const recent=exchanges.slice(-IMMEDIATE_LIMIT),last=recent.at(-1),repeat=!!t&&recent.slice(-4).some(x=>x.query===t);
-  const classified=requestParts(input);
+  const mode=languageMode?.()==="light"?"light":"semantic";
+  const classified=requestParts(input,mode);
   const dialogueT=normalizeInput(input);
   const local=localAnswer(input,dialogueT);
   const conversation=local?null:resolveFollow(input,recent);
@@ -449,19 +490,28 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
   const topic=feeling?null:(explicitTopic??conversation?.topic??(!change&&follow?anchor:null));
   const intent=(replaceTopic?contrast.intent:classified.primary?.intent)??'chat',rival=rivalOf(requestFocus);
   const intents=[...new Set(classified.positive.map(p=>p.intent).filter(x=>x!=='chat'))];
-  const image=actionParts(classified.parts,'image'),search=actionParts(classified.parts,'search');
+  const image=actionParts(classified.parts,'image',mode),search=actionParts(classified.parts,'search',mode);
   const comparative=!(image.suppressed&&search.suppressed)?g.GeremD28?.compare?.(requestFocus,{topic,rival}):null;
   const foreignRecall=offlineCrossChat.test(dialogueT)&&recallCue.test(dialogueT);
   const fromClarification=clarification&&followChoice.test(t)?clarification+' '+t:null;
   const recall=!change&&!feeling&&!social&&conversation?.mode!=='clarify'?historical(fromClarification??t,explicitTopic,exchanges):null;
   const personal=!synthetic&&g.GeremiaPersonal?.interpret(input);
+  const selfIdentity=!synthetic&&g.GeremiaPersonal?.identityReply(input);
   const confirmedIdentity=personal?.fact&&['name','nickname','city','profession'].includes(personal.fact.kind);
-  const grounded=!synthetic&&!feeling&&!foreignRecall&&!local&&!image.request&&!search.request
+  const grounded=!selfIdentity&&!synthetic&&!feeling&&!foreignRecall&&!local&&!image.request&&!search.request
     ?g.GeremF5Context?.advise(dialogueT,recent,{explicitShift:change&&!correctionCue,suppressed:classified.parts.every(x=>x.suppress)})
     :null;
-  let kind='contextual',delay=2200,lines=[],m=mood({social,feeling,repeat,change,synthetic});
-  if(local){lines=[local];}
+  const structured=g.GeremF5BThread?.advise(input,exchanges,{synthetic,foreign:foreignRecall,
+     suppressed:classified.parts.length>0&&classified.parts.every(x=>x.suppress),image:image.request,search:search.request});
+  const newDiscovery=selfIdentity||structured||synthetic||foreignRecall||local||confirmedIdentity||image.request||search.request||recall?null:
+    g.GeremF5BLanguage?.advise(input,{suppressed:classified.parts.length>0&&classified.parts.every(x=>x.suppress),duplicate:seen.at(-1),topics:!conversation?.line&&(!grounded||grounded.mode==='bounded')});
+  let kind='contextual',delay=2200,lines=[],m=mood({social,feeling,repeat,change,synthetic}), fallbackClarify=false;
+  if(selfIdentity){lines=[selfIdentity];}
+  else if(structured?.line&&!confirmedIdentity){lines=[structured.line];}
+  else if(local){lines=[local];}
   else if(confirmedIdentity){lines=[personal.fact.kind==='nickname'?'Ho capito: è come preferisci che ti chiami. Un soprannome non riscrive il tuo nome.':'Preso come una tua dichiarazione, non come una mia teoria. Non capita spesso che mi tocchi distinguere le due cose.'];}
+  else if((grounded?.mode==='privacy'||grounded?.mode==='cancel')&&grounded.line){lines=[grounded.line];}
+  else if(newDiscovery&&newDiscovery.result!=='uncertain-reference'){lines=[newDiscovery.line];}
   else if(grounded&&(!recall||grounded.mode==='privacy'||grounded.mode==='cancel')){lines=[grounded.line];}
   else if(conversation?.line&&!foreignRecall&&!recall){lines=conversation.mode==='alternative'&&conversation.topic&&db.map.has(conversation.topic)?[conversation.line+' '+db.map.get(conversation.topic).lines[0]]:[conversation.line];}
   else if(feeling){lines=feels[feeling];}
@@ -485,7 +535,11 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
    if(allowDisruptions&&(ignored||r<.08)){kind='ignored';lines=['Visualizzato (e ignorato)'];delay=1000;}
    else if(r>=.08&&r<.13){kind='whozap';lines=whozap;}
    else if(allowDisruptions&&r>=.13&&r<.17){kind='long';lines=['🖕'];delay=14000;}
-   else{kind='generic';lines=genericPool;}
+   else{
+     const clear=!synthetic?g.GeremF5BLanguage?.unknownPrompt(input):null;
+     if(clear){kind='clarification';lines=Array.isArray(clear)?clear:[clear];fallbackClarify=true;}
+     else {kind='generic';lines=genericPool;}
+   }
   }
   if(kind==='contextual')delay+=moodProfiles[m].pace;
   // Prefer mood-shaped authored lines only among equally fresh alternatives.
@@ -500,7 +554,7 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
   const moodFit=topic&&!recall&&!feeling&&!social&&varied.length>2?varied.filter(core=>moodProfiles[m].fit(core)):[];
   const editorial=moodFit.length?moodFit:varied;
   const candidates=kind==='contextual'?(editorial.flatMap(core=>{
-   if(feeling||social||local||grounded||confirmedIdentity||conversation?.line) return [{core,text:core,tone:''}];
+   if(feeling||social||local||structured||grounded||newDiscovery||selfIdentity||confirmedIdentity||conversation?.line) return [{core,text:core,tone:''}];
    const available=tones[moods.indexOf(m)].filter(tone=>!seenTones.includes(tone));
    return [{core,text:core,tone:''},...available.slice(0,2).map(tone=>({core,text:tone+core,tone}))];
   })):editorial.map(core=>({core,text:core,tone:''}));
@@ -527,7 +581,19 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
   if(pending&&!pending.topic&&conversation?.topic)pending.topic=conversation.topic;
   if(pending&&recall===AMBIGUOUS)pending.clarification=fromClarification??t;
   if(!requireActualReply)commitReply(text);
-  return {text,kind,delay,mood:m,intent,intents,topic,interpretationConfidence:local||explicitTopic||recall?'alta':conversation?.mode==='clarify'?'incerta':conversation?.mode||grounded||confirmedIdentity||topic?'contestuale':'bassa',continuity:foreignRecall?'other-chat':recall?'recall':change?'switch':follow&&topic?'follow':'ordinary',toolSuppressed:{image:image.suppressed,search:search.suppressed},toolRequests:{image:image.request,search:search.request},fallback:genericPool.find(x=>!seen.includes(x))??genericPool[0]};
+  const path=selfIdentity?'personal':structured?.mode?'thread-'+structured.mode:local?'deterministic':confirmedIdentity?'personal':newDiscovery?.result&&newDiscovery.result!=='uncertain-reference'?newDiscovery.result:
+      grounded?.mode?'grounded-'+grounded.mode:recall?'history':conversation?.mode?'thread-'+conversation.mode:
+      feeling?'emotional':foreignRecall?'other-chat':social?'social':topic?'topic':fallbackClarify?'clarify':kind==='contextual'?'weak-intent':kind;
+  const understanding=['deterministic','personal','history','thread-math'].includes(path)?'A':
+      /^(?:grounded-privacy|grounded-cancel|anchored-frame|preference-|thread-(?:answer|restatement|follow))/.test(path)?'B':
+      ['topic','clarify','weak-intent'].includes(path)||path.includes('clarify')?'C':'D';
+  if(typeof onDecision==='function'){
+   try{onDecision(Object.freeze({normalizationChanged:t!==dialogueT,tokens:tokens.length,
+     parts:classified.parts.length,intent,topic:topic??null,restricted:classified.parts.some(x=>x.suppress),
+     languageMode:mode,semanticIntent:classified.primary?.semantic??null,topicEvidence:explicitTopic?'lexical':anchor&&follow?'recent':null,memoryPath:recall?'history':conversation?.mode??null,
+     path,understanding,mood:m,plannedKind:kind,repeat,synthetic}));}catch{/* telemetry never changes a reply */}
+  }
+  return {text,kind,delay,understanding,decisionPath:path,mood:m,intent,intents,topic,interpretationConfidence:structured?.mode==='clarify'?'incerta':structured?.mode==='math'||local||explicitTopic||recall?'alta':conversation?.mode==='clarify'?'incerta':structured||conversation?.mode||grounded||confirmedIdentity||topic?'contestuale':classified.primary?.semantic?'contestuale':'bassa',continuity:foreignRecall?'other-chat':recall?'recall':change?'switch':follow&&topic?'follow':'ordinary',toolSuppressed:{image:image.suppressed,search:search.suppressed},toolRequests:{image:image.request,search:search.request},fallback:genericPool.find(x=>!seen.includes(x))??genericPool[0]};
  }
  function makeExchange(raw,topic,change,corrected=false){
   return {query:norm(raw),raw,text:'',topic,change,corrected,requestWords:wordsOf(raw),answerWords:new Set()};
@@ -577,5 +643,5 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
 
  return {respond,commitReply,discardPending,restoreRecent,signal,pendingStrike,takeStrike,state:()=>({patience,exchanges:exchanges.map(({query,text,topic,change})=>({query,text,topic,change})),strikes,mood:steady})};
 }
-g.GeremBehavior=Object.freeze({create,comedyRegister,suppressesTool,toolRequest,moods:Object.freeze(moods)});
+g.GeremBehavior=Object.freeze({create,comedyRegister,suppressesTool,toolRequest,semanticIntent,moods:Object.freeze(moods)});
 })(globalThis);

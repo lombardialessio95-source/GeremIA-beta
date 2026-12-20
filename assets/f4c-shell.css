@@ -122,3 +122,13 @@ body.g-app{background:var(--g-bg);color:var(--g-ink)}
 @media(max-width:380px){#app-container>header{gap:.15rem;padding-inline:.35rem}#app-container>header>div{gap:.18rem}#model-select{font-size:.72rem;max-width:116px}#btn-settings{margin-inline-end:0}}
 @media(max-height:460px){#typing-indicator{padding-block:.22rem}#f4c-tools{padding-block:.12rem;margin-block:0 .2rem}#app-container>footer{padding-bottom:max(.25rem,env(safe-area-inset-bottom))}#f4c-history{min-height:2.5rem}}
 @media(prefers-reduced-motion:reduce),(update:slow){#typing-indicator,#typing-indicator *,#chat-box .g-chat-avatar,.f4c-orb{animation:none!important;transition:none!important}}
+
+/* Keep the parody out of the paint and accessibility trees until D23 selects it. */
+#captcha-overlay[hidden], #geremia-startup[hidden] {display:none!important;}
+#geremia-startup {
+  position:fixed; inset:0; z-index:9998; display:grid; place-items:center;
+  padding:1rem; overflow:auto;
+  color:var(--g-ink, #201d29); background:var(--g-bg, #f8f6fb);
+}
+.dark #geremia-startup {color:var(--g-ink, #f5f2fb);background:var(--g-bg, #171625);}
+#geremia-startup .f4-dialog {width:min(100%,26rem);max-height:100%;margin:auto;}

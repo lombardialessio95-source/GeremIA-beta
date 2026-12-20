@@ -203,8 +203,23 @@
   }
   function decorate(container,text,{id=chatId(),kind,ghost=false}={}){
    if(!container||!id||ghost||!String(text??'').trim())return;
-   container.append(b('Copia',()=>confirmCopy(String(text),id)));
-   if(!['program','reboot','voice','whozap','diary-cite','private-redacted','story-f4d'].includes(kind))container.append(b('Rigenera',()=>requestRegen(String(text),id)));
+   const more=el('details',null,'f5c-message-tools'), trigger=el('summary','⋯');
+   trigger.setAttribute('aria-label','Azioni della risposta'); more.append(trigger);
+   const actions=el('div',null,'f5c-message-actions');more.append(actions);container.append(more);
+   const bubble=container.parentElement.querySelector('.g-bot-bubble');
+   let press,initial;
+   const stop=()=>{clearTimeout(press);press=null;};
+   bubble?.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse')return;
+    initial=[e.clientX,e.clientY];press=setTimeout(()=>{more.open=true;},520);
+   });
+   bubble?.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-initial[0],e.clientY-initial[1])>9)stop();});
+   for(const event of ['pointerup','pointercancel','pointerleave'])bubble?.addEventListener(event,stop);
+   bubble?.addEventListener('contextmenu',e=>{if(e.pointerType==='touch'){e.preventDefault();more.open=true;}});
+   more.addEventListener('keydown',e=>{if(e.key==='Escape'&&more.open){e.preventDefault();more.open=false;trigger.focus();}});
+   actions.addEventListener('click',e=>{if(e.target.closest('button'))more.open=false;});
+   actions.append(b('Copia',()=>confirmCopy(String(text),id)));
+   if(!['program','reboot','voice','whozap','diary-cite','private-redacted','story-f4d'].includes(kind))actions.append(b('Rigenera',()=>requestRegen(String(text),id)));
   }
   for(const [label,action] of [['Web per finta',openWeb],['Allegato',openAttachment],['Ragiona',openThought],['Voce avanzata',openVoice]])mount.append(b(label,action));
   return Object.freeze({cancel,decorate,openWeb,openAttachment,openThought,openVoice});

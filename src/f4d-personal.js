@@ -4,7 +4,7 @@
 (function(root){
   'use strict';
   const norm = v => String(v).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ').trim();
-  const labels = Object.freeze({name:'Nome',nickname:'Soprannome',profession:'Professione',city:'Città',preference:'Preferenza',relationship:'Relazione personale'});
+  const labels = Object.freeze({name:'Nome',age:'Età dichiarata',nickname:'Soprannome',profession:'Professione',city:'Città',preference:'Preferenza',relationship:'Relazione personale'});
   const conventional = /^(?:Domenica|Pasqua|Natale|Gaia|Luna|Sole|Stella|Alba|Vera|Viola|Rosa)$/u;
   const word = "[\\p{L}]{1,30}";
   const uniWord = new RegExp("^"+word+"(?:['’\\-]"+word+")?$",'u');
@@ -21,6 +21,7 @@
   function cap(v){return /^\p{Lu}/u.test(v);}
   function plain(v){return v.normalize('NFC').replace(/[’]/g,"'").replace(/\s+/g,' ').trim();}
   function factValue(kind,value){
+    if(kind==='age')return typeof value==='string'&&/^(?:[1-9]\d?|1[01]\d|12[0-5])$/.test(value)?value:null;
     if(typeof value!=='string'||value.length>75||contactPattern.test(value))return null;
     const clean=plain(value), n=norm(clean), components=clean.split(/\s+/);
     if(!clean)return null;
@@ -40,7 +41,7 @@
   function ambiguity(kind,reason,proposal){
     return {clarify:kind,confidence:proposal?'proposta':'incerta',reason,...(proposal?{proposal}:{})};
   }
-  function interpret(input,preferences=Object.create(null)){
+  function interpretSingle(input,preferences=Object.create(null)){
     const original=String(input??'').normalize('NFC').replace(/[’]/g,"'").trim();
     if(original.length>170||!original||/^[«»"“”'’]|[\p{C}]/u.test(original))return {};
     const question=/\?/.test(original), clean=original.replace(/[.!?]+$/,'').replace(/^(?:ciao|ehi|senti|allora),?\s+/i,'').trim();
@@ -52,7 +53,7 @@
       ['name',/^(?:io )?(?:mi chiamo|il mio nome (?:è|e'|e))\s+(.+)$/iu],
       ['nickname',/^(?:il mio (?:soprannome|nomignolo) (?:è|e'|e)|preferisco che mi chiami|come soprannome uso|us[o] come soprannome)\s+(.+)$/iu],
       ['profession',/^(?:la mia professione (?:è|e'|e)|lavoro come|di mestiere faccio|faccio (?=(?:il|la|lo)\s|l'))\s*(.+)$/iu],
-      ['city',/^(?:abito a|vivo a|risiedo a|la mia citt[àa] (?:è|e'|e))\s+(.+)$/iu],
+      ['city',/^(?:(?:io )?(?:abito a|vivo a|risiedo a)|la mia citt[àa] (?:è|e'|e))\s+(.+)$/iu],
       ['preference',/^(?:(?:a me|invece) )?(?:mi piace|mi piacciono|preferisco|adoro|la mia preferenza (?:è|e'|e))\s+(.+)$/iu],
     ];
     for(const [kind,re] of fixed){
@@ -95,6 +96,75 @@
     }
     return {};
   }
+  // The copula is not a naming verb. For single tokens in that weak
+  // frame use positive evidence; greeting/explicit naming frames carry
+  // stronger grammatical evidence, while unknown plain predicates abstain.
+  const givenNames=new Set(('ada adam adriana agnese alessandra alessandro alessio alice alina amelia andrea angela anna antonio beatrice bruno camilla carla carlo carmen chiara claudia daniele daniela davide diego dario elena elia elisa elisabetta emanuela emanuele emilia emma federica federico filippo francesca francesco franco gabriele gaia giacomo giorgia giorgio giovanna giovanni giulia giulio giuseppe greta ilaria irene isabella jacopo jean leo leonardo lorenzo luca lucia luigi luisa manuel marco maria mario marta martina matteo mattia michela michele monica nadia nicholas nicolas nicola noemi olivia paolo paola patrizia pietro rachele rebecca riccardo roberto rosa sabrina samuele sara silvia simone sofia stefania stefano teresa tommaso valentina valerio veronica vincenzo viola vittoria vittorio yuri').split(' '));
+  const spellAge={diciotto:18,diciannove:19,venti:20,trenta:30,quaranta:40,cinquanta:50,sessanta:60,settanta:70,ottanta:80,novanta:90,cento:100};
+  const tens=[['vent',20],['trent',30],['quarant',40],['cinquant',50],['sessant',60],['settant',70],['ottant',80],['novant',90]];
+  const units=['uno','due','tre','quattro','cinque','sei','sette','otto','nove'];
+  function ageNumber(v){
+    const t=norm(v);if(/^\d{1,3}$/.test(t))return Number(t);if(Object.hasOwn(spellAge,t))return spellAge[t];
+    for(const [stem,base] of tens)for(let i=0;i<units.length;i++){
+      const vowel=(i===0||i===7)?'':base===20?'i':'a';
+      if(stem+vowel+units[i]===t)return base+i+1;
+    }
+    return NaN;
+  }
+  function ageClaim(text){
+    const m=text.match(/^(?:io )?(?:ho|di et[àa] ho|la mia et[àa] (?:è|e'?))\s+(\d{1,3}|\p{L}{3,18})\s+ann[oi]$/iu);
+    if(!m)return null;
+    const value=factValue('age',String(ageNumber(m[1])));
+    return value?{kind:'age',value}:null;
+  }
+  function selfPresentation(body){
+    const g=body.match(/^(?:(?:ciao|salve|buond[iì]|buonasera|buongiorno|ehi|piacere)(?:[!,]\s*|\s+))(.+)$/iu);
+    const t=g?g[1]:body;
+    const frame=t.match(/^(?:(?:io )?(?:sono|sarei)|mi presento[:,]?)\s+(.+)$/iu);
+    const postfix=body.match(/^(.+),\s*piacere(?: di (?:conoscerti|conoscerla))?$/iu);
+    const value=frame?.[1]??postfix?.[1]??(g&&/^piacere\b/i.test(body)?g[1]:null);
+    if(!value||!factValue('name',value)||sentenceStops.test(norm(value))||firstNameStop.test(norm(value)))return null;
+    const parts=value.split(' '), known=givenNames.has(norm(parts[0]));
+    // Unknown names after a bare "sono" may actually be states/qualifiers.
+    if(!known&&!(postfix&&cap(value)||g&&/^piacere\b/i.test(body)&&cap(value)))return null;
+    // No adjacent lower-case nominal predicates: e.g. «Sono Marco stanco».
+    if(parts.length>1&&parts.slice(1).some(v=>!cap(v)))return null;
+    return {kind:'name',value:known&&!cap(value)?value[0].toLocaleUpperCase('it-IT')+value.slice(1):value};
+  }
+  const assistantIdentity=/^(?:(?:geremia|ehi geremia|senti|scusa|dimmi|mi dici|mi diresti) )*(?:(?:tu )?come ti chiami|chi (?:sei|saresti)(?: tu)?|qual e il tuo nome|come (?:dovrei|posso|devo) chiamarti|ti puoi presentare|puoi presentarti|presentati)(?: per favore)?$/;
+  function identityReply(text){
+    return assistantIdentity.test(norm(text).replace(/[,;!?\.]+/g,' ').replace(/\s+/g,' ').trim())?'Mi chiamo GeremIA. Sono un’intelligenza artificiale locale, con un talento sproporzionato per rimandare le cose.':null;
+  }
+  function interpret(input,preferences=Object.create(null)){
+    const original=String(input??'').normalize('NFC').replace(/[’]/g,"'").trim();
+    if(original.length>300||/[?«»"“”\p{C}]/u.test(original)||!original)return interpretSingle(original,preferences);
+    const cleaned=original.replace(/[.!]+$/,'').trim();
+    const prefix=cleaned.match(/^(?:(?:mi correggo|correggo|in realt[àa]|preciso|confermo|rettifico|anzi)[,:]\s*|da oggi\s+)/iu)?.[0]??'';
+    // Remove a conventional opening only when it directly precedes a
+    // first-person naming/age/city clause. Do not peel arbitrary prose.
+    const rawBody=cleaned.slice(prefix.length);
+    const greeted=rawBody.replace(/^(?:(?:ciao|salve|buongiorno|buonasera|buond[iì]|ehi)(?:\s+(?:bello|bella|geremia|a tutti))?\s*[,!.]\s*|(?:ciao|salve|buongiorno|buonasera|buond[iì]|ehi)\s+)?(?:comunque[, ]+\s*)?(?=(?:io\s+)?(?:mi chiamo\b|(?:sono|sarei)\b|ho \S+ ann[oi]\b|(?:vivo|abito|risiedo) a\b))/iu,'');
+    // A present-tense residence claim may start with a time qualifier. Do
+    // not strip historical, hypothetical, or future qualifiers.
+    const body=greeted.replace(/^(?:al momento|per adesso|attualmente|ora|adesso)[, ]+\s*(?=(?:io\s+)?(?:abito|vivo|risiedo)\s+a\b)/iu,'');
+    // Only split before an independently anchored self-disclosure. Never
+    // peel a clause out of a conditional, reported utterance, or quotation.
+    const clauses=body.split(/(?:\s*[,;]\s*(?:e\s+)?|\s+e\s+)(?=(?:io\s+)?(?:mi chiamo\b|(?:vivo|abito|risiedo) a\b|ho (?:\d{1,3}|\p{L}{3,18}) ann[oi]\b|lavoro come\b))/iu);
+    const facts=[];
+    let first=null;
+    for(const [index,clause] of clauses.entries()){
+      const strict=interpretSingle(clause,preferences);
+      const hasQualifier=/\b(?:per (?:finta|scherzo)|scherzavo|forse|senza dubbio|come se)\b/i.test(clause);
+      const fact=strict.fact??(!strict.proposal&&!strict.clarify&&!strict.callback&&!hasQualifier?(ageClaim(clause)??selfPresentation(clause)):null);
+      if(!index){first=fact??null;if(clauses.length>1&&!first)return interpretSingle(original,preferences);}
+      // Do not write a disputed value within one utterance.
+      if(fact){
+        if(facts.some(f=>f.kind===fact.kind&&norm(f.value)!==norm(fact.value)))return ambiguity(fact.kind,'contraddizione');
+        if(!facts.some(f=>f.kind===fact.kind))facts.push(fact);
+      }
+    }
+    return facts.length?{fact:facts[0],facts,confidence:'certa'}:interpretSingle(original,preferences);
+  }
   function confirmationText(kind,value){return confirmation[kind]+' '+value;}
   function isConfirmation(text,kind){
     const t=norm(text).replace(/[.!]+$/,'').trim();
@@ -106,14 +176,15 @@
   }
   function recallKind(n){
     const q=n.replace(/^(?:(?:ti )?ricordi|sai|ti ricordi ancora|mi dici)\s+/,'');
-    return /^come mi chiamo$|^(?:qual e )?il mio nome$/.test(q)?'name':
+    return /^(?:(?:quanti ann[oi] ho|che et[aà] ho|qual e la mia eta|la mia eta)(?: adesso| ora)?|la mia et[aà])$/.test(q)?'age':
+      /^come mi chiamo$|^(?:qual e )?il mio nome$/.test(q)?'name':
       /^(?:qual e )?il mio (?:soprannome|nomignolo)$|^con quale soprannome mi chiami$/.test(q)?'nickname':
       /^(?:qual e )?la mia professione$|^che lavoro faccio$|^cosa faccio di mestiere$/.test(q)?'profession':
       /^(?:in che citta vivo|dove abito|dove vivo|in quale citta abito|qual e la mia citta)$/.test(q)?'city':
       /^(?:cosa mi piace|che cosa mi piace|cosa preferisco|le mie preferenze)$/.test(q)?'preference':
       /^(?:qual e la mia relazione personale|cosa ti ho detto della mia relazione|che relazione ti ho detto di ricordare)$/.test(q)?'relationship':null;
   }
-  const api=Object.freeze({interpret,factValue,confirmationText,isConfirmation,recallKind,labels,norm,callAdjunct});
+  const api=Object.freeze({interpret,factValue,confirmationText,isConfirmation,recallKind,identityReply,labels,norm,callAdjunct});
   root.GeremiaPersonal=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

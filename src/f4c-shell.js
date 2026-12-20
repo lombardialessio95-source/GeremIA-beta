@@ -4,17 +4,18 @@
  function create({db,archive,ui,busy,change,voice,isMuted,setMuted}){
   const aside=document.getElementById('f4c-sidebar'), toggle=document.getElementById('f4c-shell-toggle'), shade=document.getElementById('f4c-shade');
   const history=document.getElementById('f4c-history'), app=document.getElementById('app-container');
-  const mobile=matchMedia('(max-width:820px)');
   const node=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
   const action=(text,fn)=>{const b=node('button',text);b.type='button';b.className='g-action';b.addEventListener('click',fn);return b;};
   let historyKey='';
   const open=(enabled,focus=true)=>{
-   enabled=Boolean(enabled&&mobile.matches);
-   aside.dataset.open=String(enabled);toggle.setAttribute('aria-expanded',String(enabled));app.inert=enabled;
+   enabled=Boolean(enabled);
+   aside.dataset.open=String(enabled);toggle.setAttribute('aria-expanded',String(enabled));app.inert=enabled;aside.inert=!enabled;
    if(focus)(enabled?document.getElementById('f4c-new'):toggle).focus({preventScroll:true});
   };
   toggle.onclick=()=>open(true);shade.onclick=()=>open(false);
-  mobile.addEventListener('change',()=>open(false,false));
+  document.getElementById('f5c-close').onclick=()=>open(false);
+  aside.addEventListener('click',e=>{if(e.target.closest('.f4-bar button,#btn-settings'))open(false);},true);
+  open(false,false);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aside.dataset.open==='true'){e.preventDefault();open(false);}});
   const refresh=()=>{
    const state=db.snapshot();
