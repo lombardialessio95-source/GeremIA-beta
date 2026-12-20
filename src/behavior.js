@@ -164,13 +164,15 @@ function artCompatible(raw){
 function actionParts(fragments,tool,mode="semantic"){
  const regex=tool==='image'?imageAction:tool==='search'?searchAction:null;
  if(!regex)return {suppressed:false,request:null};
- const relevant=fragments.filter(p=>regex.test(p.t)||(tool==='image'&&/\b(?:raffigur\w+|rappresent\w+ grafic\w*)\b/.test(p.t))||(mode==='semantic'&&semanticIntent(p.t)===tool));
+ const relevant=fragments.filter(p=>regex.test(p.t)||(tool==='image'&&/\b(?:raffigur\w+|rappresent\w+ grafic\w*|disegami|disegnmi)\b/.test(p.t))||(mode==='semantic'&&semanticIntent(p.t)===tool));
  // Last explicit instruction for this tool wins, not an earlier clause.
  for(let i=relevant.length-1;i>=0;i--){
   const {t,raw}=relevant[i];
+  const bare=Boolean(g.GeremF6C)&&/^(?:(?:senti|ehi|dai|geremia|per favore) )*(?:(?:mi )?(?:disegnami|disegni|trovami|trovi|cercami|cerchi))(?: per favore)?$/.test(t);
+  if(bare)return {suppressed:false,request:null};
   if(deniedClause(t)||tool==='image'&&/^(?:per favore )?non (?:mi |ci )?(?:raffigur\w+|rappresent\w+|mostr\w+)\b/.test(t))return {suppressed:true,request:null};
   const intent=intentFor(t);
-  const localImage=tool==='image'&&/^(?:vorrei vedere (?:un |una )?|mi mostri (?:un |una )?|riesci a rappresentarmi graficamente |fammi vedere come (?:mi )?disegneresti )/.test(t);
+  const localImage=tool==='image'&&/^(?:(?:senti |ehi |per favore |dai |maremma |comunque )*)(?:vorrei vedere (?:un |una )?|mi mostri (?:un |una )?|riesci a rappresentarmi graficamente |fammi vedere come (?:mi )?disegneresti |(?:mi )?(?:potresti|puoi|ti va di|mi faresti|vorrei che tu) (?:mi )?(?:disegnare|schizzare|raffigurare|rappresentare graficamente|mostrare (?:un |una )?(?:disegno|immagine|figura)(?: |$))|(?:disegami|disegnmi|disegno?mi)(?: |$))/.test(t);
   const inferred=mode==='semantic'&&semanticIntent(t)===tool;
   if((tool==='image'?intent==='creative':intent==='search')||localImage||inferred)
     return {suppressed:false,request:tool==='image'&&(inferred||localImage)?artCompatible(raw.trim()):raw.trim()};
@@ -420,7 +422,7 @@ function compiledTopics(packs){
  if(!entry||entry.length!==packs.length){entry={length:packs.length,compiled:prepareTopics(packs)};compiledPacks.set(packs,entry);}
  return entry.compiled;
 }
-function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[],requireActualReply=false,onDecision=null,languageMode=()=>"semantic"}={}){
+function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[],requireActualReply=false,onDecision=null,languageMode=()=>"semantic",jokeHistory=null,jokeScope=()=>"session",jokePersistent=()=>true}={}){
  const safeLines=items=>Array.isArray(items)?items.filter(s=>typeof s==='string'&&s.trim()).slice(0,200):[];
  const db=compiledTopics(g.GeremTopicPacks);
  const genericPool=[...generic,...safeLines(legacyGeneric)];
@@ -460,10 +462,18 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
  function respond(raw,{synthetic=false,ignored=false,allowDisruptions=true}={}){
   recover();const input=String(raw??'').slice(0,4000), t=norm(input), tokens=t.split(' ').filter(Boolean).slice(0,80);
   const recent=exchanges.slice(-IMMEDIATE_LIMIT),last=recent.at(-1),repeat=!!t&&recent.slice(-4).some(x=>x.query===t);
+  const fc=jokeHistory?g.GeremF6C:null;
+  const delicate=fc?.sensitive(input);
+  if(delicate){
+   pending=!synthetic?makeExchange(input,null,false):null;
+   if(!requireActualReply)commitReply(delicate);
+   return {text:delicate,kind:'contextual',delay:500,understanding:'C',responseLevel:3,decisionPath:'sensitive',mood:moods[6],intent:'chat',topic:null,humor:null,toolRequests:{image:null,search:null}};
+  }
   const mode=languageMode?.()==="light"?"light":"semantic";
   const classified=requestParts(input,mode);
   const dialogueT=normalizeInput(input);
   const local=localAnswer(input,dialogueT);
+  const complaint=!!fc&&!synthetic&&fc.complaint(input);
   const conversation=local?null:resolveFollow(input,recent);
   const functional=classified.positive.some(p=>p.intent!=='chat');
   const correctionCue=Boolean(classified.redirected);
@@ -494,7 +504,7 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
   const comparative=!(image.suppressed&&search.suppressed)?g.GeremD28?.compare?.(requestFocus,{topic,rival}):null;
   const foreignRecall=offlineCrossChat.test(dialogueT)&&recallCue.test(dialogueT);
   const fromClarification=clarification&&followChoice.test(t)?clarification+' '+t:null;
-  const recall=!change&&!feeling&&!social&&conversation?.mode!=='clarify'?historical(fromClarification??t,explicitTopic,exchanges):null;
+  const recall=!complaint&&!change&&!feeling&&!social&&conversation?.mode!=='clarify'?historical(fromClarification??t,explicitTopic,exchanges):null;
   const personal=!synthetic&&g.GeremiaPersonal?.interpret(input);
   const selfIdentity=!synthetic&&g.GeremiaPersonal?.identityReply(input);
   const confirmedIdentity=personal?.fact&&['name','nickname','city','profession'].includes(personal.fact.kind);
@@ -505,8 +515,26 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
      suppressed:classified.parts.length>0&&classified.parts.every(x=>x.suppress),image:image.request,search:search.request});
   const newDiscovery=selfIdentity||structured||synthetic||foreignRecall||local||confirmedIdentity||image.request||search.request||recall?null:
     g.GeremF5BLanguage?.advise(input,{suppressed:classified.parts.length>0&&classified.parts.every(x=>x.suppress),duplicate:seen.at(-1),topics:!conversation?.line&&(!grounded||grounded.mode==='bounded')});
-  let kind='contextual',delay=2200,lines=[],m=mood({social,feeling,repeat,change,synthetic}), fallbackClarify=false;
-  if(selfIdentity){lines=[selfIdentity];}
+  const uncertain=(!newDiscovery||newDiscovery.result==='uncertain-reference')&&(!grounded||grounded.mode==='bounded')&&!conversation?.line&&!local&&!selfIdentity&&!confirmedIdentity&&!structured&&!recall&&!feeling&&!foreignRecall&&!social&&!rival&&!topic&&!image.request&&!search.request&&classified.positive.length>0;
+  const repetitionStage=fc&&!change&&!correctionCue&&!synthetic&&uncertain?fc.insistence(input,recent):1;
+  let kind='contextual',delay=2200,lines=[],m=mood({social,feeling,repeat:repeat||repetitionStage>=2,change,synthetic}),fallbackClarify=false,joke=null;
+  const thanksForm=fc&&social==='thanks'&&fc.form(input)==='ringraziamenti';
+  const bareInquiry=fc&&!image.request&&!search.request&&/^(?:(?:senti|ehi|dai|geremia|per favore) )*(?:(?:mi )?(?:disegnami|disegni|trovami|trovi|cercami|cerchi))(?: per favore)?$/.test(dialogueT);
+  if(fc&&!synthetic&&(complaint||uncertain||thanksForm)){
+   // Keep the existing guarded D16 draw for genuinely unknown inputs. Form
+   // fallback may compete only after stronger paths and special opportunities.
+   const genericRoute=intent==='chat'&&!change&&(!grounded||grounded.mode==='bounded');
+   const r=genericRoute&&!complaint?rng():.5;
+   if(genericRoute&&!complaint&&allowDisruptions&&(ignored||r<.08)){kind='ignored';lines=['Visualizzato (e ignorato)'];delay=1000;}
+   else if(genericRoute&&!complaint&&r>=.08&&r<.13){kind='whozap';lines=whozap;}
+   else if(genericRoute&&!complaint&&allowDisruptions&&r>=.13&&r<.17){kind='long';lines=['🖕'];delay=14000;}
+   else if(complaint||thanksForm||bareInquiry||repetitionStage>=2||intent!=='search'&&(!grounded||grounded.mode==='bounded')){
+    joke=jokeHistory.fallback(input,{mood:m,rng,stage:repetitionStage,force:complaint?'repeat':null});
+    if(joke){lines=[joke.text];kind='generic';delay=joke.text.length<22?950:1600;}
+   }
+  }
+  if(lines.length){/* scoped F6-C fallback, never a resolved action */}
+  else if(selfIdentity){lines=[selfIdentity];}
   else if(structured?.line&&!confirmedIdentity){lines=[structured.line];}
   else if(local){lines=[local];}
   else if(confirmedIdentity){lines=[personal.fact.kind==='nickname'?'Ho capito: è come preferisci che ti chiami. Un soprannome non riscrive il tuo nome.':'Preso come una tua dichiarazione, non come una mia teoria. Non capita spesso che mi tocchi distinguere le due cose.'];}
@@ -546,6 +574,9 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
   // Never chop an editorial punchline or reinterpret a protected historical quote.
   // Finite editorial lines, not a Cartesian product of interchangeable punchlines.
   // For a small topic rotate least-recently-used lines after running through its archive.
+  const legacy=jokeHistory&&!synthetic&&!joke&&kind==='contextual'&&topic&&!local&&!structured&&!grounded&&!newDiscovery&&!selfIdentity&&!confirmedIdentity&&!conversation?.line&&!feeling&&!recall&&!foreignRecall&&!social
+    ?jokeHistory.selectLegacy(lines,{mood:m,rng,category:topic}):null;
+  if(legacy){lines=[legacy.text];joke=legacy;}
   const recency=x=>usedCores.lastIndexOf(x);
   const recentRank=Math.min(...lines.map(recency));
   const freshCores=lines.filter(x=>recency(x)===recentRank);
@@ -554,7 +585,7 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
   const moodFit=topic&&!recall&&!feeling&&!social&&varied.length>2?varied.filter(core=>moodProfiles[m].fit(core)):[];
   const editorial=moodFit.length?moodFit:varied;
   const candidates=kind==='contextual'?(editorial.flatMap(core=>{
-   if(feeling||social||local||structured||grounded||newDiscovery||selfIdentity||confirmedIdentity||conversation?.line) return [{core,text:core,tone:''}];
+   if(joke||feeling||social||local||structured||grounded||newDiscovery||selfIdentity||confirmedIdentity||conversation?.line) return [{core,text:core,tone:''}];
    const available=tones[moods.indexOf(m)].filter(tone=>!seenTones.includes(tone));
    return [{core,text:core,tone:''},...available.slice(0,2).map(tone=>({core,text:tone+core,tone}))];
   })):editorial.map(core=>({core,text:core,tone:''}));
@@ -578,22 +609,29 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
   if(kind==='contextual'&&topic&&!recall)lastRegister=comedyRegister(core);
   pending=!synthetic?makeExchange(input,feeling?null:explicitTopic,change,correctionCue):null;
   if(pending&&conversation?.source)pending.followSource=conversation.source;
+  if(pending&&joke)pending.joke={row:joke,delivered:text};
   if(pending&&!pending.topic&&conversation?.topic)pending.topic=conversation.topic;
   if(pending&&recall===AMBIGUOUS)pending.clarification=fromClarification??t;
   if(!requireActualReply)commitReply(text);
-  const path=selfIdentity?'personal':structured?.mode?'thread-'+structured.mode:local?'deterministic':confirmedIdentity?'personal':newDiscovery?.result&&newDiscovery.result!=='uncertain-reference'?newDiscovery.result:
+  const path=joke&&joke.group!=='legacy'?'f6c-'+joke.group:selfIdentity?'personal':structured?.mode?'thread-'+structured.mode:local?'deterministic':confirmedIdentity?'personal':newDiscovery?.result&&newDiscovery.result!=='uncertain-reference'?newDiscovery.result:
       grounded?.mode?'grounded-'+grounded.mode:recall?'history':conversation?.mode?'thread-'+conversation.mode:
       feeling?'emotional':foreignRecall?'other-chat':social?'social':topic?'topic':fallbackClarify?'clarify':kind==='contextual'?'weak-intent':kind;
   const understanding=['deterministic','personal','history','thread-math'].includes(path)?'A':
       /^(?:grounded-privacy|grounded-cancel|anchored-frame|preference-|thread-(?:answer|restatement|follow))/.test(path)?'B':
       ['topic','clarify','weak-intent'].includes(path)||path.includes('clarify')?'C':'D';
+  const responseLevel=kind==='ignored'||kind==='long'||kind==='whozap'?6:
+    joke?.group==='universal'?5:joke?.group==='form'||joke?.group==='repeat'||joke?.group==='insist'?4:
+    ['deterministic','personal','thread-math','thread-fact'].includes(path)?1:
+    path==='history'||path.startsWith('thread-')||path.startsWith('grounded-')?2:
+    path==='generic'?5:3;
+  const humor=joke?{id:joke.id,group:joke.group,category:joke.category,concept:joke.concept??null,stage:repetitionStage}:null;
   if(typeof onDecision==='function'){
    try{onDecision(Object.freeze({normalizationChanged:t!==dialogueT,tokens:tokens.length,
      parts:classified.parts.length,intent,topic:topic??null,restricted:classified.parts.some(x=>x.suppress),
      languageMode:mode,semanticIntent:classified.primary?.semantic??null,topicEvidence:explicitTopic?'lexical':anchor&&follow?'recent':null,memoryPath:recall?'history':conversation?.mode??null,
-     path,understanding,mood:m,plannedKind:kind,repeat,synthetic}));}catch{/* telemetry never changes a reply */}
+     path,understanding,mood:m,plannedKind:kind,repeat,synthetic,responseLevel,humor}));}catch{/* telemetry never changes a reply */}
   }
-  return {text,kind,delay,understanding,decisionPath:path,mood:m,intent,intents,topic,interpretationConfidence:structured?.mode==='clarify'?'incerta':structured?.mode==='math'||local||explicitTopic||recall?'alta':conversation?.mode==='clarify'?'incerta':structured||conversation?.mode||grounded||confirmedIdentity||topic?'contestuale':classified.primary?.semantic?'contestuale':'bassa',continuity:foreignRecall?'other-chat':recall?'recall':change?'switch':follow&&topic?'follow':'ordinary',toolSuppressed:{image:image.suppressed,search:search.suppressed},toolRequests:{image:image.request,search:search.request},fallback:genericPool.find(x=>!seen.includes(x))??genericPool[0]};
+  return {text,kind,delay,understanding,responseLevel,humor,decisionPath:path,mood:m,intent,intents,topic,interpretationConfidence:structured?.mode==='clarify'?'incerta':structured?.mode==='math'||local||explicitTopic||recall?'alta':conversation?.mode==='clarify'?'incerta':structured||conversation?.mode||grounded||confirmedIdentity||topic?'contestuale':classified.primary?.semantic?'contestuale':'bassa',continuity:foreignRecall?'other-chat':recall?'recall':change?'switch':follow&&topic?'follow':'ordinary',toolSuppressed:{image:image.suppressed,search:search.suppressed},toolRequests:{image:image.request,search:search.request},fallback:genericPool.find(x=>!seen.includes(x))??genericPool[0]};
  }
  function makeExchange(raw,topic,change,corrected=false){
   return {query:norm(raw),raw,text:'',topic,change,corrected,requestWords:wordsOf(raw),answerWords:new Set()};
@@ -608,6 +646,7 @@ function create({rng=Math.random,now=Date.now,legacyGeneric=[],legacyCreative=[]
   clarification=typeof text==='string'&&text.includes(AMBIGUOUS)?row.clarification??null:null;
   if(redacted){remember(row,'');return true;}
   if(typeof text!=='string'||!text.trim())return false;
+  if(row.joke&&row.joke.delivered===text)jokeHistory?.note(row.joke.row,jokeScope(),{persistent:jokePersistent()});
   remember(row,text);return true;
  }
  function discardPending(){pending=null;}

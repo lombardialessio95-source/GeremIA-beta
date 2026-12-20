@@ -445,20 +445,31 @@
         }
       }
       if (!s.memoryEnabled) return null;
-      if (/^(?:(?:ti ricordi|ricordi|sai) (?:come mi chiamo|qual e il mio nome|il mio nome)|come mi chiamo|qual e il mio nome)$/.test(n)) {
+      const nameQuestion=/^(?:(?:(?:oh|senti|ehi|dimmi|mi dici|mi diresti) )*(?:(?:ti ricordi|ricordi|sai) (?:come mi chiamo|qual e il mio nome|il mio nome)|come mi chiamo|qual e il mio nome|come mi hai (?:registrato|salvato)|con che nome mi (?:hai registrato|conosci)|che nome hai segnato per me))$/;
+      const repeatAside=(match,first)=>{
+        const local=(history??c?.messages??[]).slice(-200);
+        const samples=local.filter(x=>x.role==='user'&&!x.synthetic);
+        const clean=q=>normalize(q).replace(/[.!?]+$/,'').trim();
+        const prior=samples.slice(0,clean(samples.at(-1)?.text??'')===n?-1:undefined);
+        const repeated=prior.filter(x=>match(clean(x.text))).length;
+        if(!repeated)return first;
+        const asides=['L’ho ritrovato senza smontare i mobili.','Te lo confermo. Non accendo neanche la musica da rivelazione.','Il ricordo è al suo posto. Il mio entusiasmo era dietro, nascosto.','Stessa risposta. Il fascicolo non fa le vacanze al posto mio.','Confermato. Non serviva nemmeno aprire il secondo cassetto.','Ci siamo. Nessuna reinvenzione dell’ultima ora.'];
+        return asides[(repeated-1)%asides.length];
+      };
+      if (nameQuestion.test(n)) {
         const name = factsFor(s,'name')[0]?.value;
-        return name ? 'Mi hai detto di chiamarti '+name+'. Ho persino aperto il fascicolo giusto.' : 'Non ho un nome da ricordare per te. Per una volta non improvviso.';
+        return name ? 'Mi hai detto di chiamarti '+name+'. '+repeatAside(n=>nameQuestion.test(n),'Ho persino aperto il fascicolo giusto.') : 'Non ho un nome da ricordare per te. Per una volta non improvviso.';
       }
       if (/^(?:cosa mi piace|che cosa mi piace|cosa preferisco|(?:ti ricordi|ricordi|sai) (?:cosa mi piace|che cosa mi piace|cosa preferisco|le mie preferenze))$/.test(n)) {
         const preference = factsFor(s,'preference')[0]?.value;
-        return preference ? 'Mi hai detto che ti piace '+preference+'. Non ne farò una riunione.' : 'Non ho salvato nessuna preferenza. La commissione per i gusti personali è ancora in ferie.';
+        return preference ? 'Mi hai detto che ti piace '+preference+'. '+repeatAside(q=>q===n,'Non ne farò una riunione.') : 'Non ho salvato nessuna preferenza. La commissione per i gusti personali è ancora in ferie.';
       }
       const kind=Personal?.recallKind(n);
       if(kind){
         const value=factsFor(s,kind)[0]?.value;
         if(kind==='age')return value?'Mi hai detto di avere '+value+' anni. Non ho calcolato l’età attuale: mi hai dato un’età, non una data di nascita.':'Non trovo la tua età nei ricordi disponibili. Se me la ridici, stavolta provo a prendere appunti.';
         const label=Personal.labels[kind].toLowerCase();
-        return value?'Mi hai detto: '+label+' «'+value+'». Avevo archiviato la pratica giusta.':
+        return value?'Mi hai detto: '+label+' «'+value+'». '+repeatAside(q=>Personal?.recallKind(q)===kind,'Avevo archiviato la pratica giusta.'):
           'Non ho un dato da ricordare per «'+label+'». La commissione per le supposizioni non ha aperto.';
       }
       // Counts and recollections are distinct intents even when they mention the same event.

@@ -149,7 +149,7 @@
  const starts=/^(?:mi dici\s+|mi sai dire\s+|puoi dirmi\s+|per favore\s+)?(?:quanto\s+(?:fa|fanno|viene|vale)|mi calcoli|mi calcola|puoi calcolare|riesci a calcolare|calcolami|calcola|operazione|risolvi(?: il calcolo)?)(?::?\s+|$)/;
  const threadStart=/^(?:e\s+)?(?:se\s+)?(?:ci\s+|ne\s+|lo\s+)?(?:aggiung(?:i|o|iamo)|somm(?:a|o|iamo)|(?:togli(?:lo|ene|amo)?|tolgo)|sottrai|sottraggo|sottraiamo|moltiplic(?:a(?:lo)?|o|hiamo)|divid(?:i(?:lo)?|o|iamo)|raddoppia(?:lo)?|dimezza(?:lo)?|triplica(?:lo)?|arrotonda(?:lo)?|riparti|torna|parti|quanto viene in totale|qual e il totale|totale)\b/;
  // An attempted update is distinct from a result actually delivered.
- const resultRelative=/^(?:e\s+)?(?:metti|metto|aggiungi|aggiungo|leva|levo|togli|tolgo)\s+.+?\s+(?:in piu|in meno|al risultato|dal risultato)(?:\s+(?:al|dal) risultato)?$/;
+ const resultRelative=/^(?:e\s+)?(?:mettici|metti|metto|aggiungi|aggiungo|leva|levo|togli|tolgo)\s+.+?\s+(?:in piu|in meno|al risultato|dal risultato)(?:\s+(?:al|dal) risultato)?$/;
  const clarify=line=>({mode:'clarify',line});
  const answer=(line,mode='thread')=>({mode,line});
  const mathError=e=>e.message==='zero'?answer('Non posso dividere per zero. Su quello non transige nemmeno la mia pigrizia.','math'):e.message==='limit'?answer('Quel calcolo supera i limiti del mio calcolatore locale. Non invento il risultato, almeno oggi.','math'):null;
@@ -162,7 +162,7 @@
   }
   try{
    let q=vocab(t.replace(/\bper cento\b/g,'%')).replace(/^(e )?(?:adesso|ora) /,'$1').replace(/^(e )?(aggiungi|togli|sottrai|somma) il /,'$1$2 ');
-   const relative=q.match(new RegExp('^(?:e )?(metti|metto|aggiungi|aggiungo|leva|levo|togli|tolgo) ('+valRe+') (in piu|in meno)(?: (al|dal) risultato)?$'));
+   const relative=q.match(new RegExp('^(?:e )?(mettici|metti|metto|aggiungi|aggiungo|leva|levo|togli|tolgo) ('+valRe+') (in piu|in meno)(?: (al|dal) risultato)?$'));
    if(relative){
     const [,verb,value,direction,preposition]=relative;
     const subtract=direction==='in meno';
@@ -171,6 +171,17 @@
     q=(subtract?'togli ':'aggiungi ')+value;
    }
    if(pending==='undelivered'&&(resultRelative.test(t)||threadStart.test(q))&&!/^(?:riparti|torna|parti)\b/.test(q))return clarify('L’ultimo passaggio non ha un esito confermato. Da quale risultato devo partire?');
+   // An explicitly named anchor resolves «invece» without recycling an old operand.
+   const named=q.match(new RegExp('^(?:(?:no)[, ]+)?(?:e )?(?:invece )?(aggiungi|togli|sottrai|somma) ('+valRe+') (al|dal) (primo|secondo|ultimo) risultato$'));
+   if(named){
+    const [,op,value,direction,key]=named;
+    const subtract=op==='togli'||op==='sottrai';
+    if(subtract!==(direction==='dal'))return clarify('Vuoi aggiungerlo o toglierlo dal risultato? Le indicazioni non coincidono.');
+    const anchor=key==='primo'?base:key==='secondo'?second:prev;
+    if(!anchor?.x?.value)return clarify('Non ho quel risultato confermato. Da quale numero devo partire?');
+    const a=anchor.x.value,b=parseVal(value),sign=subtract?'-':'+';
+    return emit({value:ar(a,sign,b),a,b,op:sign},anchor.x.unit,'Ho usato il risultato che hai indicato.',true);
+   }
    const ordinary=natural(q,prev);if(ordinary?.line)return clarify(ordinary.line);if(ordinary?.x)return emit(ordinary.x,ordinary.unit);
    let m=q.match(new RegExp('^(?:converti|trasforma|quanti)\\s+('+valRe+')\\s+([a-z]+)\\s+(?:in|a)\\s+([a-z]+)$'));
    if(m){
@@ -314,7 +325,20 @@
   // Skip old-turn replay for unrelated short/ordinary messages; named anchor is inferred only on follow/operation cues.
   if(!/^(?:\d|\(|[+-])/.test(t)&&!/\b(?:fa|fanno|calcola|dividi|dividilo|diviso|aggiung\w*|togli\w*|tolgo|moltiplic\w*|somm\w*|perche|prima|dopo|riprova|rossa|nera|bianca|blu|grigia|verde|gialla|beige|macchina|auto|automobile|scont\w*|aument\w*|riduci|consum\w*|chilometri|kilometri|km|costo|abbiam fatt|capitale|capitali|abitant\w*|popolazion\w*|fatt[oai]|panna|guanciale|carbonara|torniamo|torna|riprend\w*|spieg\w*|alternativ\w*|contrario|opposto|ripet\w*|riparti|raddoppi\w*|dimezz\w*|triplic\w*|arrotond\w*|total\w*|cambi\w*|lasci\w*|skynet|conversion\w*|converti|trasforma|entrambi|quello|questa|questo|stessa|senso|esempio|faccio|sistemo|cifra|ero|consigli\w*|intendevo|invece)\b/.test(t)&&!/^e\b/.test(t)&&!naturalCues.test(t)&&!starts.test(q)&&!resultRelative.test(q)&&!/^no\b.*\b(?:al posto di|non|invece di)\b/.test(t))return null;
   const records=Array.isArray(recent)?recent:[],st=frame(records);
-  const m=math(raw,st.math,st.first,st.second,st.pending);if(m)return m;
+  const m=math(raw,st.math,st.first,st.second,st.pending);
+  if(m){
+   // Keep the numeric prefix and exact operation; rotate only the default aside
+   // on a known repeated request. Historical replay validates the numeric prefix.
+   const defaultAside='L’ho fatto io, quindi oggi siamo già in credito.';
+   if(m.mode==='math'&&m.line.endsWith(defaultAside)){
+    const repeated=records.slice(-100).filter(x=>!x.synthetic&&!x.redacted&&clean(x.raw??x.query)===t&&String(x.text??'').startsWith(m.shown+'.')).length;
+    if(repeated){
+     const asides=['Il conto non si offende se lo rifai. Io prendo appunti.','I numeri non hanno cambiato versione mentre eravamo via.','Te lo confermo. Non fare l’abitudine a questa solerzia.','Il risultato tiene. Le mie ambizioni invece si sono sedute.','Ho contato anche stavolta, ma evito di farne una tradizione.','La calcolatrice chiede se deve restare apparecchiata.','Il totale non è fuggito. Molto professionale da parte sua.','I conti sono fermi. È il mio entusiasmo che ha chiesto un trasloco.'];
+     return {...m,line:m.line.slice(0,-defaultAside.length)+asides[(repeated-1)%asides.length]};
+    }
+   }
+   return m;
+  }
   if(cancel.test(t))return answer('Lasciamo stare. Tengo distinto quel tema: se lo vuoi riprendere dimmi quale.');
   const explicitTags=tag(t),target=explicitTags.at(-1),active=target??st.active,res=resume.exec(t);
   if(change.test(t)&&!target)return null;

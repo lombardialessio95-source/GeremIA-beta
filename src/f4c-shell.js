@@ -61,7 +61,7 @@
     const yes=action('Sostituisci con questo backup',async()=>{
      if(busy()){v.status.textContent='Aspetta la risposta prima di importare.';return;}
      yes.disabled=true;v.status.textContent='Verifico il file e lo spazio disponibile…';
-     try{await archive.replace(await file.text());await change({purge:true});if(v.content.isConnected)archivePage();ui.message('Backup ripristinato.');}
+     try{await archive.replace(await file.text());await change({purge:true,resetJokes:true});if(v.content.isConnected)archivePage();ui.message('Backup ripristinato.');}
      catch(e){v.status.textContent=e?.message||'Importazione non riuscita. L’archivio precedente è intatto.';yes.disabled=false;}
     });v.content.append(yes);
    };

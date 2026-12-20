@@ -1,7 +1,7 @@
 /* F4 local interface. All user-derived text is inserted as text nodes. */
 (function(g){
  'use strict';
- function createUI({db,story,change,announce,busy=()=>false,onClose=()=>{}}){
+ function createUI({db,story,change,announce,busy=()=>false,clearJokes=()=>{},onClose=()=>{}}){
   function el(tag,text,cls){const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node;}
   const btn=(label,fn)=>{const b=el('button',label,'f4-btn');b.type='button';b.addEventListener('click',fn);return b;};
   function field(placeholder,value=''){const i=el('input',null,'f4-field');i.placeholder=placeholder;i.setAttribute('aria-label',placeholder);i.value=value;return i;}
@@ -71,9 +71,9 @@
    const p=page('Ricordi locali');const s=db.snapshot();
    p.content.append(el('p','La cronologia è separata dai ricordi selettivi. Il browser conserva tutto qui, non su un server. Se cancelli i dati del browser o cambi profilo, non verranno recuperati.','f4-text'));
    const r=el('div',null,'f4-row');
-   r.append(btn(s.memoryEnabled?'Disattiva memoria':'Attiva memoria',()=>act(p.status,()=>{db.setMemoryEnabled(!s.memoryEnabled);openMemory();})),btn('Cancella ricordi',()=>{
+   r.append(btn(s.memoryEnabled?'Disattiva memoria':'Attiva memoria',()=>act(p.status,()=>{db.setMemoryEnabled(!s.memoryEnabled);if(s.memoryEnabled)clearJokes();openMemory();})),btn('Cancella ricordi',()=>{
     const cp=page('Cancella i ricordi');cp.content.append(el('p','Questa azione rimuove i ricordi e i relativi contatori, non i messaggi nella cronologia.','f4-text'),
-     btn('Conferma cancellazione',()=>act(cp.status,async()=>{db.clearMemory();await db.flush();if(modal.open&&cp.content.isConnected)openMemory();})),btn('Annulla',openMemory));
+     btn('Conferma cancellazione',()=>act(cp.status,async()=>{db.clearMemory();clearJokes();await db.flush();if(modal.open&&cp.content.isConnected)openMemory();})),btn('Annulla',openMemory));
    }));p.content.append(r);
    const names={age:'Età dichiarata',name:'Nome',nickname:'Soprannome',profession:'Professione',city:'Città',relationship:'Relazione personale',food:'Cibo',drink:'Bevanda',music:'Musica',hobby:'Passatempo',compliment:'Complimenti',insult:'Insulti',preference:'Preferenza',pet:'Animale'};
    for(const f of s.facts){

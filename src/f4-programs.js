@@ -74,12 +74,12 @@
   }
   function isAbilityQuestion(text) {
     const s=clean(text);
-    return /^(?:(?:ma|e|quindi|senti|scusa|geremia) )*(?:(?:tu )?(?:sai|riesci a|puoi|sei capace di|sei in grado di) (?:anche )?(?:programmare|scrivere (?:del )?codice|fare (?:un )?programma)(?: anche| davvero| tu| per me| si o no)*|(?:mi )?sai dire se (?:tu )?sai programmare)$/.test(s);
+    return /^(?:(?:ma|e|quindi|senti|scusa|geremia) )*(?:(?:tu )?(?:sai|riesci a|puoi|sei capace di|sei in grado di) (?:(?:mica|per caso|anche) )?(?:programmare|scrivere (?:del )?codice|fare (?:un )?programma)(?: anche| davvero| tu| per me| si o no)*|(?:mi )?sai dire se (?:tu )?sai programmare)$/.test(s);
   }
   function isProgrammingRequest(text) {
     const s=clean(text);
     if(isAbilityQuestion(s)||/\b(?:non|spiegami|significa|imparare|vorrei imparare)\b/.test(s)) return false;
-    return /^(?:(?:ok|allora|bene|ma|e|ora|adesso|dai|senti|geremia|no|per favore) )*(?:(?:mi |me lo )?(?:puoi |potresti |riesci a )?(?:mi )?(?:programmare|programmami|programma|programmi|programmeresti)(?: |$)|(?:(?:mi )?(?:puoi|potresti|riesci a|vorrei che(?: tu)?) )?(?:mi )?(?:scrivimi|scrivi|scriva|scriveresti|scrivere|crea|creare|creeresti|creami|sviluppa|sviluppare|svilupperesti|fammi|fai|fare|faresti|genera|generare) (?:.* )?(?:programma|codice|script|app|applicazione|gioco|videogioco|software|html|sito|pagina web|calcolatrice|prototipo)(?: |$))/.test(s);
+    return /^(?:(?:ok|allora|bene|ma|e|ora|adesso|dai|senti|geremia|no|per favore) )*(?:(?:mi |me lo )?(?:puoi |potresti |riesci a )?(?:mi )?(?:programmare|programmami|programma|programmi|programmeresti)(?: |$)|(?:(?:mi )?(?:puoi|potresti|riesci a|vorrei che(?: tu)?) )?(?:mi )?(?:scrivimi|scrivi|scriva|scriveresti|scrivere|crea|creare|creeresti|creami|sviluppa|sviluppare|svilupperesti|fammi|fai|fare|faresti|genera|generare) (?:.* )?(?:programmi|programma|codice|scripts?|app|applicazione|gioco|videogioco|software|html|sito|pagina web|calcolatrice|prototipo)(?: |$))/.test(s);
   }
   const cap=level=>level[0].toUpperCase()+level.slice(1);
   function checked(level){
