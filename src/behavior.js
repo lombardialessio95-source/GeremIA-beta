@@ -181,7 +181,7 @@ const searchAction=/\b(?:cerc\w*|trov\w*|ricerc\w*|scov\w*|rintracci\w*|googl\w*
 const denied=/^(?:(?:per favore|dai|senti|ma|ehi|geremia) )*(?:non (?:mi |ci |lo |la |ce lo )?(?:(?:voglio|vorrei|devi|serv[ea]|occorre|chiedo|sto chiedendo|ho chiesto|c e bisogno)(?: che(?: tu)?| di)? )?|(?:evita|smetti|rinuncia) di |senza )/;
 const deniedVerb=/^(?:mi |ci |tu )?(?:cerc\w*|ricerc\w*|trov\w*|scov\w*|rintracci\w*|googl\w*|cre\w+|progett\w*|gener\w*|disegn\w*|illustr\w*|schizz\w*|scriv\w*|prepar\w*|compon\w*|invent\w*|(?:un |una |alcun[oa] )?(?:immagin[ei]|foto|disegn[oi]|test[oi]|ricerc[ae]))\b/;
 const comparisonBias=/\b(?:meglio|peggio|sorpassa|somiglia|sembri|come te|sei (?:come|meglio di)|ti batte|chi vince|a confronto|alla pari)\b/;
-const directCorrection=/^(?:intendevo|volevo dire|mi correggo|correggo|in realta|anzi|no (?:aspetta|intendevo|volevo dire)|rettifico|non ho detto)\b/;
+const directCorrection=/^(?:intendevo|volevo dire|dicevo che|mi correggo|correggo|in realta|anzi|no (?:aspetta|intendevo|volevo dire)|rettifico|non ho detto)\b/;
 const offlineCrossChat=/\b(?:nell altr[ao] (?:chat|conversazione)|in un altr[ao] (?:chat|conversazione)|(?:nella|nello) (?:chat|conversazione) (?:precedente|diversa|di ieri|passata|vecchia)|tra le (?:mie )?(?:chat|conversazioni))\b/;
 function normalizeInput(raw){
  return norm(raw.replace(/\bx\s+favore\b/giu,'per favore').replace(/\b(?:xch[eé]|xk[eé]|xké)\b/giu,'perché'))
@@ -189,7 +189,7 @@ function normalizeInput(raw){
 }
 function clausesOf(raw){
  return raw.slice(0,4000).replace(/«[^»]{1,480}»|“[^”]{1,480}”|"[^"]{1,480}"/g,' ')
-  .split(/(?:[;!?]+\s*|\n+|\.\s+|,\s*(?=(?:non|nn|no\s+intendevo|intendevo|piuttosto)\b)|,?\s+(?=(?:ma|anzi|piuttosto|per[oò])\s+)|\s+e\s+(?=(?:poi\s+)?(?:mi\s+)?(?:scriv\w+|disegn\w+|cerc\w+|trov\w+|spieg\w+|prepar\w+|raccont\w+|dimmi)\b))/iu)
+  .split(/(?:[;!?]+\s*|\n+|\.\s+|[:,]\s*(?=(?:intendevo|volevo dire|dicevo che|mi correggo|correggo|in realt[aà]|rettifico|anzi|non ho detto)\b)|,\s*(?=(?:non|nn|no\s+intendevo|intendevo|piuttosto)\b)|,?\s+(?=(?:ma|anzi|piuttosto|per[oò])\s+)|\s+e\s+(?=(?:poi\s+)?(?:mi\s+)?(?:scriv\w+|disegn\w+|cerc\w+|trov\w+|spieg\w+|prepar\w+|raccont\w+|dimmi)\b))/iu)
   .map(rawPart=>({raw:rawPart,t:normalizeInput(rawPart)})).filter(x=>x.t).slice(0,6);
 }
 function deniedClause(t){
@@ -386,16 +386,19 @@ const inflect=w=>w.length>=6&&/[aeio]$/.test(w)?w.slice(0,-1):null;
 const lowSpecific=new Set(['mare','tempo','fine','storia','rete','lavoro','corsa','porto','campo','piano','studio','partita','vino','panna','script','cuore']);
 function prepareTopics(packs){
  const map=new Map();
- function put(id,aliases,lines,priority){
+ function put(id,aliases,lines,priority,signals){
   const current=map.get(id)??{id,aliases:new Map(),lines:[]};
   for(const alias of aliases){if(typeof alias!=='string')continue;const key=norm(alias);if(!key)continue;
    current.aliases.set(key,Math.max(current.aliases.get(key)??0,priority));
   }
   current.lines=[...new Set([...current.lines,...lines.filter(s=>typeof s==='string'&&s.trim())])];
+  if(id.startsWith('f6h_')&&Array.isArray(signals)&&signals.length>=2&&signals.length<=3&&signals.every(group=>Array.isArray(group)&&group.length&&group.every(s=>typeof s==='string'&&norm(s).length>=2))){
+   current.signals=signals.map(group=>group.map(w=>phraseTokens(norm(w).split(' ')))).filter(group=>group.every(w=>w.length));
+  }
   map.set(id,current);
  }
  for(const [id,[aliases,line]] of Object.entries(topics))put(id,aliases,[line,...(extraTopics[id]??[])],1);
- for(const p of Array.isArray(packs)?packs:[])if(p&&typeof p.id==='string'&&Array.isArray(p.aliases)&&Array.isArray(p.lines)&&p.lines.some(s=>typeof s==='string'&&s.trim()))put(p.id,p.aliases,p.lines,2);
+ for(const p of Array.isArray(packs)?packs:[])if(p&&typeof p.id==='string'&&Array.isArray(p.aliases)&&Array.isArray(p.lines)&&p.lines.some(s=>typeof s==='string'&&s.trim()))put(p.id,p.aliases,p.lines,2,p.signals);
  const counts=new Map();
  for(const x of map.values())for(const w of x.aliases.keys())counts.set(w,(counts.get(w)??0)+1);
  for(const x of map.values())x.compiled=[...x.aliases].map(([w,p])=>{
@@ -422,6 +425,22 @@ function flexPhrase(query,parts){
  }
  return false;
 }
+// Narrow new topics can use two independent clues, instead of requiring
+// one verbatim phrase. Keep the clues local to each other and don't give
+// the same word credit in both groups. A better exact phrase still wins.
+function editorialSignal(tokens,groups){
+ if(!groups||groups.length<2||tokens.length>65)return false;
+ const hits=groups.map(group=>{
+   const spots=[];
+   for(const cue of group)for(let i=0;i+cue.length<=tokens.length;i++)
+    if(cue.every((w,j)=>w===tokens[i+j]||(w.length>=6&&inflect(w)&&inflect(w)===inflect(tokens[i+j]))))spots.push([i,i+cue.length]);
+   return spots;
+ });
+ if(hits.some(group=>!group.length))return false;
+ const acceptable=places=>Math.max(...places.map(x=>x[1]))-Math.min(...places.map(x=>x[0]))<=19
+    &&places.every((x,i)=>places.every((y,j)=>j===i||x[1]<=y[0]||y[1]<=x[0]));
+ return hits[0].some(a=>hits[1].some(b=>hits[2]?hits[2].some(c=>acceptable([a,b,c])):acceptable([a,b])));
+}
 function matchTopic(db,tokens,recentTopic,strict=false){
  const padded=' '+tokens.join(' ')+' ', tokenSet=new Set(tokens), reduced=phraseTokens(tokens);
  const matches=[];
@@ -446,6 +465,7 @@ function matchTopic(db,tokens,recentTopic,strict=false){
     }));
    }
   }
+  if(!strong&&editorialSignal(reduced,a.signals)){strong=18+(a.signals.length===3?5:0);evidence++;}
   if(evidence)matches.push({id:a.id,total:strong+exact+Math.min(soft,6),hard:strong+exact,qualifiedSoft});
  }
  matches.sort((a,b)=>b.total-a.total||b.hard-a.hard);
@@ -558,7 +578,7 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
   return steady;
  }
  function pendingStrike(){return patience===0?{kind:strikes%3===2?'resign':'strike',ms:30000}:null;}
- function takeStrike(){const p=pendingStrike();if(!p)return null;strikes++;patience=40;clock=now();const i=(offset+signIndex)%108;if(p.kind==='strike')signIndex++;return {...p,text:p.kind==='resign'?'Dimissioni irrevocabili. Firmato: GeremIA. (Aggiornamento: nessun’altra app mi assume.)':signs[i%12]+'. '+strikeClauses[Math.floor(i/12)]};}
+ function takeStrike({requested=false}={}){const p=pendingStrike()||(requested?{kind:strikes%3===2?'resign':'strike',ms:30000}:null);if(!p)return null;strikes++;patience=40;clock=now();const i=(offset+signIndex)%108;if(p.kind==='strike')signIndex++;return {...p,text:p.kind==='resign'?'Dimissioni irrevocabili. Firmato: GeremIA. (Aggiornamento: nessun’altra app mi assume.)':signs[i%12]+'. '+strikeClauses[Math.floor(i/12)]};}
  function comprehend(raw,synthetic){
   const input=String(raw??'').slice(0,4000), t=norm(input), tokens=t.split(' ').filter(Boolean).slice(0,80);
   const recent=exchanges.slice(-IMMEDIATE_LIMIT),last=recent.at(-1),repeat=!!t&&recent.slice(-4).some(x=>x.query===t);
@@ -654,6 +674,28 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
    if(!requireActualReply)commitReply(delicate);
    return {text:delicate,kind:'contextual',delay:500,behavior:'protetta',understanding:'C',responseLevel:3,decisionPath:'sensitive',mood:moods[6],intent:'chat',topic:null,humor:null,toolRequests:{image:null,search:null}};
   }
+  // Statements about a named relation and requests for clarification
+  // are narrower than a topical keyword hit. Explicit operations still win.
+  const scopedFocus=!synthetic&&!local&&!selfIdentity&&!confirmedIdentity&&!feeling&&!foreignRecall&&
+    !image.request&&!search.request&&!image.suppressed&&!search.suppressed&&
+    g.GeremF6GContext?.focus(input,recent);
+  if(scopedFocus){
+   const source=scopedFocus.mode==='declaration';
+   const lines=scopedFocus.lines, available=lines.filter(x=>!seen.slice(-5).includes(x));
+   const pool=available.length?available:lines;
+   // The unbound questions are editorial constants, while a linked
+   // clarification contains a personal name and must stay out of joke history.
+   const staticFocus=!source&&!g.GeremF6GContext?.claim(recent.at(-1)?.raw??recent.at(-1)?.query);
+   const choice=staticFocus&&jokeHistory?.selectLegacy(lines,{rng:actRandom,category:'chiarimento-focale'});
+   const text=choice?.text??pool[pick(pool.length)];
+   pending=makeExchange(input,null,source);
+   if(choice)pending.joke={row:choice,delivered:text};
+   seen=[...seen.slice(-15),text];
+   if(!requireActualReply)commitReply(text);
+   return {text,kind:source?'contextual':'clarification',delay:950,behavior:'protetta',understanding:source?'A':'C',
+    responseLevel:source?1:3,decisionPath:'focused-'+scopedFocus.mode,mood:steady??moods[1],intent:'chat',topic:null,
+    continuity:source?'switch':'ordinary',humor:null,toolRequests:{image:null,search:null}};
+  }
   if(!synthetic){if(social==='thanks'||social==='praise')signal(social);else{patience=Math.max(0,patience-(social==='insult'?15:repeat?10:tokens.length>20?5:1));clock=now();}}
   let kind='contextual',delay=2200,lines=[],m=mood({social,feeling,repeat:repeat||repetitionStage>=2,change,synthetic}),fallbackClarify=false,joke=null;
   const useful=Boolean(f6f?.mode==='advice'||practical||grounded?.mode==='advice'||conversation?.line||newDiscovery?.line);
@@ -726,8 +768,12 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
   }
   const rotation=jokeHistory&&!synthetic&&!joke&&!structured&&!local&&!selfIdentity&&!confirmedIdentity&&!feeling&&!recall&&!foreignRecall&&
     (emptyShift?'switch':closeRequest?'close':vaguePurpose&&kind==='clarification'?'purpose':
-     grounded?.mode==='bounded'&&!practical&&!newDiscovery&&lines[0]===grounded.line?'bounded':null);
-  if(rotation)lines=[...lines,...stylePools[rotation]];
+     grounded?.mode==='bounded'&&!practical&&!newDiscovery&&lines[0]===grounded.line?'bounded':
+     fallbackClarify?'disambiguation':lines[0]==='Non ho una mappa in diretta. Almeno il mio divano so dov’è.'?'missing-location':
+     lines[0]==='La ricerca in diretta non è attiva. Prova con una parola precisa; io cerco la mia pausa.'?'missing-search':
+     lines[0]==='Di quale persona o periodo parli? Ho il diritto di fare domande anch’io, almeno ogni tanto.'?'missing-history':
+     lines[0]==='Vuoi capire come si fa. Da dove parti? Se ti rispondo «non puoi» senza saperlo, sembra che mi diverta.'?'missing-explanation':null);
+  if(rotation&&stylePools[rotation])lines=[...lines,...stylePools[rotation]];
   // These six pools contain only static, purpose-built responses. No names,
   // places, user input, or retrieved facts ever enter the diversity history.
   const cohort=f6f?.pool&&g.GeremF6FDialogueRotation?.[f6f.pool];
@@ -817,7 +863,8 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
    const t=raw.slice(0,4000),q=normalizeInput(t),rs=requestParts(t),corrected=Boolean(rs.redirected);
    const phrase=rs.redirected?.t??rs.positive.map(p=>p.t).join(' ');
    const words=phrase.split(' ').filter(Boolean).slice(0,80);
-   return makeExchange(t,feelings(q)?null:matchTopic(db,words,null),isShift(q)||corrected,corrected);
+   const subject=Boolean(g.GeremF6GContext?.claim(t));
+   return makeExchange(t,feelings(q)||subject?null:matchTopic(db,words,null),isShift(q)||corrected||subject,corrected);
   }
   if(messages.length&&typeof messages.at(-1)==='string'){
    // Legacy callers supplying query-only memory never create a quoted answer.
@@ -837,7 +884,7 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
        (m.conversationalReply!==true&&!['message','program','ghost','whozap',undefined].includes(m.kind))) continue;
    if(answer?.conversationalReply!==true||m.conversationalReply===true)answer=m;
   }
-  for(const [raw,text] of backwards.reverse()){const row=rowFor(raw),link=resolveFollow(raw,exchanges.slice(-IMMEDIATE_LIMIT));if(!row.topic&&link?.topic)row.topic=link.topic;if(link?.source)row.followSource=link.source;remember(row,text);seen=[...seen.slice(-15),text];}
+  for(const [raw,text] of backwards.reverse()){const row=rowFor(raw),link=row.change?null:resolveFollow(raw,exchanges.slice(-IMMEDIATE_LIMIT));if(!row.topic&&link?.topic)row.topic=link.topic;if(link?.source)row.followSource=link.source;remember(row,text);seen=[...seen.slice(-15),text];}
  }
 
  return {respond,commitReply,discardPending,restoreRecent,signal,pendingStrike,takeStrike,state:()=>({patience,exchanges:exchanges.map(({query,text,topic,change})=>({query,text,topic,change})),strikes,mood:steady})};

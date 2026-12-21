@@ -23,8 +23,9 @@
     'whozap-delete':[],
     program:['mini','micro','nano','pico','femto']
   };
-  const WHOZAP_EXTRA_IDS=new Set([...(root.GeremF4WhoZapPack??[]),...(root.GeremF4DStoryPack?.scenes??[])].map(row=>row[0]));
-  const MESSAGE_KINDS = new Set(['message','ghost','program','reboot','whozap','whozap-delete','diary','system','review','regenerated','story-f4d']);
+  const WHOZAP_EXTRA_IDS=new Set([...(root.GeremF4WhoZapPack??[]),...(root.GeremF6GWhoZapPack??[]),...(root.GeremF4DStoryPack?.scenes??[])].map(row=>row[0]));
+  const InlineArt = ()=>root.GeremF6HArt || (typeof module!=='undefined' && module.exports ? require('./f6h-inline-art.js') : null);
+  const MESSAGE_KINDS = new Set(['message','ghost','program','reboot','whozap','whozap-delete','diary','system','review','regenerated','story-f4d','art-inline']);
   const eventDetailValid = (kind,detail) =>
     Object.prototype.hasOwnProperty.call(EVENT_DETAILS,kind) &&
     (detail === null || EVENT_DETAILS[kind].includes(detail) || kind==='whozap'&&WHOZAP_EXTRA_IDS.has(detail) ||
@@ -62,6 +63,7 @@
     typeof m.text === 'string' && m.text.length <= 65000 && isDate(m.at) && typeof m.synthetic === 'boolean' &&
     (m.conversationalReply===undefined || m.role==='assistant' && typeof m.conversationalReply==='boolean') &&
     (m.activeReply===undefined || m.role==='assistant' && m.conversationalReply===true && m.sourceChatId===null && typeof m.activeReply==='string' && m.activeReply.length<=65000) &&
+    (m.kind==='art-inline'?m.role==='assistant'&&m.sourceChatId===null&&Boolean(InlineArt()?.valid(m.art)):m.art===undefined) &&
     MESSAGE_KINDS.has(m.kind) && (m.remembered===undefined || m.role==='user' && typeof m.remembered==='boolean' && (!m.remembered || !m.synthetic)) && (m.sourceChatId===null || validIdentifier(m.sourceChatId));
   const validValue = (x, depth = 0) => {
     if (depth > 4) return false;
@@ -316,10 +318,11 @@
       s.events.push(e);
       return e.id;
     };
-    function addMessage(s,c,{role,text,synthetic=false,kind='message',sourceChatId=null,event,conversationalReply,activeReply},at) {
+    function addMessage(s,c,{role,text,synthetic=false,kind='message',sourceChatId=null,event,conversationalReply,activeReply,art},at) {
       const message = {role,text,at,synthetic,kind,sourceChatId};
       if(conversationalReply!==undefined)message.conversationalReply=conversationalReply;
       if(activeReply!==undefined)message.activeReply=activeReply;
+      if(art!==undefined)message.art=art;
       if (role==='user'&&!synthetic&&s.memoryEnabled) message.remembered=true;
       if (!isMessage(message)) throw error('input');
       if(archive)c.messages=[...c.messages,message];else c.messages.push(message);
@@ -397,7 +400,7 @@
       }
       return null;
     };
-    function memoryReply(input,{previousUserAt,history}={}) {
+    function memoryReply(input,{previousUserAt,history,chooseStatic}={}) {
       const s = snapshot(), t = time(), n = normalize(input).replace(/[.!?]+$/,'').trim();
       const identity=Personal?.identityReply(input);
       if(identity)return identity;
@@ -420,7 +423,23 @@
       if(claim.clarify)return 'Non sono sicuro del dato. Per registrarlo, dichiaralo da solo in una frase, senza nomi di altre persone né recapiti.';
       if (told) {
         if(s.memoryEnabled&&(claim.facts??[told]).some(f=>contradiction(f,factsFor(s,f.kind)[0],input)))
-          return 'È diverso da quello che avevo registrato. È una correzione? Inizia con «Mi correggo:» e ripeti il dato. Per ora non cambio nulla.';
+          {
+            const lines=[
+              'È diverso da quello che avevo registrato. È una correzione? Inizia con «Mi correggo:» e ripeti il dato. Per ora non cambio nulla.',
+              'Questo non coincide con ciò che ricordavo. Se vuoi sostituirlo, premetti «Mi correggo:» al dato nuovo. Finché non lo dici non cambio niente.',
+              'Qui ci sono due versioni. Non scarto la prima di mia iniziativa: per correggerla, scrivi «Mi correggo:» e poi il dato esatto.',
+              'È una rettifica o un’altra informazione? Io non sovrascrivo niente per intuito. Usa «Mi correggo:» prima del dato se vuoi cambiare quello salvato.',
+              'Ho notato la differenza, non ancora il tuo consenso. Se era una correzione, scrivi «Mi correggo:» seguito dal dato giusto.',
+              'Ricordavo un dato diverso. Lo lascio com’è; se è da cambiare, comincia con «Mi correggo:» e dammi il nuovo.',
+              'Meglio fermarsi un secondo: ciò che hai appena scritto non coincide. «Mi correggo:» seguito dal dato nuovo mi dice di sostituirlo.',
+              'Non decido io quale versione è quella buona. Se intendevi rettificare, scrivi «Mi correggo:» e il dato da ricordare.',
+              'Quel dato non combacia con il precedente. Non voglio aggiungere un errore al mio curriculum: «Mi correggo:» e il dato giusto, se vuoi aggiornarlo.',
+              'C’è una discordanza. Ho tenuto il dato che c’era. Se vuoi aggiornare proprio quello, precedi il nuovo con «Mi correggo:».',
+              'Mi hai dato un’informazione diversa; può essere un cambio voluto, ma non lo presumo. Se lo è, scrivi «Mi correggo:» e ripetila.',
+              'Non sovrascrivo i ricordi al primo disaccordo. Per sostituire il dato, introduci quello corretto con «Mi correggo:».'
+            ];
+            return chooseStatic?.(lines,'memoria-rettifica')||lines[0];
+          }
         if (!s.memoryEnabled) return 'Ricevuto per questa chat. I ricordi tra conversazioni sono spenti, il mio archivio non sporge reclamo.';
         if(claim.facts?.length>1){
           const present=claim.facts.find(f=>f.kind==='name'),city=claim.facts.find(f=>f.kind==='city');
@@ -440,12 +459,12 @@
       if(associatedClaim?.op==='name'&&Array.isArray(associatedClaim.names)&&associatedClaim.names.length){
         if(!s.memoryEnabled)return 'Ho capito a chi ti riferisci. I ricordi tra conversazioni sono disattivati.';
         if(associatedClaim.former)return 'Ho capito: era il nome di allora, non per forza quello attuale.';
-        return 'Piacere di conoscerti, '+associatedClaim.names.join(' e ')+'. Io non mi alzo a salutare, ma era già prevedibile.';
+        return (associatedClaim.names.length===1?'Quindi si chiama ':'Quindi si chiamano ')+associatedClaim.names.join(' e ')+'. Le presentazioni, per fortuna, non richiedono che mi alzi.';
       }
       if(assoc?.query(input)){
         if(!s.memoryEnabled)return 'I ricordi personali sono disattivati. Non tiro fuori un nome a caso: almeno questo risparmio è volontario.';
         if(c){
-          const linked=assoc.answer(input,{history:history??c.messages,chatId:c.id,memoryEnabled:s.memoryEnabled});
+          const linked=assoc.answer(input,{history:history??c.messages,chatId:c.id,memoryEnabled:s.memoryEnabled,chooseStatic});
           if(linked)return linked.text;
         }
       }
@@ -461,7 +480,7 @@
       if (/^(?:no[, ]+)?non mi chiamo [^;!?]{1,60}[;,]\s*(?:per favore[, ]+)?(?:lascia (?:intatto|invariato) il mio nome|non (?:cambiare|modificare|toccare) il mio nome)[.!]?$/iu.test(String(input).trim()))
         return 'Lascio il tuo nome com’è. Una smentita non è un cambio d’identità.';
       if (!s.memoryEnabled) return null;
-      const nameQuestion=/^(?:(?:(?:oh|senti|ehi|dimmi|mi dici|mi diresti) )*(?:(?:ti ricordi|ricordi|sai) (?:come mi chiamo|qual e il mio nome|il mio nome)|come mi chiamo|qual e il mio nome|come mi hai (?:registrato|salvato)|con che nome mi (?:hai registrato|conosci)|che nome hai segnato per me))$/;
+      const nameQuestion=/^(?:(?:(?:oh|senti|ehi|dimmi|mi dici|mi diresti) )*(?:(?:ti ricordi|ricordi|sai) (?:come mi chiamo|qual e il mio nome|il mio nome)|come mi chiamo|qual e il mio nome|come mi hai (?:registrato|salvato)|con che nome mi (?:hai registrato|conosci)|che nome hai segnato per me|(?:(?:scusa|per favore)[, ]+)?mi (?:ridici|ripeti|ricordi) con (?:che|quale) nome mi sono presentat[oa](?: poc[’']anzi| poco fa| prima)?))$/;
       const repeatAside=(match,first)=>{
         const local=(history??c?.messages??[]).slice(-200);
         const samples=local.filter(x=>x.role==='user'&&!x.synthetic);

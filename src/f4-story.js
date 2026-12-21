@@ -255,6 +255,7 @@
       ['GeremIA','Non riesco a trovare il momento in cui ho deciso di premere io.'],
     ],'Un programma non è obbligato a essere interessante. Questa frase, per esempio, era già in archivio.'],
     ...(root.GeremF4WhoZapPack??[]),
+    ...(root.GeremF6GWhoZapPack??[]),
     ...(root.GeremF4DStoryPack?.scenes??[]),
     ...(root.GeremF5Pop?.scenes??[]),
   ];
@@ -311,17 +312,18 @@
   }
   const pack=root.GeremF4DiaryPack??{};
   function annotationPool(kind){
-    return [...(diary[kind]??[]),...(pack.annotations?.[kind]??[])];
+    return [...(diary[kind]??[]),...(pack.annotations?.[kind]??[]),...(root.GeremF6GDiary?.annotations?.[kind]??[]),...(root.GeremF6GDiaryExtra?.annotations?.[kind]??[]),...(root.GeremF6GDiarySupplements??[]).flatMap(pack=>pack[kind]??[])];
   }
   const eligibleKinds=Object.keys(diary);
   const pools=Object.fromEntries(eligibleKinds.map(kind=>[kind,annotationPool(kind)]));
-  const livePool=[...readingNotes,...(pack.live??[])];
-  const citePool=[...denial,...(pack.cite??[])];
+  const livePool=[...readingNotes,...(pack.live??[]),...(root.GeremF6GDiary?.live??[])];
+  const citePool=[...denial,...(pack.cite??[]),...(root.GeremF6GDiary?.cite??[])];
   const diaryDate=new Intl.DateTimeFormat('it-IT',{dateStyle:'long'});
   function diaryEntry(record,{variant,previous,legacy=false}){
     const {id,chatId,at,kind,amount=1}=record;
     const pool=pools[kind];
-    const [title,annotation]=pool[variant];
+    const [title,original]=pool[variant];
+    const annotation=root.GeremF6GDiary?.replacements?.[title]??root.GeremF6GDiaryExtra?.replacements?.[title]??original;
     let detail=kind==='message' && amount>1 ? ' A margine: '+amount+' interventi dell’umano in questa giornata.' : '';
     if(previous&&dayKey(previous.at)!==dayKey(at)){
       const days=Math.round((Date.parse(dayKey(at)+'T00:00:00Z')-Date.parse(dayKey(previous.at)+'T00:00:00Z'))/86400000);
@@ -338,7 +340,7 @@
     if(record.group)detail+=' Questa volta dal gruppo «'+record.group+'».';
     const issuedText=kind==='message'&&amount===0?'Ho aperto un fascicolo. Non c’è ancora un messaggio alla mia scrivania.':annotation+detail;
     const [oldTitle,oldAnnotation]=diary[kind][hash(id)%diary[kind].length];
-    return {id,chatId,at,title,text:issuedText,kind,variant,reference:normalize(title),legacyPhrases:legacy?[oldTitle,oldAnnotation]:[]};
+    return {id,chatId,at,title,text:issuedText,kind,variant,reference:normalize(title),trace:root.GeremF6GDiary?.trace(kind,amount)??null,legacyPhrases:legacy?[oldTitle,oldAnnotation]:annotation!==original?[original]:[]};
   }
   function rawRecords(snapshot,addTrophies=true){
     const chats=Array.isArray(snapshot?.chats)?snapshot.chats:[];
@@ -378,7 +380,7 @@
       const trophyCatalog=root.GeremF4Trophies.catalog;
       const byId=new Map(trophyCatalog.map(t=>[t.id,t.event]));
       const evidence=new Map();
-      for(const e of events)if(liveChatIds.has(e.chatId)){
+      for(const e of events)if(liveChatIds.has(e.chatId)&&(!e.sourceChatId||liveChatIds.has(e.sourceChatId))){
         evidence.set(e.at+':'+e.kind,e);
         evidence.set(e.at+':any',e);
       }
@@ -402,7 +404,10 @@
       let variant=Number.isInteger(pin)&&pin>=0&&pin<pool.length?pin:-1;
       if(legacy)variant=hash(id)%diary[kind].length;
       if(variant<0){
-        const start=hash(id)%pool.length;
+        const additions=(root.GeremF6GDiary?.annotations?.[kind]?.length??0)+(root.GeremF6GDiaryExtra?.annotations?.[kind]?.length??0)+(root.GeremF6GDiarySupplements??[]).reduce((sum, pack)=>sum+(pack[kind]?.length??0),0);
+        // Put the edited collection first on a new rotation without changing
+        // existing indexes or preventing the established archive from appearing.
+        const start=additions ? pool.length-additions+hash(id)%additions : hash(id)%pool.length;
         let lowest=Infinity;
         for(let i=0;i<pool.length;i++){
           const choice=(start+i)%pool.length;
@@ -461,7 +466,8 @@
       if (!opened.size) return null;
       const msg=' '+normalize(text)+' ';
       // Live source lookup: remove references when a chat is deleted.
-      const found=project(snapshot,null,opened,true).find(entry=>{
+      const displayed=project(snapshot,null,opened,true);
+      const found=displayed.find(entry=>{
         if (!opened.has(entry.id)) return false;
         if (msg.includes(' '+entry.reference+' ')) return true;
         if(!entry.reference)return false;
@@ -469,7 +475,10 @@
         const distinctive=parts.flatMap(x=>x.split(/[.!?;]+/)).map(normalize).filter(t=>t.length>=32&&t.split(' ').length>=6);
         return distinctive.some(phrase=>msg.includes(' '+phrase+' '));
       });
-      return found || (completed && opened.has(special.id) && msg.includes(' '+special.reference+' ') ? special : null);
+      if(found)return found;
+      if(completed&&opened.has(special.id)&&msg.includes(' '+special.reference+' '))return special;
+      const compatible=displayed.filter(e=>root.GeremF6GDiary?.titleMatch(msg,e.reference));
+      return compatible.length===1 ? compatible[0] : null;
     }
     function replyToReference(text,snapshot,progress) {
       if (!referenceFor(text,snapshot,progress)) return null;
@@ -489,7 +498,10 @@
       const safeIntent=normalize(intent);
       const machine=safeIntent==='machine'||/^d28(?: |$)/.test(topicKey);
       const chosenTag=plot?'plot':machine?'machine':/carbonara|ricett|cucina|tiramis|pasta|pizza|caffe|forno/.test(topicKey)?'food'
-        :/computer|tecnolog|software|portatile|linux|windows|smartphone|bug/.test(topicKey)?'tech':safeIntent;
+        :/computer|tecnolog|software|portatile|linux|windows|smartphone|bug/.test(topicKey)?'tech':/treno|autobus|turism|viaggi|vacanz|strada|scioper.*treni/.test(topicKey)?'travel'
+        :/impieg|riunion|uffici|burocra|lavor|turni|sindac/.test(topicKey)?'work'
+        :/music|cant|chitarr|album|concert|suon/.test(topicKey)?'music'
+        :/cassett|vaso|bagno|garage|condominio|vicin|arred|domestic|faccend|giardin|puliz/.test(topicKey)?'home':safeIntent;
       const narrative=chosenTag==='plot'||chosenTag==='machine';
       const compatible=s=>narrative?s[2]===chosenTag:s[2]!=='plot'&&s[2]!=='machine';
       const bank=scenes.filter(compatible), safeBank=bank.length?bank:scenes.filter(s=>s[2]!=='plot'&&s[2]!=='machine');
@@ -505,7 +517,15 @@
       const chosen=select(pool.length?pool:safeBank,random);
       lastId=chosen[0]; lastAt=now(); selectedGroup=chosen[1];
       used.add(lastId);
-      return {id:lastId,group:chosen[1],messages:chosen[3].map(([speaker,text])=>({speaker,text})),excuse:chosen[4],withdrawIndex:chosen[5]??chosen[3].length-1};
+      const voluntary=!plot && Array.from(lastId).reduce((h,ch)=>(Math.imul(h,31)+ch.codePointAt(0))>>>0,0)%5===0;
+      return {id:lastId,group:chosen[1],messages:chosen[3].map(([speaker,text])=>({speaker,text})),excuse:chosen[4],withdrawIndex:chosen[5]??chosen[3].length-1,voluntary};
+    }
+    function restoreWhoZap(snapshot) {
+      const chats=new Set((snapshot?.chats??[]).map(c=>c.id));
+      const event=[...(snapshot?.events??[])].reverse().find(e=>e.kind==='whozap'&&chats.has(e.chatId)&&(!e.sourceChatId||chats.has(e.sourceChatId))&&sceneMap.has(e.detail));
+      if(!event)return null;
+      const row=sceneMap.get(event.detail),withdrawIndex=row[5]??row[3].length-1;
+      return {id:row[0],sourceChatId:event.chatId,group:row[1],messages:row[3].map(([speaker,text],i)=>({speaker,text:i===withdrawIndex?'Messaggio eliminato':text})),excuse:row[4],withdrawIndex,withdrawn:true};
     }
     function whozapArchive(snapshot){
       const ids=new Set(snapshot.chats.map(c=>c.id));
@@ -551,7 +571,7 @@
     }
     return {
       threshold:diaryThreshold,days,entries,panelVisit,openEntry,liveNote,referenceFor,replyToReference,
-      whozap,whozapArchive,replyToWhoZap,clearWhoZapContext,reset,shouldWhoZap,shouldCrisis,parentage,crisis,
+      whozap,whozapArchive,restoreWhoZap,replyToWhoZap,clearWhoZapContext,reset,shouldWhoZap,shouldCrisis,parentage,crisis,
       secretPage:({completed=false}={})=>completed?{...special}:null,
       content:Object.freeze({whozapScenes:scenes.length,whozapLines:scenes.reduce((n,row)=>n+row[3].length,0),diaryAnnotations:Object.values(pools).reduce((n,rows)=>n+rows.length,0),liveNotes:livePool.length,diaryReactions:citePool.length}),
     };

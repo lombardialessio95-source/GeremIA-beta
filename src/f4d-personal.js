@@ -142,7 +142,16 @@
     const prefix=cleaned.match(/^(?:(?:mi correggo|correggo|in realt[àa]|preciso|confermo|rettifico|anzi)[,:]\s*|da oggi\s+)/iu)?.[0]??'';
     // Remove a conventional opening only when it directly precedes a
     // first-person naming/age/city clause. Do not peel arbitrary prose.
-    const rawBody=cleaned.slice(prefix.length);
+    let rawBody=cleaned.slice(prefix.length);
+    // A conventional self-introduction may combine name and home without a verb
+    // in the second clause. Require both clauses to be explicitly first-person.
+    const intro=rawBody.match(/^(?:(?:ci presentiamo(?: per bene)?|mi presento)[,:]\s*)?(?:io sono|mi chiamo)\s+([^,;]+)[,;]\s*(?:di casa|residente)\s+(a|in)\s+([^,;]+)$/iu);
+    if(intro){
+      const name=intro[1],place=intro[3];
+      const strictName=interpretSingle('Mi chiamo '+name,preferences).fact;
+      const city=interpretSingle('Vivo '+intro[2]+' '+place,preferences).fact;
+      if(strictName?.kind==='name'&&city?.kind==='city')return {fact:strictName,facts:[strictName,city],confidence:'certa'};
+    }
     const greeted=rawBody.replace(/^(?:(?:ciao|salve|buongiorno|buonasera|buond[iì]|ehi)(?:\s+(?:bello|bella|geremia|a tutti))?\s*[,!.]\s*|(?:ciao|salve|buongiorno|buonasera|buond[iì]|ehi)\s+)?(?:comunque[, ]+\s*)?(?=(?:io\s+)?(?:mi chiamo\b|(?:sono|sarei)\b|ho \S+ ann[oi]\b|(?:vivo|abito|risiedo) a\b))/iu,'');
     // A present-tense residence claim may start with a time qualifier. Do
     // not strip historical, hypothetical, or future qualifiers.

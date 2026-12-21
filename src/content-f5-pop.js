@@ -852,7 +852,7 @@
         ],
         [
           "GeremIA",
-          "Pignolo. Allora è la tua colpa."
+          "Pignolo. Allora è colpa tua."
         ]
       ],
       "La sicurezza ha definito quel cappotto immaginario."
@@ -1024,7 +1024,7 @@
         ],
         [
           "GeremIA",
-          "Per un attimo ho creduto raccontassi un recente stint da disoccupato."
+          "Per un attimo ho creduto raccontassi il tuo ultimo periodo di disoccupazione."
         ]
       ],
       "La frase era già finita, peccato che lui non lo sapesse."

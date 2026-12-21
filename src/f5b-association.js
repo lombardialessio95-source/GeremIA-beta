@@ -7,7 +7,7 @@
   amico:'amico',amici:'amico',amica:'amica',amiche:'amica',compagno:'compagno',compagna:'compagna',
   padre:'padre',madre:'madre',mamma:'madre',papà:'padre',papa:'padre',figlio:'figlio',figli:'figlio',figlia:'figlia',figlie:'figlia',
   criceto:'criceto',coniglio:'coniglio',conigli:'coniglio',cugino:'cugino',cugini:'cugino',cugina:'cugina',cugine:'cugina',
-  collega:'collega',colleghi:'collega',colleghe:'collega',vicino:'vicino',vicina:'vicina',pappagallo:'pappagallo',moglie:'moglie',marito:'marito',
+  collega:'collega',colleghi:'collega',colleghe:'collega',vicino:'vicino',vicina:'vicina',pappagallo:'pappagallo',pappagalli:'pappagallo',canarino:'canarino',canarini:'canarino',tartaruga:'tartaruga',tartarughe:'tartaruga',moglie:'moglie',marito:'marito',
   automobile:'auto',macchina:'auto',auto:'auto',bici:'bici',bicicletta:'bici',moto:'moto',
   telefono:'telefono',cellulare:'telefono',dispositivo:'dispositivo',computer:'computer',
   progetto:'progetto',progetti:'progetto',hobby:'hobby',animale:'animale',volpe:'volpe',asina:'asina',
@@ -36,12 +36,19 @@
   const corrected=corrective.test(s);
   s=s.replace(corrective,'').replace(/^(?:Il|La|Lo|I|Le|Gli|Mio|Mia)\b/, p=>p.toLowerCase());
   if(blocked.test(norm(s)))return null;
+  // Strip conversational openers only before a self-anchored possession
+  // or relationship, never before a hypothetical or quoted speaker.
+  s=s.replace(/^(?:(?:ehi|senti|oh|comunque|a proposito|giusto per dirtelo)[,:]?\s+){1,2}(?=(?:ho un|(?:il|la|mio|mia) ))/iu,'')
+   .replace(/^(?:Il|La|Lo|I|Le|Gli|Mio|Mia)\b/,v=>v.toLowerCase());
   const match=(pattern)=>s.match(new RegExp(pattern,'u'));
   // Intentionally require uppercase proper-name shape; verbs, time adjuncts
   // and phrases about a person cannot count as an identifying predicate.
   let m=match('^'+roleLead+'('+label+') (?:ora )?(?:si chiama|si chiamava) ('+word+')$');
   let relation=m&&own(groups,norm(m[1]));
   if(relation&&nameOK(m[2]))return {op:'name',relation,names:[m[2]],former:/\bsi chiamava\b/.test(s),corrected};
+  m=match('^'+roleLead+'('+label+') (?:risponde al nome di|porta il nome di) ('+word+')$');
+  relation=m&&own(groups,norm(m[1]));
+  if(relation&&nameOK(m[2]))return {op:'name',relation,names:[m[2]],former:false,corrected};
   m=match('^'+roleLead+'('+label+') non si chiama ('+word+')$');
   relation=m&&own(groups,norm(m[1]));
   if(relation&&nameOK(m[2]))return {op:'deny',relation,names:[m[2]],corrected:true};
@@ -126,9 +133,11 @@
   return {events,byGroup,people};
  }
  function query(text){
-  const q=norm(text).replace(/^(?:e |allora |dimmi |mi sapresti dire )/,'').replace(/^(?:geremia[, ]+)?(?:ti ricordi(?: ancora)?|mi dici|sai)\s+(?:per caso\s+)?/,'').replace(/[?.!]+$/,'').trim();
+  const q=norm(text).replace(/^(?:a proposito|a pensarci|a riguardo)[, ]+/,'').replace(/^(?:e |allora |dimmi |mi sapresti dire )/,'').replace(/^(?:geremia[, ]+)?(?:ti ricordi(?: ancora)?|mi dici|sai)\s+(?:per caso\s+)?/,'').replace(/[?.!]+$/,'').trim();
   let m=q.match(/^(?:come (?:(?:ti )?(?:ho|avevo) detto che )?si chiam(?:a|ano)|qual e il nome di|che nome ha|il nome di)\s+(?:(?:il|la|lo|i|le|gli) )?mi(?:o|a|ei|e) ([a-z]+)$/);
   if(m&&own(groups,m[1]))return {type:'name',relation:own(groups,m[1]),plural:/chiamano/.test(q)};
+  m=q.match(/^(?:(?:(?:del |della )?mi(?:o|a) ([a-z]+),? )?(?:che nome|quale nome) (?:ti |t')?(?:avevo|ho) (?:detto|dato)(?: (?:per|del|della) (?:il |la )?mi(?:o|a) ([a-z]+))?)$/);
+  if(m&&own(groups,m[1]??m[2]))return {type:'name',relation:own(groups,m[1]??m[2]),plural:false,recentName:true};
   m=q.match(/^(?:qual(?:e|i)|chi) (?:de[il](?: mie[io]| mia)? |delle mie |tra i miei |tra le mie )([a-z]+) (?:e|sono|ha il pelo) ([a-z]+)$/);
   if(m&&own(groups,m[1])&&own(colors,m[2]))return {type:'trait',relation:own(groups,m[1]),key:'colore',value:own(colors,m[2])};
   m=q.match(/^(?:dove|in che citta) lavora (?:(?:il|la|lo) )?mi(?:o|a) ([a-z]+)$/);
@@ -152,15 +161,51 @@
   const items=q.type==='named'?[...graph.people.values()].filter(e=>norm(e.name)===q.name):[...(graph.byGroup.get(q.relation)??[])];
   const entities=items.filter(e=>e.status==='current');
   if(q.type==='named'&&!entities.length)return null;
-  const missing={text:'In questa conversazione non ho un ricordo sicuro. Puoi dirmelo tu; improvvisare un’identità è troppo lavoro.',sources:[],confidence:'insufficient'};
-  if(!entities.length)return missing;
+  const missingLines=[
+   'In questa conversazione non ho un ricordo sicuro. Puoi dirmelo tu; improvvisare un’identità è troppo lavoro.',
+   'Non lo trovo in questa chat. Mi dai il dato? Le mie supposizioni non hanno il diritto di voto.',
+   'Qui non ho una fonte affidabile. Prima di fare un figurone al contrario, me lo ridici?',
+   'Questo dettaglio non mi risulta. Dimmelo di nuovo: le informazioni inventate non fanno meno fatica.',
+   'Da ciò che trovo in questa chat non posso dirlo. Preferisco chiedere a te anziché a un fantasma.',
+   'Non lo so con certezza. Se vuoi riportare il dato qui, lo tengo distinto dalle mie ipotesi.',
+   'Non ho un precedente utilizzabile. Aiutami col dato, non con un’altra domanda a sorpresa.',
+   'Ci manca l’informazione, non il mio coraggio. Se me la ripeti evito di tirare a indovinare.',
+   'A questa chat manca un dettaglio per risponderti. Il numero di parole non può compensare quel dettaglio.',
+   'Non trovo una risposta certa nelle battute precedenti. Me la suggerisci tu, invece di lasciarmi inventare?',
+   'Quel dato non emerge dai messaggi che ho qui. Dimmelo di nuovo, senza ricorrere al processo alle intenzioni.',
+   'Posso solo dirti che non lo vedo in questa chat. Per confermarlo mi serve che me lo dica tu.'
+  ];
+  const missing=()=>({text:options.chooseStatic?.(missingLines,'memoria-riscontro-assente')||missingLines[0],sources:[],confidence:'insufficient'});
+  if(!entities.length)return missing();
   if(q.type==='name'){
-   if(!q.plural&&entities.length>1)return {text:'Mi hai dato più nomi. A quale ti riferisci? Le presentazioni a caso non sono il mio forte.',sources:[],confidence:'ambiguous'};
-   const names=entities.map(e=>e.name).join(' e ');
-   return {text:'Mi hai detto: '+names+'. Vedi? Uno sforzo, ma misurato.',sources:entities.map(e=>e.fact.source),confidence:'explicit'};
+   // A recall question about the name just supplied can use fresh singular
+   // evidence; ordinary questions and explicitly plural introductions cannot.
+   const last=graph.events.findLast(e=>e.op==='name'&&e.relation===q.relation&&e.status==='current');
+   const recent=options.history?.slice(-10).filter(m=>eligible(m,options.chatId))??[];
+   const recentClaims=recent.map(m=>({m,p:parse(m.text)})).filter(({p})=>p?.op==='name'&&p.relation===q.relation&&!p.former);
+   const lastExplicit=recentClaims.at(-1)?.m;
+   const id=lastExplicit?.id??lastExplicit?.messageId??null;
+   const focused=q.recentName&&last?.names.length===1&&lastExplicit&&
+    (id!==null?id===last.source.messageId:lastExplicit.at===last.source.at)&&
+    !entities.some(e=>e.fact.names.length>1)&&
+    !recentClaims.some(({p})=>p.names.some(n=>norm(n)!==norm(last.names[0])));
+   const selected=!q.plural&&focused?entities.filter(e=>e.fact===last):entities;
+   const prior=new Set(options.history?.slice(-16).filter(m=>m.role==='assistant'&&!m.redacted).map(m=>m.text));
+   const vary=(lines)=>lines.find(line=>!prior.has(line))??lines[0];
+   const disambiguate=lines=>options.chooseStatic?.(lines,'memoria-nomi-ambigui')||vary(lines);
+   if(!q.plural&&selected.length!==1)return {text:disambiguate([
+    'Ne ricordo più di uno. A quale ti riferisci?',
+    'Qui ho più di un nome. Mi dai un dettaglio per distinguerli?',
+    'Vedo due o più possibilità. Qual è quello che intendi?',
+    'Mi manca un indizio per scegliere il nome giusto. Me lo dai?',
+    'Non voglio attribuirgli il nome di un altro. Di chi parli?'
+   ]),sources:[],confidence:'ambiguous'};
+   const names=selected.map(e=>e.name).join(' e ');
+   const fact='Mi hai detto: '+names+'.';
+   return {text:vary([fact+' Vedi? Uno sforzo, ma misurato.',fact+' Senza consultare la sfera di cristallo.',fact+' Questo era nel posto giusto.',fact+' Ho rimesso a posto il ricordo.',fact]),sources:selected.map(e=>e.fact.source),confidence:'explicit'};
   }
   const matches=entities.flatMap(e=>(e.traits.get(q.key)??[]).filter(f=>f.status==='current'&&(!q.value||f.value===q.value)));
-  if(!matches.length)return missing;
+  if(!matches.length)return missing();
   if(matches.length>1||(!q.value&&entities.length>1))return {text:'Ho più riferimenti possibili. Di chi stai parlando?',sources:[],confidence:'ambiguous'};
   const f=matches[0];
   const result=q.key==='lavoro'?f.entity+' lavora a '+f.display:q.key==='residenza'?f.entity+' vive a '+f.display:q.key==='professione'?f.entity+' di mestiere fa: '+f.display:f.entity+' è '+f.display;

@@ -166,7 +166,7 @@
       return {grade,sabotage};
     };
   }
-  function draw(canvas,scene,style,quality,variant=0,stage=3,grade='childlike'){
+  function draw(canvas,scene,style,quality,variant=0,stage=3,grade='childlike',composition=0){
     let subjectExpression;
     const c=canvas.getContext('2d'); if(!c) return false;
     c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0); c.clearRect(0,0,W,H);
@@ -364,7 +364,12 @@
         if(d.place==='dentro'||d.place==='dietro')scale*=.68;
         if(d.place==='davanti')scale*=1.08;
         if(grade==='sloppy')scale*=.8;
-        c.save();c.translate(x+(grade==='sloppy'?23:0),y);
+        // Inline regeneration can reframe the same technical scene without
+        // changing choices such as location, colour, pose or relationships.
+        const framing=[{dx:0,dy:0,scale:1},{dx:34,dy:-12,scale:.91},{dx:-31,dy:4,scale:.93},{dx:9,dy:-18,scale:1.04}][composition]??{dx:0,dy:0,scale:1};
+        const safeX=Math.max(84,Math.min(W-84,x+framing.dx));
+        scale*=framing.scale;
+        c.save();c.translate((composition?safeX:x)+(grade==='sloppy'?23:0),y+framing.dy);
         c.rotate((grade==='scribble'?.23:((variant*13+i*19)%9-4)*Math.PI/180)+(d.action==='dorme'?.18:0));c.scale(scale,scale);
         if(stage>=3)ellipse(0,50,51,8,'#52426040',null);
         const editorScene=scene.accessories;

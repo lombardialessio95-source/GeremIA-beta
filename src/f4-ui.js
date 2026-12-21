@@ -14,7 +14,7 @@
   const dispose=()=>{teardown?.();teardown=null;};
   modal.addEventListener('close',()=>{if(!modal.open){dispose();modal.replaceChildren();onClose();}});
   function message(t){banner.hidden=!t;banner.textContent=t||'';const live=modal.querySelector('.f4-status');if(modal.open&&live)live.textContent=t||'';}
-  function refresh(){const s=db.snapshot(),chat=s.chats.find(x=>x.id===s.activeId);label.textContent=chat?chat.title+(chat.incognito?' · Incognito per finta':''):'Nessuna conversazione';}
+  function refresh(){const s=db.snapshot(),chat=s.chats.find(x=>x.id===s.activeId);label.textContent=chat?chat.title+(chat.incognito?' · Incognito':''):'Nessuna conversazione';}
   function page(title){dispose();modal.replaceChildren();const h=el('h2',title);h.id='f4-heading';const row=el('div',null,'f4-head');row.append(h,btn('Chiudi',()=>modal.close()));const content=el('section');const status=el('p',null,'f4-status');status.setAttribute('role','status');modal.append(row,status,content);if(!modal.open)modal.showModal();return {content,status,dispose:fn=>{teardown=fn;}};}
   async function act(status,fn){try{await fn();}catch(e){status.textContent=e?.message||'Operazione non riuscita.';}}
   function log(kind,detail){try{const id=db.snapshot().activeId;if(id){db.recordEvent(id,kind,detail);announce?.();}}catch(e){message(e.message);}}
@@ -25,14 +25,14 @@
   function newChat(incognito,status){
    if(busy()){status.textContent='Aspetta la risposta prima di cambiare chat.';return;}
    if(incognito){
-    const p=page('Incognito per finta');p.content.append(el('p','Non è una modalità privata. La conversazione resta nella cronologia di questo dispositivo. Se i Ricordi sono attivi, GeremIA può usare i ricordi locali anche in altre chat. Puoi cancellare conversazioni e ricordi. Non inserire dati sensibili.','f4-text'),
-      btn('Ho capito: avvia Incognito per finta',()=>act(p.status,async()=>{if(busy())return;db.createChat({incognito:true,consent:true});await db.flush();await change();modal.close();})),btn('Annulla',()=>openChats()));return;
+    const p=page('Incognito');p.content.append(el('p','Non è una modalità privata. La conversazione resta nella cronologia di questo dispositivo. Se i Ricordi sono attivi, GeremIA può usare i ricordi locali anche in altre chat. Puoi cancellare conversazioni e ricordi. Non inserire dati sensibili.','f4-text'),
+      btn('Ho capito: avvia Incognito',()=>act(p.status,async()=>{if(busy())return;db.createChat({incognito:true,consent:true});await db.flush();await change();modal.close();})),btn('Annulla',()=>openChats()));return;
    }
    act(status,async()=>{db.createChat({});await db.flush();await change();modal.close();});
   }
   function openChats(){
    const p=page('Conversazioni');const controls=el('div',null,'f4-row');
-   controls.append(btn('Nuova chat',()=>newChat(false,p.status)),btn('Incognito per finta',()=>newChat(true,p.status)));p.content.append(controls);
+   controls.append(btn('Nuova chat',()=>newChat(false,p.status)),btn('Incognito',()=>newChat(true,p.status)));p.content.append(controls);
    const search=field('Cerca nelle conversazioni');search.type='search';p.content.append(search);const list=el('div');p.content.append(list);
    let searched=false, visible=32, queryId=0;
    const draw=()=>act(p.status,async()=>{
@@ -47,7 +47,7 @@
     const byId=new Map(s.chats.map(c=>[c.id,c]));
     for(const result of found.slice(0,visible)){
      const x=byId.get(result.chatId??result.id);if(!x)continue;
-     const c=card(x.title,x.incognito?'Incognito per finta':new Date(x.updatedAt).toLocaleDateString('it-IT'));const r=el('div',null,'f4-row');
+     const c=card(x.title,x.incognito?'Incognito':new Date(x.updatedAt).toLocaleDateString('it-IT'));const r=el('div',null,'f4-row');
      r.append(btn('Apri',()=>select(x.id,p.status)),btn('Rinomina',()=>{
       const rp=page('Rinomina conversazione'),i=field('Nuovo titolo',x.title);i.maxLength=80;
       rp.content.append(i,btn('Salva titolo',()=>act(rp.status,async()=>{db.renameChat(x.id,i.value);await db.flush();refresh();if(modal.open&&rp.content.isConnected)openChats();announce?.();})),btn('Annulla',openChats));i.focus();
@@ -94,20 +94,31 @@
   }
   function openDiary(){
    const p=page('Diario segreto');const s=db.snapshot(),days=story.days(s);
-   p.content.append(el('p','Archivio per anno, mese e giorno. Non toccare niente. Specialmente le cose che puoi toccare.','f4-text'),btn('Va bene, non sbircio',()=>modal.close()));
+   p.content.append(el('p','Il mio quaderno. La traccia sopra ogni appunto viene dall’archivio; quello che scrivo sotto è il mio punto di vista.','f4-text'));
    const select=el('select',null,'f4-field');select.setAttribute('aria-label','Data del diario');
    const entries=el('section');p.content.append(select,entries);
    const completed=Boolean(s.progress?.storyUnlocked||s.progress?.consciousness);
    const list=days.map(x=>[x.key,new Date(x.year,x.month-1,x.day).toLocaleDateString('it-IT',{dateStyle:'long'})]);
    if(completed)list.unshift(['0317','Data sconosciuta · 03:17']);
-   for(const [k,t] of list){const o=el('option',t);o.value=k;select.append(o);}
+   let previousMonth=null, group=null;
+   for(const [k,t] of list){
+    const o=el('option',t);o.value=k;
+    if(k==='0317'){select.append(o);continue;}
+    const month=k.slice(0,7);
+    if(month!==previousMonth){
+     group=el('optgroup');group.label=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'}).format(new Date(k+'T12:00:00'));
+     select.append(group);previousMonth=month;
+    }
+    group.append(o);
+   }
+   if(!list.length)select.disabled=true;
    let live;
    function draw(){
     clearTimeout(live);entries.replaceChildren();const date=select.value;
     const items=date==='0317'?[story.secretPage({completed})].filter(Boolean):story.entries(db.snapshot(),date);
 
     if(!items.length)entries.append(el('p','Pagina bianca. È l’episodio più produttivo.','f4-text'));
-    for(const e of items){const c=card(e.title,null);const details=el('details');details.append(el('summary','Leggi questa nota'),el('p',e.text,'f4-text'));details.addEventListener('toggle',()=>{if(details.open){story.openEntry(e);if(date==='0317'){try{if(db.readPlotPage(db.snapshot().activeId))announce?.();else p.status.textContent='La pagina rimane. Il timbro dell’archivio richiede un nuovo passaggio della storia.';}catch(err){message(err.message);}return;}try{const ids=new Map((db.snapshot().progress?.openedDiary??[]).map(x=>[typeof x==='string'?x:x.id,x]));if(!ids.has(e.id))ids.set(e.id,Number.isInteger(e.variant)?{id:e.id,variant:e.variant}:e.id);db.setProgress('openedDiary',[...ids.values()].slice(-250));}catch(err){message(err.message);}}});c.append(details);entries.append(c);}
+    for(const e of items){const c=card(e.title,null);if(e.trace)c.append(el('p','Traccia: '+e.trace,'f4-text'));const details=el('details');details.append(el('summary','Leggi questa nota'),el('p',e.text,'f4-text'));details.addEventListener('toggle',()=>{if(details.open){story.openEntry(e);if(date==='0317'){try{if(db.readPlotPage(db.snapshot().activeId))announce?.();else p.status.textContent='La pagina rimane. Il timbro dell’archivio richiede un nuovo passaggio della storia.';}catch(err){message(err.message);}return;}try{const ids=new Map((db.snapshot().progress?.openedDiary??[]).map(x=>[typeof x==='string'?x:x.id,x]));if(!ids.has(e.id))ids.set(e.id,Number.isInteger(e.variant)?{id:e.id,variant:e.variant}:e.id);db.setProgress('openedDiary',[...ids.values()].slice(-250));}catch(err){message(err.message);}}});c.append(details);entries.append(c);}
     live=setTimeout(()=>{if(modal.open&&entries.isConnected&&select.value===date){const n=story.liveNote(db.snapshot(),date==='0317'?null:date);if(n)entries.append(el('p',n,'f4-text f4-note'));}},1100);
    }
    select.addEventListener('change',draw);log('diary-open');draw();
