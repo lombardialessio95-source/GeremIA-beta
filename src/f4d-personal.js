@@ -143,6 +143,8 @@
     // Remove a conventional opening only when it directly precedes a
     // first-person naming/age/city clause. Do not peel arbitrary prose.
     let rawBody=cleaned.slice(prefix.length);
+    // Exact courtesy close after a first-person naming clause only.
+    rawBody=rawBody.replace(/^((?:io )?mi chiamo\s+[^,;]+),\s*piacere(?: di (?:conoscerti|conoscerla))?$/iu,'$1');
     // A conventional self-introduction may combine name and home without a verb
     // in the second clause. Require both clauses to be explicitly first-person.
     const intro=rawBody.match(/^(?:(?:ci presentiamo(?: per bene)?|mi presento)[,:]\s*)?(?:io sono|mi chiamo)\s+([^,;]+)[,;]\s*(?:di casa|residente)\s+(a|in)\s+([^,;]+)$/iu);

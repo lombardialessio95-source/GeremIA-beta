@@ -1,2 +1,4 @@
 .pwa-update {position:fixed; z-index:1000; inset:auto .6rem max(.6rem,env(safe-area-inset-bottom)); max-width:32rem; margin-inline:auto; padding:.75rem; background:#26233b; color:#fff; border:1px solid #c6b7ff; border-radius:.6rem; font-size:.9rem;}
 .pwa-update button {color:#fff; text-decoration:underline; padding:.65rem; margin-inline-start:.35rem;}
+
+.pwa-build-badge{font:600 .68rem/1.1 system-ui,sans-serif;opacity:.72;white-space:nowrap;margin-inline:.25rem}

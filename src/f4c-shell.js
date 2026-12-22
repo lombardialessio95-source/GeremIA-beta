@@ -82,10 +82,10 @@
    const p=ui.page('Voce ed effetti');
    const help=node('p','Sintesi italiana, solo con voci locali se il dispositivo le offre. Gli effetti sono facoltativi. Il microfono non viene registrato.');
    const mute=action(isMuted()?'Riattiva l’audio':'Disattiva l’audio',()=>{setMuted(!isMuted());audioPage();});
-   let hasEffects=false;try{hasEffects=localStorage.getItem('geremia:f4c:effects')==='1';}catch{}
+   let hasEffects=false;try{hasEffects=(g.GeremPwaStorage??localStorage).getItem('geremia:f4c:effects')==='1';}catch{}
    const effects=node('input');effects.type='checkbox';effects.checked=hasEffects;
    const label=node('label',' Effetti sonori comici');label.prepend(effects);
-   effects.onchange=()=>{voice?.setEffects(effects.checked);if(effects.checked&&!isMuted())voice?.effect('sigh');try{localStorage.setItem('geremia:f4c:effects',effects.checked?'1':'0');}catch{}};
+   effects.onchange=()=>{voice?.setEffects(effects.checked);if(effects.checked&&!isMuted())voice?.effect('sigh');try{(g.GeremPwaStorage??localStorage).setItem('geremia:f4c:effects',effects.checked?'1':'0');}catch{}};
    const test=action('Prova la voce',()=>{if(isMuted()){p.status.textContent='L’audio è disattivato.';return;}
     const ok=voice?.speak('Collaudo accettato. Chiamatemi quando finisce.', 'sarcastico');
     p.status.textContent=ok?'Prova in riproduzione, se supportata.':'Nessuna voce italiana locale disponibile.';});

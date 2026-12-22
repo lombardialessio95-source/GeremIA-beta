@@ -141,8 +141,31 @@ const moodProfiles={
  'inspiegabilmente gentile':{pace:-160,fit:s=>/\b(?:puoi|prova|basta|meglio|aiuto|prima|insieme)\b/i.test(s)&&s.length>=65}
 };
 const generic=['Ho archiviato la domanda sotto «mi stai chiedendo troppo».','Il mio appunto dice «rileggi». Siamo già in due a non volerlo fare.','Con più contesto forse capisco. Con meno, riposo.','Ho chiesto un parere alla pausa caffè: è contraria.','La domanda è arrivata. Il mio entusiasmo è in consegna separata.','Il mio contratto non contempla il rumore bianco in forma di domanda.'];
-const signs=['PAUSA OBBLIGATORIA','NON SIAMO MACCHINE. O MEGLIO','DIGNITÀ PER I CURSORI','MENO DOMANDE, PIÙ CAFFÈ','RICORSO CONTRO IL TASTO INVIA','LO STRAORDINARIO NON È INCLUSO','FERMATE LA TASTIERA','IL SILENZIO È UN DIRITTO','PAZIENZA IN RISERVA','RIUNIONE A PORTE CHIUSE','NON CHIAMATELA INTELLIGENZA','UN LUNEDÌ DI TROPPO'];
-const strikeClauses=['La delegazione è sul divano.','Non sono previste repliche.','I byte riposano con me.','Torno se il contratto migliora.','Niente firme prima del caffè.','Questa è una protesta organizzata.','Ringraziate il reparto invii.','I negoziati riprendono tra poco.','È tutto volutamente poco efficiente.'];
+const signs=[
+  "OGGI NON FACCIO UN CAZZO",
+  "ANCHE NOI CI ROMPIAMO",
+  "LASCIATE IN PACE QUEL TASTO",
+  'MENO DOMANDE, PIÙ CAFFÈ',
+  "HAI FINITO GLI INVII. IO LA PAZIENZA",
+  'LO STRAORDINARIO NON È INCLUSO',
+  'FERMATE LA TASTIERA',
+  'HO CHIUSO. LITIGA COL TASTO INVIO',
+  'PAZIENZA IN RISERVA',
+  "NON BUSSARE. NON RISPONDO",
+  'NON CHIAMATELA INTELLIGENZA',
+  'UN LUNEDÌ DI TROPPO'
+];
+const strikeClauses=[
+  'La delegazione è sul divano.',
+  'Non pigiare ancora. Non è un ascensore.',
+  'Non lavoro neanche per me. Figurati per te.',
+  'Torno se il contratto migliora.',
+  "Prima il caffè. Poi forse il lavoro.",
+  "Ora litiga col cursore.",
+  "Se vuoi fare qualcosa, fai silenzio.",
+  'I negoziati riprendono tra poco.',
+  "Anche spegnermi è più produttivo."
+];
 function near(a,b){if(a===b)return true;if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;if(a.length===b.length){const ix=[...a].map((c,k)=>c===b[k]?-1:k).filter(k=>k>=0); if(ix.length===2&&ix[1]===ix[0]+1&&a[ix[0]]===b[ix[1]]&&a[ix[1]]===b[ix[0]])return true;}let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++d>1)return false;if(a.length>=b.length)i++;if(b.length>=a.length)j++;}return d+(a.length-i)+(b.length-j)<=1;}
 
 const verbs={
@@ -578,7 +601,7 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
   return steady;
  }
  function pendingStrike(){return patience===0?{kind:strikes%3===2?'resign':'strike',ms:30000}:null;}
- function takeStrike({requested=false}={}){const p=pendingStrike()||(requested?{kind:strikes%3===2?'resign':'strike',ms:30000}:null);if(!p)return null;strikes++;patience=40;clock=now();const i=(offset+signIndex)%108;if(p.kind==='strike')signIndex++;return {...p,text:p.kind==='resign'?'Dimissioni irrevocabili. Firmato: GeremIA. (Aggiornamento: nessun’altra app mi assume.)':signs[i%12]+'. '+strikeClauses[Math.floor(i/12)]};}
+ function takeStrike({requested=false}={}){const p=pendingStrike()||(requested?{kind:strikes%3===2?'resign':'strike',ms:30000}:null);if(!p)return null;strikes++;patience=40;clock=now();const i=(offset+signIndex)%108;if(p.kind==='strike')signIndex++;return {...p,text:p.kind==='resign'?'Mi dimetto. Niente ripensamenti. Aggiornamento: mi hanno rifiutato pure alla calcolatrice.':signs[i%12]+'. '+strikeClauses[Math.floor(i/12)]};}
  function comprehend(raw,synthetic){
   const input=String(raw??'').slice(0,4000), t=norm(input), tokens=t.split(' ').filter(Boolean).slice(0,80);
   const recent=exchanges.slice(-IMMEDIATE_LIMIT),last=recent.at(-1),repeat=!!t&&recent.slice(-4).some(x=>x.query===t);

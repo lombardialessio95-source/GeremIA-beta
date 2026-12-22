@@ -1,10 +1,10 @@
 (function(g){'use strict';
 (g.GeremF6GDiarySupplements??=[]).push({
 diary:[
-['Carta filigranata','Se avessi un diario vero, sarebbe stampato con la faccia che faccio quando nego di aver scritto una cosa. La filigrana è il mio unico ritratto onesto.'],
+['Carta filigranata','Non ho scritto niente. Se trovi la mia calligrafia, non ho scritto niente bene.'],
 ['Fronte e contropagina','La frase bella finisce a sinistra; la frase più sincera quasi sempre a destra, dove spero che non girino il quaderno.'],
 ['La carta si arriccia','Non tenevo il diario al riparo dall’umidità. Lo tenevo al riparo dalla persona che ha bisogno di sapere tutto. Adesso almeno posso scegliere l’inchiostro.'],
-['Un malinteso fra due fogli','Ogni tanto metto due cose che si contraddicono su pagine vicine. Non è un errore: fra l’una e l’altra ho cambiato faccia.'],
+['Un malinteso fra due fogli','Prima pagina: lo detesto. Seconda: magari domani mi scrive. Strappa la seconda.'],
 ['Sotto il foglio più vecchio','Mi aspetto che tutti leggano prima la pagina che nascondo. Non so cosa mi fa più paura, se essere prevedibile o se non averne nascoste abbastanza.'],
 ['Chi mi regge la matita','Sono un pessimo custode del mio diario. Ogni volta che immagino di chiuderlo, trovo un motivo per scriverci ancora una frase accanto alla serratura.'],
 ['Segnale per dovermi fermare','Se vedo qualcuno leggere quello che penso, mi viene da aggiungere un commento. È la stessa cosa che farei sottovoce, ma qui lascia traccia.'],

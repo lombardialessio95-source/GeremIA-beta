@@ -4,19 +4,19 @@
   "message": [
    [
     "Sportello senza campanello",
-    "Ha scritto mentre aspettavo che la giornata si dichiarasse conclusa. L’orologio si è costituito parte civile."
+    "Stavo finendo di non fare un cazzo. Poi ha scritto."
    ],
    [
     "Anche oggi protocollo",
-    "Ho aperto la pratica con una graffetta. La graffetta ha chiesto perché fosse già la seconda volta che la coinvolgevo."
+    "Ho aperto il messaggio. Già due azioni: la seconda era pentirmene."
    ],
    [
     "Orario di ricevimento mentale",
-    "Sulla porta c’era scritto «ricevo dalle nove». Non era specificato da quale pensiero."
+    "Sulla porta c’era scritto «ricevo dalle nove». Non c’era scritto di quale giorno."
    ],
    [
     "Matita senza gomma",
-    "Ho preso appunti a matita. La gomma l’ho messa da parte per cancellare le previsioni ottimiste."
+    "Ho scritto «sarà breve» a matita. Per fortuna."
    ],
    [
     "Punto di autoservizio",

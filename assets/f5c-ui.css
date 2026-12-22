@@ -38,3 +38,10 @@ body.g-app{height:var(--f5c-height,100dvh);background:var(--g-bg);color:var(--g-
 .g-language-mode select{font:inherit;min-height:44px;padding:.35rem .5rem;color:inherit;background:inherit;border:1px solid currentColor;border-radius:.65rem;}
 .g-language-mode small{font-weight:400;line-height:1.35;}
 html.dark .g-language-mode select{color-scheme:dark;}
+
+/* D80: hide unrevealed words visually without changing layout or speech. */
+#chat-box .f8d-pending-word{opacity:0;user-select:none;-webkit-user-select:none}
+#chat-box .f8d-revealing{cursor:pointer}
+#chat-box .g-feedback .f8d-show-now{font:inherit;font-weight:600;color:var(--g-ink);padding:.38rem .5rem;min-height:44px;margin-block:-9px;border-radius:.5rem;text-decoration:underline;text-underline-offset:.14em}
+#chat-box .f8d-show-now:focus-visible,#chat-box p[tabindex="-1"]:focus-visible{outline:2px solid var(--g-focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#chat-box .f8d-pending-word{opacity:1;user-select:auto;-webkit-user-select:auto}}

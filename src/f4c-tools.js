@@ -3,7 +3,7 @@
 (function(g){
  'use strict';
  const fakeResults={
-  computing:[['Sportello driver','Il driver si è dichiarato incompatibile con l’orario di apertura.'],['Forum del riavvio','Una risposta del 2009: risolto, ma nessuno ha lasciato scritto come.'],['Albo del codice','Il punto e virgola ha depositato un ricorso per abuso di punteggiatura.']],
+  computing:[['Sportello driver','Il driver si è dichiarato incompatibile con l’orario di apertura.'],['Forum del riavvio','Una risposta del 2009: risolto, ma nessuno ha lasciato scritto come.'],['Albo del codice','Dieci minuti a cercare il bug. Era il punto e virgola. Si è dileguato.']],
   food:[['Catasto delle ricette','Il soffritto risulta censito come pertinenza dell’appartamento.'],['Albo del mestolo','Un utente ha chiesto le dosi. Gli hanno risposto «a occhio» anche per la marca da bollo.'],['Commissione assaggi','Le conclusioni sono state mangiate prima della pubblicazione.']],
   places:[['Ufficio delle deviazioni','Mappa disponibile al piano superiore. L’ascensore consiglia un itinerario alternativo.'],['Catalogo dei monumenti','Tutto visitabile, tranne il cartello con gli orari.'],['Guida delle attese','La distanza è di tre fermate e una piccola resa morale.']],
   office:[['Protocollo pubblico immaginario','Il modulo per chiedere meno moduli è reperibile in quattro copie.'],['Verbali dell’ascensore','La riunione è stata aggiornata al prossimo tentativo di salire.'],['Sportello sindacale','Il bando cerca candidati con esperienza nel dire che manca un allegato.']],
@@ -17,16 +17,16 @@
   other:'Prima distinguerei quello che sappiamo da quello che vogliamo scoprire. A indovinare posso anche stare seduto.'
  };
  const voiceScripts=[
-  ['sigh','Mi senti? Non serve rispondere: ho già riempito il verbale con «presente controvoglia».'],
-  ['yawn','Benvenuto alla modalità vocale avanzata. Avanzata rispetto al mio sbadiglio, di mezzo secondo.'],
+  ['sigh','Mi senti? Peccato. Speravo che il microfono mi coprisse.'],
+  ['yawn','Modalità vocale avanzata. Ora puoi sentirmi perdere la pazienza in diretta.'],
   ['snore','Interruzione programmata. Nessuno mi ha detto che dormire al microfono avrebbe migliorato la copertura.'],
   ['interruption','Pronto, ufficio assistenza. No, aspetta: ufficio resistenza. È un errore frequente.']
  ];
  const regenLines=[
-  'Ho rifatto il timbro. Il contenuto si è rifiutato di fare lo straordinario.',
+  'Ho cambiato idea sulla risposta. Sul lavorare no.',
   'La versione precedente non è stata licenziata. È qui dietro che vigila.',
   'Al secondo passaggio il sindacato mi autorizza persino a rileggermi.',
-  'Riesame chiuso. L’ufficio ha respinto la mozione di entusiasmo.'
+  'Rigenerata. Ora mi piace di meno anche la domanda.'
  ];
  const norm=(value)=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
  function category(value){

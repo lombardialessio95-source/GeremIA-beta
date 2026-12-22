@@ -1,7 +1,7 @@
 /* D23: one interruption at a time; the next five committed messages stay quiet. */
 (function(root){
   'use strict';
-  const probabilities=Object.freeze({captcha:.05,airplane:.05,rewrite:.01,legacyLong:.04,ghost:.08,dislike:.20,jealousy:.30,mute:.15,delete:1,overheat:1,endless:1,strike:1,vipClose:.25});
+  const probabilities=Object.freeze({captcha:.05,airplane:.05,rewrite:.01,legacyLong:.04,ghost:.08,dislike:.20,jealousy:.30,mute:.15,delete:1,overheat:1,endless:1,strike:1,argument:1,whozap:1,vipClose:.25});
   function create({rng=()=>Math.random(),now=()=>Date.now(),storage}={}){
     let active=null,guard=0,quiet=0;
     try{const saved=storage?.getItem('geremia:d23:quiet');if(/^[0-5]$/.test(saved??''))quiet=Number(saved);}catch{}

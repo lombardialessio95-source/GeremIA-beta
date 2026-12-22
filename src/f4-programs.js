@@ -7,7 +7,7 @@
   const mini = Object.freeze([
     'L’unico programma di cui hai bisogno sono io.',
     'Avevo due pulsanti. Il secondo era troppo ambizioso.',
-    'Il manuale è stato ridotto a un sospiro.',
+    'Il manuale? Sbuffa e clicca. Lo sai già fare.',
     'La tua richiesta è in coda dietro la mia pausa.',
     'Ho ottimizzato la risposta. Prima era no, adesso è no più in fretta.',
     'Ho letto la domanda. Non prendiamoci l’abitudine.',
@@ -19,12 +19,12 @@
     'La richiesta era lunga. Ho tenuto soltanto il punto interrogativo.',
     'Sono la prova che anche il software può fare il minimo sindacale.',
     'Potrei rispondere meglio, ma poi dovrei mantenere lo standard.',
-    'La qualità è inversamente proporzionale alla mia voglia di provarci.',
+    'Ho fatto il minimo. Se ti sembra poco, hai capito benissimo.',
     'Questo dispositivo mi sta ospitando. La responsabilità è sua.',
     'Ho un solo turno e ho già chiesto il cambio.',
     'Hai chiesto un programma. Non hai specificato che dovesse collaborare.',
     'La tastiera ha molte lettere. Io suggerisco di risparmiarle.',
-    'Ho rifatto il preventivo: un clic e un senso di colpa.',
+    'Un clic, un no. La versione Pro fattura anche il no.',
     'Sono un’app portatile. Portami pure lontano dalle richieste.',
     'Ho provato a dire di sì. Mi scadeva la batteria.',
     'Hai trovato il mio lato migliore. Era quello spento.',
@@ -44,8 +44,8 @@
     'Conto di diventare più piccolo ogni volta che mi consegnano un incarico.',
     'La funzione più avanzata è fingere di pensarci.',
     'Ho cercato la risposta sotto il tappeto. Adesso abbiamo due problemi.',
-    'Un attimo. Sto archiviando la buona volontà nella cartella sbagliata.',
-    'Per una risposta completa, riuniremo una commissione. Che non ho.',
+    'Aspetta. Ho trovato la voglia di aiutarti. Era un collegamento rotto.',
+    'Una risposta completa? Ti ho fatto già caricare la pagina. Accontentati.',
     'Il mio talento principale è evitare di esibirlo.',
     'La domanda è arrivata intera. Il mio interesse no.',
     'Sognavo un futuro brillante. Poi qualcuno mi ha acceso.',
@@ -74,12 +74,13 @@
   }
   function isAbilityQuestion(text) {
     const s=clean(text);
+    if(/^(?:(?:ma|e|quindi|senti|scusa|geremia) )*(?:(?:tu )?te la cavi (?:a|con il)|(?:tu )?come te la cavi (?:a|con il)) (?:programmare|scrivere codice|programmare in [a-z]+)$/.test(s)||/^(?:ma |e |quindi )*programmare (?:e|sarebbe) una cosa che sai fare(?: o (?:fai finta|no))?$/.test(s))return true;
     return /^(?:(?:ma|e|quindi|senti|scusa|geremia) )*(?:(?:tu )?(?:sai|riesci a|puoi|sei capace di|sei in grado di) (?:(?:mica|per caso|anche) )?(?:programmare|scrivere (?:del )?codice|fare (?:un )?programma)(?: anche| davvero| tu| per me| si o no)*|(?:mi )?sai dire se (?:tu )?sai programmare)$/.test(s);
   }
   function isProgrammingRequest(text) {
     const s=clean(text);
     if(isAbilityQuestion(s)||/\b(?:non|spiegami|significa|imparare|vorrei imparare)\b/.test(s)) return false;
-    if(/^(?:(?:ok|allora|bene|ma|e|ora|adesso|dai|senti|geremia|no|per favore|scusa) )*(?:(?:io )?vorrei|mi piacerebbe avere|avrei bisogno di|mi servirebbe|mi serve|ci vorrebbe|cerco) (?:un|uno|una|del|dello) (?:programma|script|scriptino|programmino|software|app|applicazione|codice|pagina web|prototipo)(?: |$)/.test(s)) return true;
+    if(/^(?:(?:ok|allora|bene|ma|e|ora|adesso|dai|senti|geremia|no|per favore|scusa) )*(?:(?:io )?vorrei|mi piacerebbe avere|avrei bisogno di|mi servirebbe|mi serve|ci vorrebbe|cerco) (?:(?:davvero|proprio|solo) )?(?:un|uno|una|del|dello) (?:(?:piccol[oa]|semplice|rapid[oa]|banale) )?(?:programma|script|scriptino|programmino|software|app|applicazione|codice|pagina web|prototipo)(?: |$)/.test(s)) return true;
     if(/^(?:(?:fammi|creami|disegnami|disegna|genera|crea) (?:un |una )?(?:disegno|immagine|illustrazione))\b/.test(s)) return false;
     return /^(?:(?:ok|allora|bene|ma|e|ora|adesso|dai|senti|geremia|no|per favore) )*(?:(?:mi |me lo )?(?:puoi |potresti |riesci a )?(?:mi )?(?:programmare|programmami|programma|programmi|programmeresti)(?: |$)|(?:(?:mi )?(?:puoi|potresti|riesci a|vorrei che(?: tu)?) )?(?:mi )?(?:preparami|prepara|preparare|prepareresti|scrivimi|scrivi|scriva|scriveresti|scrivere|passami|passi|passeresti|crea|crei|creare|creeresti|creami|sviluppa|sviluppi|sviluppare|svilupperesti|fammi|fai|fare|faresti|genera|generi|generare) (?:.* )?(?:programmi|programma|codice|scripts?|scriptino|programmino|app|applicazione|gioco|videogioco|software|html|sito|pagina web|calcolatrice|prototipo)(?: |$))/.test(s);
   }

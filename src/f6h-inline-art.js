@@ -37,6 +37,7 @@ function valid(data){
 const editVerb=/^(?:per favore[, ]+|e (?:ora )?|ora[, ]+|invece[, ]+|puoi |potresti |riesci a |mi (?:puoi|potresti) )*(?:aggiung\w*|togli\w*|lev\w*|rimuov\w*|metti\w*|spost\w*|cambi\w*|color\w*|sostituisc\w*|fall[oa]|rend\w*|lasci\w*|port[a-z]*|trasferisc\w*|senz[ae]|con|fai|piu|meno|passa)\b/;
 const artwork=/\b(?:disegno|immagine|illustrazione|ritratto|schizzo|bozzetto|quell[oa] che hai disegnato|ultimo png)\b/;
 const newAsk=/\b(?:fammi vedere|mostrami|mi fai vedere)\s+come\s+(?:disegneresti|illustreresti|rappresenteresti)\b|\b(?:disegnmi|disegami|desegnami|disegani|disegnmelo)\b|\b(?:vorrei|voglio|mi fai|mi faresti|crea|genera)\s+un[' ](?:illustrazion[ei]|immagin[ei])\b|\b(?:riesci a|puoi|potresti|sapresti|ti va di|faresti|vorrei che|mi puoi|mi sapresti)\s+(?:disegnare|disegnarmi|rappresentare|illustrare|schizzare|fare (?:un|uno|una) (?:disegno|schizzo|illustrazione|ritratto))\b|\b(?:rappresenta|rappresentami)\b/;
+const directDrawing=/^(?:(?:allora|adesso|ora|per favore|senti|via|dai|oh)[ ,]+)*(?:mi|me l[oa]|ce l[oa])\s+(?:disegni|illustri|schizzi|ritrai|raffiguri)\s+(?:un[ao]? |un'|il |la |lo |quell[oa] )\S/;
 const implicitDrawing=/^(?:(?:allora|adesso|ora|per favore|senti|via|dai)[ ,]+)*(?:fai|fammi|preparami|prepara|creami|crea|generami|genera|butta gi[uù])\s+(?:un |uno |una |l')(?:(?:piccol[oa]|semplice|rapid[oa])\s+)?(?:disegno|schizzo|bozzetto|ritratto|illustrazione|vignetta|immagine)\b|\b(?:mi|me l[oa]|ce l[oa])\s+(?:disegneresti|disegnereste|illustreresti|ritrarresti|schizzeresti)\b|\b(?:che ne dici di|ti andrebbe di)\s+(?:disegnare|disegnarmi|illustrare|schizzare|fare un (?:disegno|ritratto))\b/;
 const nominalDrawing=/^(?:(?:allora|adesso|ora|per favore|senti|via|dai)[ ,]+)*(?:un[ao]? |un'|(?:fai|fammi|mi fai|puoi far[em]i?) vedere (?:un[ao]? |un')?)(?:disegno|schizzo|bozzetto|ritratto|illustrazione|vignetta|immagine|figura)\s+(?:di|del|della|con|in|che)\b|^(?:(?:per favore|senti|dai)[ ,]+)*(?:raffigurami|raffigura|illustrami|ritrai|ritrammi)\s+\S/;
 const educational=/^(?:(?:mi |ci )?(?:spieghi|dici|insegni)\s+)?come\s+(?:si\s+|posso\s+|faccio a\s+)(?:disegn\w*|illustr\w*|schizz\w*)\b/;
@@ -46,7 +47,7 @@ const remove=/^(?:togli|leva|rimuovi|senza)\b/;
 const add=/^(?:aggiungi|metti|inserisci|con)\b/;
 const flexible=s=>s.replace(/^(?:(?:per favore|allora|adesso|ora|invece)[, ]+|e\s+|(?:mi )?(?:puoi|potresti|riesci a)\s+)+/,'');
 function editScene(s,base){
- const clean=flexible(s).replace(/^mett(?:igli|ile|ilo|ila|er(?:gli|le|lo|la))\b/,'metti').replace(/^(?:port(?:alo|ala|agli|arla|arlo)|trasferisc(?:ilo|ila))\b/,'cambia sfondo');
+ const clean=flexible(s).replace(/^(aggiung|togl|lev)(?:igli|ile|ilo|ila)\b/,'$1i').replace(/^mett(?:igli|ile|ilo|ila|er(?:gli|le|lo|la))\b/,'metti').replace(/^(?:port(?:alo|ala|agli|arla|arlo)|trasferisc(?:ilo|ila))\b/,'cambia sfondo');
  const command=editVerb.test(clean)?clean:'ora '+clean;
  const p=art.parse(command,base,0);
  const fresh=art.parse(clean,null,0);
@@ -91,7 +92,7 @@ function request(input,previous=null,adjacent=false,declared=''){
    if(JSON.stringify(candidate)!==JSON.stringify(previous.scene))return {mode:'edit',scene:candidate};
    if((artwork.test(s)||bare||/^(?:senz[ae]|sfondo|fall[oa]|rendi|colora|togli|leva|aggiungi|cambia|metti\w*|sposta|porta\w*)\b/.test(clean))&&!art.isImageRequest(s))return {mode:'clarify'};
  }
- if(art.isImageRequest(s)||newAsk.test(s)||implicitDrawing.test(s)||nominalDrawing.test(s)||(declared&&art.isImageRequest(declared)&&artwork.test(s)))return {mode:'new',prompt:declared||s};
+ if(art.isImageRequest(s)||directDrawing.test(s)||newAsk.test(s)||implicitDrawing.test(s)||nominalDrawing.test(s)||(declared&&art.isImageRequest(declared)&&artwork.test(s)))return {mode:'new',prompt:declared||s};
  return null;
 }
 function build(plan,previous,variant,grade){

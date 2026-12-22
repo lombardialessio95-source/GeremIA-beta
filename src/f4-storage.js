@@ -62,6 +62,8 @@
   const isMessage = m => isObj(m) && ['user','assistant','system'].includes(m.role) &&
     typeof m.text === 'string' && m.text.length <= 65000 && isDate(m.at) && typeof m.synthetic === 'boolean' &&
     (m.conversationalReply===undefined || m.role==='assistant' && typeof m.conversationalReply==='boolean') &&
+    (m.f8DisputePause===undefined || m.role==='assistant' && m.f8Thread===true && [15,30].includes(m.f8DisputePause)) &&
+    (m.f8Thread===undefined || m.role==='assistant' && m.conversationalReply===true && m.sourceChatId===null && typeof m.f8Thread==='boolean') &&
     (m.activeReply===undefined || m.role==='assistant' && m.conversationalReply===true && m.sourceChatId===null && typeof m.activeReply==='string' && m.activeReply.length<=65000) &&
     (m.kind==='art-inline'?m.role==='assistant'&&m.sourceChatId===null&&Boolean(InlineArt()?.valid(m.art)):m.art===undefined) &&
     MESSAGE_KINDS.has(m.kind) && (m.remembered===undefined || m.role==='user' && typeof m.remembered==='boolean' && (!m.remembered || !m.synthetic)) && (m.sourceChatId===null || validIdentifier(m.sourceChatId));
@@ -318,10 +320,12 @@
       s.events.push(e);
       return e.id;
     };
-    function addMessage(s,c,{role,text,synthetic=false,kind='message',sourceChatId=null,event,conversationalReply,activeReply,art},at) {
+    function addMessage(s,c,{role,text,synthetic=false,kind='message',sourceChatId=null,event,conversationalReply,activeReply,art,f8Thread,f8DisputePause},at) {
       const message = {role,text,at,synthetic,kind,sourceChatId};
       if(conversationalReply!==undefined)message.conversationalReply=conversationalReply;
       if(activeReply!==undefined)message.activeReply=activeReply;
+      if(f8Thread!==undefined)message.f8Thread=f8Thread;
+      if(f8DisputePause!==undefined)message.f8DisputePause=f8DisputePause;
       if(art!==undefined)message.art=art;
       if (role==='user'&&!synthetic&&s.memoryEnabled) message.remembered=true;
       if (!isMessage(message)) throw error('input');
@@ -480,7 +484,7 @@
       if (/^(?:no[, ]+)?non mi chiamo [^;!?]{1,60}[;,]\s*(?:per favore[, ]+)?(?:lascia (?:intatto|invariato) il mio nome|non (?:cambiare|modificare|toccare) il mio nome)[.!]?$/iu.test(String(input).trim()))
         return 'Lascio il tuo nome com’è. Una smentita non è un cambio d’identità.';
       if (!s.memoryEnabled) return null;
-      const nameQuestion=/^(?:(?:(?:oh|senti|ehi|dimmi|mi dici|mi diresti) )*(?:(?:ti ricordi|ricordi|sai) (?:come mi chiamo|qual e il mio nome|il mio nome)|come mi chiamo|qual e il mio nome|come mi hai (?:registrato|salvato)|con che nome mi (?:hai registrato|conosci)|che nome hai segnato per me|(?:(?:scusa|per favore)[, ]+)?mi (?:ridici|ripeti|ricordi) con (?:che|quale) nome mi sono presentat[oa](?: poc[’']anzi| poco fa| prima)?))$/;
+      const nameQuestion=/^(?:(?:(?:oh|senti(?: un po(?:['’])?[, ]*)?|ehi|dimmi|mi dici|mi diresti)[ ,]+)*(?:(?:ti ricordi|ricordi|sai) (?:come mi chiamo|qual e il mio nome|il mio nome)|come mi chiamo|qual e il mio nome|come mi hai (?:registrato|salvato)|con che nome mi (?:hai registrato|conosci)|che nome hai segnato per me|(?:(?:scusa|per favore)[, ]+)?mi (?:ridici|ripeti|ricordi) con (?:che|quale) nome mi sono presentat[oa](?: poc[’']anzi| poco fa| prima)?))$/;
       const repeatAside=(match,first)=>{
         const local=(history??c?.messages??[]).slice(-200);
         const samples=local.filter(x=>x.role==='user'&&!x.synthetic);

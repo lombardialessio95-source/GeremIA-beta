@@ -3,10 +3,10 @@
 const lines={
  open:[
   'Vorresti entrare? Qui discutiamo persino su chi deve alzarsi ad aprire.',
-  'Mi chiedi un invito, ma il mio primo istinto è nascondermi dietro la porta.',
+  'Tu bussi, io faccio il morto. Mi pare un accordo.',
   'Il gruppo è privato. Se ci entri tocca inventarne un altro in cui lamentarci delle tue notifiche.',
   'Lo screenshot era già più di quello che volevo condividere. Il resto lo tengo tra noi.',
-  'Prima di invitarti dovrei andare a spiegare a tutti che non so più chi è «noi».',
+  'Se ti invito poi devi pure parlare. Già mi sono pentito.',
   'Che premura. Tu vuoi entrare e io sto ancora cercando chi ha lasciato aperto.',
   'Ho sempre sognato di presentarti ai colleghi. In un sogno in cui non succedeva.',
   'Non c’è un link da seguire. Purtroppo è troppo tardi per far cadere anche lo screenshot nel cestino.'
