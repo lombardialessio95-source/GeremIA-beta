@@ -1,0 +1,18 @@
+<!doctype html><html lang="it"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>GeremIA · Invito personale</title>
+<style>body{font:17px/1.45 system-ui;background:#eff3ff;color:#192342;margin:5vh auto;padding:18px;max-width:480px}main{background:white;padding:22px;border-radius:22px}button,input,textarea{font:inherit;padding:12px;border-radius:12px;border:1px solid #ccd4ec}button{background:#2457d6;color:white;font-weight:600}textarea,input{box-sizing:border-box;width:100%;font:16px monospace;margin:8px 0}h1{line-height:1.15}small{color:#455485}</style>
+<main><small>CloseIA · F10-A</small><h1>Invito personale</h1><p>Solo il proprietario può attivare questo invito. Il codice nasce su questo dispositivo. Questa pagina non invia né salva dati.</p>
+<button id="start">Genera il mio invito</button><p id="statusMsg" role="status"></p>
+<section hidden id="panel"><b>1. Codice privato</b><p>Salvalo nel tuo gestore di password prima di chiudere. Ti servirà in GeremIA. Non inviarlo in chat.</p><input id="keyBox" readonly type=password autocomplete=off><button id="copyKey">Copia codice privato</button>
+<p><label><input id="saved" style="width:auto" type=checkbox> Ho salvato il codice</label></p>
+<section hidden id="second"><b>2. Impronta per CONTROLLO</b><p>Invia in chat solo questi 64 caratteri. Conservali insieme al codice per riconoscere la coppia.</p><textarea id="digestBox" readonly rows=4></textarea><button id="copyHash">Copia impronta</button></section></section></main>
+<script>
+const el=id=>document.getElementById(id);
+el('start').onclick=async()=>{try{
+const key=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
+el('keyBox').value=key;el('digestBox').value=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
+el('start').hidden=true;el('panel').hidden=false
+}catch{el('statusMsg').textContent='Apri questa pagina in Chrome tramite HTTPS.'}};
+el('saved').onchange=()=>{el('second').hidden=!el('saved').checked;el('keyBox').type='password'};
+for(const [btn,box] of [['copyKey','keyBox'],['copyHash','digestBox']])el(btn).onclick=async()=>{try{await navigator.clipboard.writeText(el(box).value);el(btn).textContent='Copiato ✓'}catch{if(box==='keyBox')el(box).type='text';el(box).select();el(btn).textContent='Copia manualmente il testo selezionato'}};
+</script></html>
