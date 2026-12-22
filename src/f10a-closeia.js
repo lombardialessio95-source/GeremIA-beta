@@ -111,7 +111,7 @@
     const open=make('button','La storia di CloseIA','g-action');open.type='button';open.id='f10a-closeia-open';open.onclick=()=>{note?.('closeia-lore');document.querySelector('#f5c-close')?.click();modal.showModal();close.focus();};sidebar.append(open);
     modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();modal.close();}});modal.addEventListener('close',()=>document.querySelector('#f4c-shell-toggle')?.focus());
     banner=make('p');banner.id='f10a-closeia-status';banner.setAttribute('role','status');banner.setAttribute('aria-live','polite');banner.hidden=true;
-    const chat=document.querySelector('#chat-box');if(chat)chat.insertAdjacentElement('beforebegin',banner);else sidebar.prepend(banner);
+    const settings=document.querySelector('#f10-online-settings');if(settings)settings.append(banner);else sidebar.append(banner);
     return {open,modal,banner};
   }
   const api=Object.freeze({timeline,annotations,scenes,line,transition,mount,getStatus:()=>status});

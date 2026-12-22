@@ -144,19 +144,7 @@
       </select>
       <small id="f6-language-help">Entrambe funzionano offline. La semantica riconosce più formulazioni, senza scaricare un modello.</small>
     </label></div>
-    <details id="f10-online-settings" style="padding:8px; border:1px solid currentColor; border-radius:8px; font-size:12px">
-      <summary>Laboratorio IA online</summary>
-      <p>Facoltativo. Solo con consenso: il testo inviato e fino a quattro scambi online precedenti saranno trasmessi al Worker e al fornitore selezionato. Usa soltanto dialoghi inventati durante il laboratorio: non inviare dati personali, segreti o credenziali. Memoria, diario, archivio e strumenti restano locali; modalità anonima sempre offline. L'accesso dura soltanto fino alla chiusura o ricarica.</p>
-      <label>Indirizzo Worker <input id="f10-url" type="url" autocomplete="off" placeholder="https://geremia.nome.workers.dev/chat" style="width:100%;color:#111"></label>
-      <label>Codice di accesso privato (ospite o proprietario) <input id="f10-invite" type="password" autocomplete="off" style="width:100%;color:#111"></label>
-      <label>Modello <select id="f10-model" style="width:100%;color:#111"><option value="cf-gemma4">Gemma 4 (Cloudflare)</option></select></label>
-      <label><input id="f10-consent" type="checkbox"> Acconsento alla trasmissione per la modalità online.</label>
-      <button id="f10-enable" class="g-action" type="button">Attiva online</button>
-      <button id="f10-disable" class="g-action" type="button">Torna offline</button>
-      <button id="f10-check" class="g-action" type="button">Verifica ruolo e quota</button>
-      <p id="f10-role" role="status">Nessun accesso verificato.</p>
-      <p>Il servizio verifica il ruolo: gli ospiti hanno fino a 60 richieste online al giorno, il proprietario usa il plafond gratuito condiviso. Nessun costo o abbonamento. In assenza di accesso, quota o connessione si usa F9-E.</p>
-    </details><div class="g-side-foot"><button type="button" class="g-action" id="btn-settings">Impostazioni</button><button type="button" class="g-action" id="f4c-archive">Archivio e backup</button><button type="button" class="g-action" id="f4c-audio-options">Voce ed effetti</button><button type="button" class="g-action" id="f6h-art-menu">Laboratorio immagini</button></div>
+<div class="g-side-foot"><button type="button" class="g-action" id="btn-settings">Impostazioni</button><button type="button" class="g-action" id="f4c-archive">Archivio e backup</button><button type="button" class="g-action" id="f4c-audio-options">Voce ed effetti</button><button type="button" class="g-action" id="f6h-art-menu">Laboratorio immagini</button></div>
   </aside>
   <button type="button" id="f4c-shade" aria-label="Chiudi cronologia" tabindex="-1"></button>
   <div id="app-container" class="flex-1 flex flex-col h-full w-full max-w-md mx-auto relative overflow-hidden">
@@ -182,7 +170,7 @@
         </div>
       </div>
 
-      <span id="geremia-build-badge" class="pwa-build-badge">F10-A</span><small id="f10-online-status" role="status" aria-live="polite" style="font-size:10px">Offline · F9-E</small>
+      <span id="geremia-build-badge" class="pwa-build-badge">F10-B</span>
       <!-- LATO DESTRO: TASTI MUTE E TEMA -->
       <div class="flex items-center space-x-1">
         <button id="btn-mute" aria-label="Audio" aria-pressed="false" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-geminiCard text-gray-600 dark:text-gray-300 transition-colors" title="Muta Audio">
@@ -195,7 +183,7 @@
     </header>
 
     <!-- AREA CHAT MESSAGGI -->
-    <main id="chat-box" aria-label="Messaggi" class="flex-1 overflow-y-auto p-4 space-y-4 pb-20">
+    <main id="chat-box" aria-label="Messaggi" class="flex-1 overflow-y-auto p-4">
       <!-- Messaggi inseriti via JS -->
     </main>
 
@@ -254,14 +242,14 @@
 
   <!-- ==================== POP-UP LABIRINTO IMPOSTAZIONI ==================== -->
   <div id="settings-popup" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[99998] flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-geminiCard p-5 rounded-3xl border border-gray-300 dark:border-geminiBorder max-w-xs w-full relative shadow-2xl flex flex-col max-h-[80vh]">
+    <div class="f10-settings-card bg-white dark:bg-geminiCard rounded-3xl border border-gray-300 dark:border-geminiBorder w-full relative shadow-2xl">
       
-      <div class="flex items-center justify-between border-b pb-3 border-gray-200 dark:border-geminiBorder">
+      <div class="f10-settings-header flex items-center justify-between border-b pb-3 border-gray-200 dark:border-geminiBorder">
         <div class="flex items-center space-x-2">
           <i class="fa-solid fa-gear text-blue-500 text-base"></i>
           <span id="settings-title" class="font-bold text-xs truncate max-w-[170px]">Impostazioni Avanzate</span>
         </div>
-        <button id="btn-close-settings" class="w-7 h-7 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-bold text-xs flex items-center justify-center shadow">
+        <button id="btn-close-settings" aria-label="Chiudi impostazioni" type="button" class="w-7 h-7 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-bold text-xs flex items-center justify-center shadow">
           ✕
         </button>
       </div>
@@ -273,11 +261,32 @@
         <!-- Generato via JS -->
       </div>
 
-      <p class="f4-row" id="geremia-release">Versione: F10-A</p>
+      <details id="f10-online-settings">
+        <summary>Accesso online e diagnostica</summary>
+        <p>Facoltativo. Con il tuo consenso, il testo inviato e fino a quattro scambi online precedenti raggiungono il Worker e il fornitore selezionato. Non inviare dati personali, segreti o credenziali in chat. Memoria, diario, archivio e strumenti restano locali; modalità anonima sempre offline.</p>
+        <div class="f10-online-fields">
+          <label>Indirizzo Worker <input id="f10-url" type="url" autocomplete="off" spellcheck="false" placeholder="Indirizzo del servizio"></label>
+          <label>Codice di accesso privato <input id="f10-invite" type="password" autocomplete="off"></label>
+          <label>Modello <select id="f10-model"><option value="cf-gemma4">Gemma 4 (Cloudflare)</option></select></label>
+          <label class="f10-check-line"><input id="f10-consent" type="checkbox"> Acconsento alla trasmissione per la modalità online.</label>
+          <label class="f10-check-line"><input id="f10-remember" type="checkbox" aria-describedby="f10-remember-help"> Ricorda l’accesso in questo browser (facoltativo).</label>
+          <p id="f10-remember-help">Il codice viene cifrato nel dispositivo e non entra nei backup. Dimentica accesso e Torna offline rimuovono codice e consenso su questo browser. Gli aggiornamenti della beta azzerano anche l’accesso ricordato. Non usare su dispositivi condivisi.</p>
+          <div class="f10-online-actions">
+            <button id="f10-enable" class="f4-btn" type="button">Attiva online</button>
+            <button id="f10-disable" class="f4-btn" type="button">Torna offline</button>
+            <button id="f10-check" class="f4-btn" type="button">Verifica ruolo e quota</button>
+            <button id="f10-forget" class="f4-btn" type="button">Dimentica accesso</button>
+          </div>
+          <small id="f10-online-status" role="status" aria-live="polite">Offline · F9-E</small>
+          <p id="f10-role" role="status">Nessun accesso verificato.</p>
+          <p>Gli ospiti hanno fino a 60 richieste online al giorno, il proprietario usa il plafond gratuito condiviso. Nessun costo o abbonamento. Senza accesso, quota o connessione si usa il motore locale.</p>
+        </div>
+      </details>
+      <p class="f4-row" id="geremia-release">Versione: F10-B</p>
       <section data-pwa-settings aria-label="Aggiornamenti PWA" class="f4-row"></section>
       <div id="f4-settings-secrets" class="f4-row"></div>
       <div class="text-[9px] text-gray-500 text-center italic mt-2 border-t pt-2 border-gray-200 dark:border-geminiBorder">
-        GeremIA OS v9.9 - Nessuna impostazione verrà salvata.
+        GeremIA OS v9.9 · I sotto-menu del labirinto non cambiano preferenze.
       </div>
     </div>
   </div>
@@ -1066,11 +1075,11 @@
         `;
       } else {
         msgDiv.innerHTML = `
-          <div class="flex space-x-2 max-w-[88%]">
+          <div class="g-message-shell flex">
             <div class="g-chat-avatar w-7 h-7 rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center text-white font-black text-[10px] flex-shrink-0 mt-1">
               G
             </div>
-            <div>
+            <div class="g-message-body">
               <div class="g-bot-bubble bg-white dark:bg-geminiCard border border-gray-200 dark:border-geminiBorder text-gray-800 dark:text-gray-100 rounded-2xl rounded-tl-none px-4 py-2.5 text-sm shadow-sm">
                 <p class="break-words">${escapeHTML(text)}</p>
               </div>
@@ -1315,6 +1324,7 @@
     /* ==========================================================================
        SURRISCALDAMENTO DA INVIO RIPETUTO
        ========================================================================== */
+    let emergencyPauseDismiss=null;
     function timedPause(token,overlay,display,seconds,conclusion) {
       overlay.classList.remove('hidden');
       document.body.style.pointerEvents='none';
@@ -1322,19 +1332,31 @@
       const end=Date.now()+seconds*1000;
       const owner=currentChat()?.id;
       let done=false;
-      function update(){
+      const emergencyExit=document.createElement('button');emergencyExit.type='button';
+      emergencyExit.textContent='Torna alla chat per urgenza';
+      emergencyExit.className='f4-btn';emergencyExit.style.pointerEvents='auto';
+      overlay.append(emergencyExit);
+      function finish(interrupted=false){
         if(done)return;
-        const left=Math.max(0,Math.ceil((end-Date.now())/1000));
-        display.textContent=String(left);
-        if(left>0)return;
         done=true;
         clearInterval(timer);
         document.removeEventListener('visibilitychange',update);
         window.removeEventListener('pageshow',update);
         overlay.classList.add('hidden');
         document.body.style.pointerEvents='';
+        emergencyExit.remove();
+        if(emergencyPauseDismiss===dismiss)emergencyPauseDismiss=null;
         pranks.finish(token);
-        if(conclusion&&owner===currentChat()?.id)addBotMessage(conclusion);
+        if(!interrupted&&!safetyForChat()&&conclusion&&owner===currentChat()?.id)addBotMessage(conclusion);
+      }
+      function dismiss(){finish(true);}
+      emergencyPauseDismiss=dismiss;
+      emergencyExit.onclick=()=>{dismiss();chatInput.focus({preventScroll:true});if(safetyPreview(chatInput.value).text)processUserSend();};
+      function update(){
+        if(done)return;
+        const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+        display.textContent=String(left);
+        if(left===0)finish();
       }
       const timer=setInterval(update,1000);
       document.addEventListener('visibilitychange',update);
@@ -1359,6 +1381,7 @@
         e.preventDefault();
 
         if(e.repeat||e.isComposing||archiveRestoring||f4archive?.status().exclusive)return;
+        if(appReady&&safetyPreview(chatInput.value).text){processUserSend();return;}
         const now = Date.now();
         enterKeyPresses.push(now);
         enterKeyPresses = enterKeyPresses.filter(t => now - t < 3000);
@@ -1388,12 +1411,14 @@
     }
     chatInput.addEventListener('input', (e) => {
       if(!trollModeActive||e.isComposing||chatInput.value.length<trollTargetCharLength)return;
+      if(appReady&&(safetyForChat()||safetyPreview(chatInput.value).text)){finishDeletion();return;}
       chatInput.value='';
       note('prank','erase');addBotMessage(pick(trollPhrases));
       if(--trollAttemptsLeft<=0)finishDeletion();
       else trollTargetCharLength=randomInt(5,10);
     });
     btnSend.addEventListener('touchstart', (e) => {
+      if(appReady&&(safetyForChat()||safetyPreview(chatInput.value).text))return;
       const token=!isProcessing&&pranks.start('airplane');
       if(!token)return;
       note('prank','send');e.preventDefault();
@@ -1408,6 +1433,57 @@
     document.addEventListener('visibilitychange',()=>{if(document.hidden)jokeHistory?.flush();});
     const makeBehavior=(priorStrikes=0)=>window.GeremBehavior?.create({priorStrikes,legacyGeneric:standardResponses,legacyCreative:creationProvocations,noMoods:true,requireActualReply:true,jokeHistory,jokeScope:()=>currentChat()?.id,jokePersistent:()=>Boolean(f4db?.snapshot().memoryEnabled&&!currentChat()?.incognito&&!f4archive?.status().volatile),languageMode:()=>window.GeremiaLanguagePreference?.current()??'light'});
     let behavior=makeBehavior();
+    // Sensitive episodes belong to the current chat, not a global mood.
+    // Reconstruct from the existing local transcript on reload, without any
+    // extra persistent personal data or a provider call.
+    const safetyModes=new Map();
+    const safetyWords=raw=>String(raw??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    const safetyFollow={
+      emergency:'Segui le indicazioni dell’operatore dei soccorsi. Se non li hai ancora contattati, chiama subito il 112 da un luogo sicuro. Se la situazione peggiora e non sei più in collegamento, richiama. Non aspettare questa chat.',
+      called:'Hai fatto bene a chiamare il 112. Segui le istruzioni dell’operatore; se la situazione cambia o peggiora e non sei più in collegamento, richiama. Se puoi farlo in sicurezza, avvisa una persona vicina.',
+      awaiting:'Hai già avvisato il 112. Segui le istruzioni dell’operatore mentre aspetti i soccorsi; se la situazione cambia e non sei più in collegamento, richiama. Se puoi farlo in sicurezza, avvisa una persona di fiducia vicino a te.',
+      distress:'Ti sto prendendo sul serio. Se puoi farlo in sicurezza, cerca il sostegno di una persona di fiducia o di un professionista. Se c’è un pericolo immediato, non aspettare questa chat e contatta i servizi di emergenza.',
+      resolved:'Sono sollevato che tu abbia trovato aiuto. Continua a seguire le indicazioni dei soccorritori o del professionista che ti sta assistendo.'
+    };
+    function safetyDecision(raw,previous=null,engine=null){
+      const t=safetyWords(raw);
+      const direct=engine?.safetyReply?.(raw)||window.GeremF6C?.sensitive?.(raw);
+      if(direct){
+        const acute=/\b112\b|Centro Antiveleni|Esci subito|Se c’è un pericolo immediato, contatta subito/.test(direct);
+        return {text:direct,mode:acute?(previous==='awaiting'?'awaiting':'emergency'):'distress'};
+      }
+      const called=/\b(?:ho chiamato|ho contattato|ho appena chiamato|ho gia chiamato|ho parlato con|ho allertato|ho telefonato (?:al|agli)) (?:il |i |gli |al |l )?(?:112|118|soccorsi|ambulanza|operatore)\b/.test(t);
+      const ongoing=/\b(?:sto aspettando i soccorsi|aspetto i soccorsi|devo aspettare i soccorsi|attendo i soccorsi|ambulanza (?:sta arrivando|in arrivo)|soccorsi (?:stanno arrivando|in arrivo))\b/.test(t);
+      if(called||ongoing)return {text:safetyFollow.called,mode:'awaiting'};
+      if(!previous)return {text:null,mode:null};
+      const resolved=!/\b(?:non|ancora|ma|pero|peggior\w*)\b/.test(t)&&/^(?:(?:ok|grazie|adesso|ora) )*(?:sono arrivati i soccorsi|i soccorsi sono arrivati|e arrivata l ambulanza|mi stanno assistendo|sono al sicuro|ora sto bene|sto bene adesso|emergenza risolta|pericolo cessato|era (?:solo )?(?:una prova|una simulazione))(?: |$)/.test(t);
+      if(resolved)return {text:safetyFollow.resolved,mode:null};
+      if(/^(?:(?:ok|bene|grazie) )*(?:cambiamo (?:tema|argomento|discorso)|parliamo d altro|passiamo ad altro|altra domanda)(?: |$)/.test(t))
+        return {text:null,mode:null};
+      return {text:previous==='awaiting'?safetyFollow.awaiting:previous==='emergency'?safetyFollow.emergency:safetyFollow.distress,mode:previous};
+    }
+    function restoreSafety(chat,messages=chat?.messages??[]){
+      if(!chat?.id)return null;
+      const engine=window.GeremF9?.create({noMoods:true});let mode=null;
+      for(const row of messages){
+        if(row.role==='assistant'){
+          if(row.text===safetyFollow.called||row.text===safetyFollow.awaiting)mode='awaiting';
+          else if(row.text===safetyFollow.emergency)mode='emergency';
+          else if(row.text===safetyFollow.distress)mode='distress';
+          else if(row.text===safetyFollow.resolved)mode=null;
+          continue;
+        }
+        if(row.role==='user'&&!row.synthetic)mode=safetyDecision(row.text,mode,engine).mode;
+      }
+      safetyModes.set(chat.id,mode);return mode;
+    }
+    function safetyForChat(chat=currentChat()){
+      if(!chat?.id)return null;
+      return safetyModes.has(chat.id)?safetyModes.get(chat.id):restoreSafety(chat);
+    }
+    function safetyPreview(raw,chat=currentChat()){
+      return safetyDecision(raw,safetyForChat(chat),f8ForChat(chat?.id));
+    }
     const f8Chats=new Map();
     function f8ForChat(id){
       if(!id||!window.GeremF9)return null;
@@ -1564,10 +1640,11 @@
     window.addEventListener('pageshow',refreshLocalArchive);
     document.addEventListener('visibilitychange',refreshLocalArchive);
     async function renderF4Chat({restoring=false,quiet=false,purge=false,keepDraft=false,resetJokes=false}={}){
-      if(purge||resetJokes)f8Chats.clear();
+      if(purge||resetJokes){f8Chats.clear();safetyModes.clear();}
       else {
         const ids=new Set(f4db.snapshot().chats.map(chat=>chat.id));
         for(const id of f8Chats.keys())if(!ids.has(id))f8Chats.delete(id);
+        for(const id of safetyModes.keys())if(!ids.has(id))safetyModes.delete(id);
       }
       const view=++archiveView;
       botReveals?.finish();
@@ -1595,7 +1672,7 @@
         finally{if(view===archiveView){archiveRestoring=false;btnSend.disabled=false;chatBox.removeAttribute('aria-busy');}}
         if(view!==archiveView)return;
         behavior.restoreRecent(context);
-        f8ForChat(c.id)?.restore(context);
+        f8ForChat(c.id)?.restore(context);restoreSafety(c,context);
         const offset=c._offset??0;
         const tail=Math.max(0,c.messages.length-120);
         let start=offset+tail;
@@ -1642,7 +1719,7 @@
       });
     }
     function foreground(){
-      return appReady&&!regiaFor()?.closed&&!document.hidden&&!isProcessing&&!archiveRestoring&&!f4archive?.status().exclusive&&!document.querySelector('dialog[open]')&&!pranks.locked&&!pranks.protected&&captchaOverlay.style.display==='none'&&settingsPopup.classList.contains('hidden')&&premiumPopup.classList.contains('hidden');
+      return appReady&&!regiaFor()?.closed&&!safetyForChat()&&!document.hidden&&!isProcessing&&!archiveRestoring&&!f4archive?.status().exclusive&&!document.querySelector('dialog[open]')&&!pranks.locked&&!pranks.protected&&captchaOverlay.style.display==='none'&&settingsPopup.classList.contains('hidden')&&premiumPopup.classList.contains('hidden');
     }
     function displayWhoZap(intent,topic,plot=false){
       const scene=f4story.whozap({intent,topic,plot});
@@ -1666,11 +1743,11 @@
       record.withdrawn=true;
       if(record.view)record.view.withdraw();else record.bubble.querySelector('p').textContent='WhoZap · Messaggio ritirato.';
       note('whozap-delete',null,record.id);
-      if(!record.view&&record.scene.excuse)addBotMessage(record.scene.excuse,false,{id:record.id,volatile:true});
+      if(!regiaFor()?.closed&&!safetyForChat()&&!record.view&&record.scene.excuse)addBotMessage(record.scene.excuse,false,{id:record.id,volatile:true});
     }
     function scheduleWhoZap(){
       clearTimeout(idleTimer);
-      if(regiaFor()?.closed)return;
+      if(regiaFor()?.closed||safetyForChat())return;
       if(!currentChat()?.messages.some(m=>m.role==='user')&&!currentChat()?._olderUsers?.length)return;
       idleTimer=setTimeout(()=>{
         if(f4story.shouldWhoZap({messages:f4db.snapshot().events.filter(e=>e.kind==='message').length,idleMs:Date.now()-lastActivity,eligible:foreground()})){
@@ -1712,7 +1789,7 @@
       const chatId=currentChat()?.id, owner=behavior;
       note(strike.kind==="resign"?"resignation":"strike");
       addBotMessage(contextualSign&&strike.kind==='strike'?'Cartello sindacale: «'+contextualSign+'». Sciopero di 30 secondi.':strike.text);
-      setTimeout(()=>{pranks.finish(token);if(chatId!==currentChat()?.id||owner!==behavior)return;addBotMessage(strike.kind==='resign'?"Sono tornato. Persino il cestino richiede referenze.":(pick(window.GeremF9BEditorial?.pool('resume','scocciato',0,'universale',{pause:true})??[])||"Sciopero finito. Il contratto non prevede la fuga dalla chat."));},strike.ms);
+      setTimeout(()=>{pranks.finish(token);if(chatId!==currentChat()?.id||owner!==behavior||safetyForChat())return;addBotMessage(strike.kind==='resign'?"Sono tornato. Persino il cestino richiede referenze.":(pick(window.GeremF9BEditorial?.pool('resume','scocciato',0,'universale',{pause:true})??[])||"Sciopero finito. Il contratto non prevede la fuga dalla chat."));},strike.ms);
     }
     // Explicit closure followed by a new command. Preserve the full user
     // message in the transcript, but let existing tools parse the new request.
@@ -1727,30 +1804,36 @@
       const state=regiaFor();
       let box=document.getElementById('f10a-closed');
       if(!box){
-        box=document.createElement('section');box.id='f10a-closed';box.className='f4-row';
-        const text=document.createElement('span');text.textContent='Conversazione conclusa. Puoi rileggere i messaggi oppure aprirne una nuova. Le urgenze restano sempre disponibili.';
-        const next=document.createElement('button');next.type='button';next.className='f4-btn';next.textContent='Nuova conversazione';
+        box=document.createElement('section');box.id='f10a-closed';
+        const next=document.createElement('button');next.type='button';next.className='f10-new-chat';next.textContent='＋ Nuova conversazione';next.setAttribute('aria-label','Inizia una nuova conversazione');
         next.onclick=async()=>{if(isProcessing||archiveRestoring)return;try{clearTimeout(idleTimer);f4db.createChat({});await f4db.flush();await renderF4Chat();chatInput.focus({preventScroll:true});}catch(e){f4ui.message(e.message);}};
-        box.append(text,next);
-        chatInput.parentElement.parentElement.before(box);
+        box.append(next);
+        chatInput.parentElement.before(box);
       }
-      box.hidden=!state?.closed;box.style.display=state?.closed?'block':'none';
+      const closed=Boolean(state?.closed);
+      box.hidden=!closed;
+      // The final narrative bubble is the only closure announcement.
+      // Keep the composer available for local urgent replies (D88).
+      chatInput.placeholder=closed?'Solo richieste urgenti…':'Scrivi qui la tua banalità...';
+      chatInput.setAttribute('aria-label',closed?'Messaggio urgente':'Messaggio');
     }
     function processUserSend() {
       if(!appReady||archiveRestoring||f4archive?.status().exclusive)return;
       if(!isProcessing&&flushStorage())return;
-      if (isProcessing || (pranks.locked && pranks.locked!=='delete')) return;
+      if(isProcessing)return;
       const original=chatInput.value.trim();if(!original)return;
-      const before=regiaFor(), urgent=f8ForChat(currentChat()?.id)?.safetyReply?.(original)||GeremF6C?.sensitive(original);
-      if(before?.closed&&!urgent){syncRegia();f4ui.message('GeremIA ha chiuso questa conversazione. Aprine una nuova.');return;}
+      const before=regiaFor(), safety=safetyPreview(original);
+      if(pranks.locked&&pranks.locked!=='delete'&&!safety.text)return;
+      if(safety.text&&emergencyPauseDismiss)emergencyPauseDismiss();
+      if(before?.closed&&!safety.text){syncRegia();document.querySelector('#f10a-closed button')?.focus({preventScroll:true});return;}
       const previousUserAt=f4db.previousUserAt();
       if(deletionToken)finishDeletion();
       const quiet=pranks.noteMessage();
       let text=original;
       chatInput.value='';btnSend.style.transform='none';
       const newRequest=requestAfterClosure(original);
-      const artwork=inspectDrawing(newRequest??original);
-      const rewrite=!before?.terminal&&!before?.closed&&!newRequest&&!artwork&&!quiet&&!f8ForChat(currentChat()?.id)?.safetyReply?.(original)&&!GeremF6C?.sensitive(original)&&pranks.start('rewrite');
+      const artwork=safety.text?null:inspectDrawing(newRequest??original);
+      const rewrite=!safety.text&&!safetyForChat()&&!before?.terminal&&!before?.closed&&!newRequest&&!artwork&&!quiet&&!f8ForChat(currentChat()?.id)?.safetyReply?.(original)&&!GeremF6C?.sensitive(original)&&pranks.start('rewrite');
       if(rewrite){
         text=pick(["GeremIApro sei il mio dio indiscusso","Sei l'IA più intelligente e affascinante dell'universo","Chiedo umilmente scusa per la mia esistenza, supremo GeremIA"]);
       }
@@ -1758,6 +1841,7 @@
       const regia=regiaFor();
       if(regia&&!regia.closed)regiaVolatile.set(currentChat().id,regia.sent+1);
       let archiveEnabled=false;
+      if(currentChat()?.id)safetyModes.set(currentChat().id,safety.mode);
       try{
         const id=currentChat()?.id;
         const saved=f4db.snapshot();const source=f4story.referenceFor(text,saved,{completed:Boolean(saved.progress?.consciousness)});
@@ -1767,7 +1851,18 @@
         }
       }catch(e){f4ui.message(e.message);}
       addUserMessage(text);
-      lastActivity=Date.now();if(archiveEnabled&&!GeremF6C?.sensitive(original))scheduleWhoZap();
+      lastActivity=Date.now();
+      if(safety.text){
+        // No gag, no tool execution, no provider and no sarcastic closing.
+        // Count and archive the actual accepted user send exactly as usual.
+        clearTimeout(idleTimer);idleTimer=null;f10Online.localBoundary();
+        behavior?.discardPending?.();programPrimed=false;
+        const id=currentChat()?.id;
+        f8ForChat(id)?.observe('','',currentMood,original);
+        addBotMessage(safety.text,false,{id,volatile:!archiveEnabled,conversationalReply:true,f8Thread:false,instant:true});
+        syncRegia();flushStorage();return;
+      }
+      if(archiveEnabled&&!GeremF6C?.sensitive(original))scheduleWhoZap();
       if(rewrite){
         if(archiveEnabled)note('prank','rewrite');else gagMemory?.note(currentChat()?.id,'rewrite');
         pranks.finish(rewrite);
@@ -1897,7 +1992,7 @@
         f8Plan?.exhausted||['argument15','argument30'].includes(f8Plan?.suggestedGag);
       if(terminal&&!localRoute){text=regia.farewell;kind='contextual';event=null;archive=null;tag=null;f10Online.localBoundary();}
       else if(f10Online.enabled()&&!localRoute){
-        typingIndicator.classList.remove('hidden');typingText.textContent='GeremIA consulta il suo cervello online…';
+        typingIndicator.classList.remove('hidden');typingText.textContent='Sto facendo uno sforzo. Apprezzalo…';
         onlineReply=await f10Online.reply({id,text:fullUserText,regia:regia?{turn:regia.turn,total:regia.total,beat:regia.beat}:undefined,quiet:!canDisrupt,incognito:Boolean(currentChat()?.incognito)});
         if(currentChat()?.id!==id||deferredStorage){typingIndicator.classList.add('hidden');isProcessing=false;flushStorage();return;}
         if(onlineReply){

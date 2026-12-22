@@ -45,3 +45,77 @@ html.dark .g-language-mode select{color-scheme:dark;}
 #chat-box .g-feedback .f8d-show-now{font:inherit;font-weight:600;color:var(--g-ink);padding:.38rem .5rem;min-height:44px;margin-block:-9px;border-radius:.5rem;text-decoration:underline;text-underline-offset:.14em}
 #chat-box .f8d-show-now:focus-visible,#chat-box p[tabindex="-1"]:focus-visible{outline:2px solid var(--g-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#chat-box .f8d-pending-word{opacity:1;user-select:auto;-webkit-user-select:auto}}
+
+/* F10-B: corrections, not a restyle. Constrain flex descendants rather
+   than hiding overflow; preserve the palette, controls and touch targets. */
+#app-container>header{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;gap:clamp(.15rem,1vw,.45rem);min-width:0;align-items:center}
+#app-container>header>div:first-child{min-width:0;gap:.2rem}
+#app-container>header>div:first-child>div.relative{min-width:0;margin-inline-start:0;flex:0 1 auto}
+#app-container>header>div:last-child{gap:.1rem;align-self:center;white-space:nowrap}
+#app-container>header>div:last-child>button{margin:0;flex:none}
+#f4c-shell-toggle{flex:0 0 42px}
+#model-select{display:block;width:auto;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#geremia-build-badge{align-self:center;margin:0;white-space:nowrap}
+#chat-box{min-width:0;min-height:0;overflow-x:hidden}
+#chat-box [data-speaker]{min-width:0;max-width:100%;margin:.65rem 0}
+#chat-box .g-message-shell{display:flex;gap:.5rem;min-width:0;max-width:min(100%,36rem);align-items:flex-start}
+#chat-box .g-message-body{min-width:0;flex:1 1 auto;max-width:100%}
+#chat-box .g-bot-bubble,#chat-box .g-user-bubble{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
+#chat-box .g-user-bubble{max-width:85%}
+#chat-box p,#chat-box .g-feedback,#chat-box .f5c-message-tools{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+#chat-box .g-feedback{max-width:100%;white-space:normal;gap:.16rem;align-items:flex-start}
+#chat-box .g-feedback button,#chat-box .g-feedback summary{min-width:36px;min-height:36px;padding:0 .2rem;margin:0}
+#chat-box .g-feedback .f8d-show-now{font-size:.77rem;min-height:36px;padding:.3rem .45rem;margin:0}
+#chat-box .f5c-message-actions{max-width:100%;white-space:normal}
+#chat-box .g-feedback .f5c-message-actions button{min-height:40px;padding:.3rem .48rem}
+#app-container>footer .g-compose{min-width:0;gap:.15rem;overflow:visible}
+#chat-input{flex:1 1 0;width:0;min-width:0;margin-inline-start:0}
+#app-container>footer .g-compose>button{margin:0}
+#typing-indicator{flex:none;min-width:0;overflow-wrap:anywhere}
+#f10a-closed{display:flex;justify-content:center;align-items:center;margin:0 0 .4rem;min-width:0}
+#f10a-closed[hidden]{display:none!important}
+.f10-new-chat{font:600 .85rem/1.2 system-ui,sans-serif;min-height:40px;max-width:100%;border:1px solid var(--g-line);border-radius:.7rem;padding:.38rem .8rem;background:var(--g-surface);color:var(--g-brand);cursor:pointer}
+.f10-new-chat:hover,.f10-new-chat:focus-visible{border-color:var(--g-brand);outline:2px solid var(--g-focus);outline-offset:1px}
+
+/* All connection/diagnostic content now lives in the scrollable settings card. */
+#settings-popup:not(.hidden){height:var(--f5c-height,100dvh);min-height:0;max-height:var(--f5c-height,100dvh);padding:.55rem;align-items:safe center;overflow-y:auto}
+#settings-popup .f10-settings-card{width:min(100%,30rem);max-height:calc(var(--f5c-height,100dvh) - 1.1rem);min-height:0;overflow-y:auto;overscroll-behavior:contain;color:var(--g-ink);background:var(--g-surface);border-color:var(--g-line);padding:.65rem .8rem;scrollbar-width:thin}
+#settings-popup .f10-settings-header{position:sticky;top:-.65rem;z-index:2;background:var(--g-surface);padding:.45rem 0;gap:.3rem}
+#settings-popup .f10-settings-header>div{min-width:0}
+#btn-close-settings{flex:none;width:40px;height:40px}
+#settings-options{min-width:0;overflow:visible;flex:none}
+#settings-options button{min-height:42px}
+#settings-options button span{min-width:0;overflow-wrap:anywhere}
+#settings-path{overflow-wrap:anywhere}
+#f10-online-settings{min-width:0;border:1px solid var(--g-line);border-radius:.7rem;padding:.65rem;font-size:.81rem;line-height:1.45;margin:.5rem 0;overflow-wrap:anywhere}
+#f10-online-settings summary{font-weight:650;cursor:pointer;min-height:36px;display:list-item;padding:.35rem 0}
+#f10-online-settings p{margin:.45rem 0;line-height:1.45}
+.f10-online-fields{display:grid;gap:.45rem;min-width:0}
+.f10-online-fields>label{display:grid;gap:.2rem;min-width:0}
+.f10-online-fields input:not([type=checkbox]),.f10-online-fields select{width:100%;min-width:0;min-height:40px;color:var(--g-ink);background:var(--g-side);border:1px solid var(--g-line);border-radius:.45rem;padding:.45rem;font-size:16px}
+.f10-online-fields>label.f10-check-line{display:flex;align-items:flex-start;gap:.45rem}
+.f10-check-line input{flex:none;width:1.1rem;height:1.1rem;margin-top:.17rem}
+.f10-online-actions{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.f10-online-actions>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#f10-online-status{font-size:.8rem;color:var(--g-soft);display:block}
+#f10-role{margin:0!important}
+#settings-popup .f4-row{margin:.45rem 0;min-width:0;font-size:.8rem}
+#settings-popup [data-pwa-settings] p{width:100%;overflow-wrap:anywhere}
+#settings-popup .f4-btn{font-size:.8rem;min-height:40px}
+#settings-popup #f4-settings-secrets{min-width:0}
+.g-wz-dialog,.f4-dialog,.f4c-tool-dialog,.ger-art,.f6h-art-zoom{box-sizing:border-box;max-width:calc(100vw - 1rem);max-height:calc(var(--f5c-height,100dvh) - 1rem);overscroll-behavior:contain}
+.f4-dialog .f4-card,.f4-dialog pre,.f4-dialog code{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.g-wz-controls{display:flex;flex-wrap:wrap;gap:.35rem}
+.g-wz-image,.g-wz-preview{max-width:100%}
+#f10a-closeia-page{max-height:calc(var(--f5c-height,100dvh) - 1rem)!important;overflow-wrap:anywhere}
+#f10a-closeia-status{overflow-wrap:anywhere;max-width:100%}
+#premium-popup:not(.hidden),#captcha-overlay:not([hidden]){max-height:var(--f5c-height,100dvh);overflow-y:auto}
+#premium-popup>div,#captcha-overlay>div{max-height:calc(var(--f5c-height,100dvh) - 1.5rem);overflow-y:auto}
+#f4c-sidebar .g-action{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:350px){#app-container>header{gap:.12rem;padding-inline:.35rem}#model-select{font-size:.73rem;padding-inline:.4rem 1.25rem}#f4c-shell-toggle{flex-basis:40px;width:40px;min-width:40px}}
+@media(max-height:460px){#f10a-closed{margin-bottom:.2rem}.f10-new-chat{min-height:36px;padding-block:.3rem}#typing-indicator{padding-block:.12rem}#f4c-tools:not([hidden]){max-height:calc(var(--f5c-height,100dvh) - 7rem)}}
+/* The old toolbar rule fixed Settings at 42px although Settings is now a text button. */
+#f4c-sidebar .g-side-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;flex:none}
+#f4c-sidebar .g-side-foot .g-action{min-width:0;width:100%;height:auto;min-height:42px;padding:.42rem .45rem;overflow-wrap:normal;word-break:normal;text-align:center}
+#f4c-sidebar .g-side-foot #btn-settings{width:100%;height:auto}
+body.g-app,#f4c-sidebar{height:min(var(--f5c-height,100dvh),100dvh)}

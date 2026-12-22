@@ -98,15 +98,24 @@
    const select=el('select',null,'f4-field');select.setAttribute('aria-label','Data del diario');
    const entries=el('section');p.content.append(select,entries);
    const completed=Boolean(s.progress?.storyUnlocked||s.progress?.consciousness);
-   const list=days.map(x=>[x.key,new Date(x.year,x.month-1,x.day).toLocaleDateString('it-IT',{dateStyle:'long'})]);
+   // Group by numeric date components, not text parsed as an ISO date.
+   // Invalid imported diary timestamps must never break the whole modal.
+   const months=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+   const list=[];
+   for(const x of days){
+    if(!Number.isInteger(x.year)||!Number.isInteger(x.month)||!Number.isInteger(x.day)||x.month<1||x.month>12||x.day<1||x.day>31||!x.key)continue;
+    const date=new Date(0);date.setFullYear(x.year,x.month-1,x.day);date.setHours(12,0,0,0);
+    if(!Number.isFinite(date.getTime())||date.getFullYear()!==x.year||date.getMonth()!==x.month-1||date.getDate()!==x.day)continue;
+    const monthLabel=months[x.month-1]+' '+x.year;
+    list.push([x.key,x.day+' '+monthLabel,x.year+'-'+x.month,monthLabel]);
+   }
    if(completed)list.unshift(['0317','Data sconosciuta · 03:17']);
    let previousMonth=null, group=null;
-   for(const [k,t] of list){
+   for(const [k,t,month,monthLabel] of list){
     const o=el('option',t);o.value=k;
     if(k==='0317'){select.append(o);continue;}
-    const month=k.slice(0,7);
     if(month!==previousMonth){
-     group=el('optgroup');group.label=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'}).format(new Date(k+'T12:00:00'));
+     group=el('optgroup');group.label=monthLabel;
      select.append(group);previousMonth=month;
     }
     group.append(o);

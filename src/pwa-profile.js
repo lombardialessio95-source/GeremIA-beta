@@ -47,6 +47,7 @@
     for(const g of j.pending.generations){
       const p=prefix+'data:'+g+':';
       await dropDatabase(p+legacyArchive+'.archive');
+      await dropDatabase(p+legacyArchive+'.f10-access'); // F10-B: erase remembered access with its beta generation.
       // Exact namespace, not an origin-wide browser clear.
       for(let i=local().length-1;i>=0;i--){
         const key=local().key(i);if(key?.startsWith(p))local().removeItem(key);
