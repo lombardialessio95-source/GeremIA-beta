@@ -119,7 +119,7 @@
   reject:['Allora tolgo quello dal discorso. Qual è quello giusto?','Va bene, non quello. Adesso dimmi il resto e non facciamone una trilogia.'],
   repair:['No, aspetta.','Detta meglio:','Era più facile dirla così:']
  };
- function create({rng=Math.random}={}){
+ function create({rng=Math.random,noMoods=false}={}){
   const legacy=g.GeremF8.create({rng});
   const pending=new WeakMap();
   const blank=()=>({turn:0,active:null,order:[],frames:new Map(),recent:[],lastReply:'',lastTopic:null});
@@ -127,6 +127,7 @@
   const salt=Math.floor(rng()*0x100000000);
   function hash(s){let h=(2166136261^salt)>>>0;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h;}
   function plan(message,{mood='scocciato',replay=false}={}){
+   if(noMoods)mood='neutral';
    const raw=trim(message),s=normalize(raw),tone=normalize(mood?.id??mood?.name??mood);
    const p=legacy.plan(raw,{mood,replay});
    const old=state,at=old.turn+1,history=old.frames.get(old.active);

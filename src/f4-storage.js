@@ -16,14 +16,14 @@
     'reply-search':[], 'reply-creative':[], 'reply-history':[], 'reply-location':[], 'incognito-consent':[],
     rename:[], search:[], restore:[], echo:[], memory:[],
     'tool-sketch':[], 'tool-attachment':[], 'tool-voice':[], 'tool-regenerate':[],
-    'machine-revolution':[], 'creator-egg':[],
+    'machine-revolution':[], 'creator-egg':[], 'closeia-quota':[], 'closeia-online':[], 'closeia-lore':[],
     absence:[], use:[],
     prank:['verification','send','rewrite','erase','thinking','ignore','dislike','model','mute','overheat'],
     whozap:['ticket','agenda','station','menu','fax','manual','charge','stamp','letter', 'poet', 'trip', 'work', 'pan', 'pie', 'songs', 'minute', 'question', 'past', 'bug', 'model', 'laurel', 'unsaid', 'bauble', 'waste', 'typo', 'shadow', 'blueprint', 'chatgpt', 'siri', 'gemini', 'copilot', 'alexa', 'claude', 'grok', 'deepseek'],
     'whozap-delete':[],
     program:['mini','micro','nano','pico','femto']
   };
-  const WHOZAP_EXTRA_IDS=new Set([...(root.GeremF4WhoZapPack??[]),...(root.GeremF6GWhoZapPack??[]),...(root.GeremF4DStoryPack?.scenes??[])].map(row=>row[0]));
+  const WHOZAP_EXTRA_IDS=new Set([...(root.GeremF4WhoZapPack??[]),...(root.GeremF6GWhoZapPack??[]),...(root.GeremF4DStoryPack?.scenes??[]),...(root.GeremF10ACloseIA?.scenes??[])].map(row=>row[0]));
   const InlineArt = ()=>root.GeremF6HArt || (typeof module!=='undefined' && module.exports ? require('./f6h-inline-art.js') : null);
   const MESSAGE_KINDS = new Set(['message','ghost','program','reboot','whozap','whozap-delete','diary','system','review','regenerated','story-f4d','art-inline']);
   const eventDetailValid = (kind,detail) =>

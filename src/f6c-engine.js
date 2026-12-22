@@ -196,7 +196,7 @@
     const cat=r.group+':'+r.category;
     const weight=(age>0?1e6+age*400:0)+(penalties.includes(r.id)?2000:0)+(cold>0?600:0)+Math.min(cold,99)*30+
      (r.concept&&r.concept===s.last?.[2]?230:r.concept&&s.concept.has(r.concept)?140:0)+(s.open.has(r.open)?24:0)+(s.end.has(r.end)?18:0)+(s.motifs.has(r.motif)?r.motif==='turpiloquio'?120:15:0)+
-     (s.cats.get(cat)??0)*4+(s.topcat===cat?9:0)+(r.moodKey&&r.moodKey!==moodKey?8:0)+
+     (s.cats.get(cat)??0)*4+(s.topcat===cat?9:0)+(moodKey!=='neutral'&&r.moodKey&&r.moodKey!==moodKey?8:0)+
      (reservedStage&&r.stage?Math.abs(reservedStage-r.stage)*1e5:0);
     if(weight<best){best=weight;team=[];}if(weight===best)team.push(r);
    }

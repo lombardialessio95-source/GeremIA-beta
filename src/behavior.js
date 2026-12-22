@@ -132,6 +132,7 @@ const tones=[
  ['Va bene, stavolta ti do una mano. ','Facciamolo con calma. ','Mi trovi di buon umore. Non dirlo in giro. ']
 ];
 const moodProfiles={
+ neutral:{pace:0,fit:()=>true},
  'assonnato':{pace:900,fit:s=>s.length<105},
  'scocciato':{pace:280,fit:s=>s.length<130&&/\b(?:basta|via|solito|lavoro|ufficio|fine)\b/i.test(s)},
  'incazzato':{pace:-100,fit:s=>/[!]|\b(?:stupido|merda|cazzo|guai|colpa|basta)\b/i.test(s)},
@@ -565,21 +566,22 @@ function compiledTopics(packs){
  if(!entry||entry.length!==packs.length){entry={length:packs.length,compiled:prepareTopics(packs)};compiledPacks.set(packs,entry);}
  return entry.compiled;
 }
-function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=[],legacyCreative=[],requireActualReply=false,onDecision=null,languageMode=()=>"semantic",jokeHistory=null,jokeScope=()=>"session",jokePersistent=()=>true}={}){
+function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=[],legacyCreative=[],requireActualReply=false,onDecision=null,languageMode=()=>"semantic",jokeHistory=null,jokeScope=()=>"session",jokePersistent=()=>true,noMoods=false,priorStrikes=0}={}){
  const safeLines=items=>Array.isArray(items)?items.filter(s=>typeof s==='string'&&s.trim()).slice(0,200):[];
  const db=compiledTopics(g.GeremTopicPacks);
  const genericPool=[...generic,...safeLines(legacyGeneric)];
  const creativePool=['Ho capito: vuoi che inventi qualcosa. Posso offrirti il mio certificato di indisponibilità.',...safeLines(legacyCreative),...creativeRivals];
  const pick=n=>Math.min(n-1,Math.max(0,Math.floor(rng()*n)));
  let steady=null,steadyUses=0,gentleSocial=false,lastMoodTime=now(),emotionalBias=0;
- let exchanges=[],pending=null,clarification=null,seen=[],usedCores=[],seenTones=[],lastRegister=null,clock=now(),patience=70,strikes=0,signIndex=0,offset=pick(108);
+ let exchanges=[],pending=null,clarification=null,seen=[],usedCores=[],seenTones=[],lastRegister=null,clock=now(),patience=70,strikes=Math.max(0,Number.isSafeInteger(priorStrikes)?priorStrikes:0),signIndex=0,offset=pick(108);
  function recover(){let t=now(),steps=Math.floor((t-clock)/60000);if(steps>0){patience=Math.min(100,patience+steps*5);if(steps>=10)strikes=0;clock+=steps*60000;}}
- function signal(type){recover();if(type==='like'||type==='thanks'||type==='praise')emotionalBias=Math.min(4,emotionalBias+(type==='praise'?2:1));else if(type==='dislike'||type==='model')emotionalBias=Math.max(-4,emotionalBias-2); const val={like:5,dislike:-15,model:-25,thanks:5,praise:10}[type]||0;patience=Math.max(0,Math.min(100,patience+val));clock=now();return patience;}
+ function signal(type){recover();if(!noMoods&&(type==='like'||type==='thanks'||type==='praise'))emotionalBias=Math.min(4,emotionalBias+(type==='praise'?2:1));else if(!noMoods&&(type==='dislike'||type==='model'))emotionalBias=Math.max(-4,emotionalBias-2); const val={like:5,dislike:-15,model:-25,thanks:5,praise:10}[type]||0;patience=Math.max(0,Math.min(100,patience+val));clock=now();return patience;}
  // D06: neutral dwell blocks use the approved starting distribution.
  // Empathy is a reply, not an eight-turn mood override. Social bias is consumed
  // when it changes the mood; avoid turning repeated politeness into permanence.
  const neutralMoodWeights=[12,28,8,23,15,10,4];
  function mood({social,feeling,synthetic,repeat,change}){
+  if(noMoods)return 'neutral';
   const at=now(),d=new Date(at),hour=d.getHours();
   let n=pick(100);
   const draw=moods.find((_,i)=>(n-=neutralMoodWeights[i])<0)||moods[1];
@@ -695,7 +697,7 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
   if(delicate){
    pending=!synthetic?makeExchange(input,null,false):null;
    if(!requireActualReply)commitReply(delicate);
-   return {text:delicate,kind:'contextual',delay:500,behavior:'protetta',understanding:'C',responseLevel:3,decisionPath:'sensitive',mood:moods[6],intent:'chat',topic:null,humor:null,toolRequests:{image:null,search:null}};
+   return {text:delicate,kind:'contextual',delay:500,behavior:'protetta',understanding:'C',responseLevel:3,decisionPath:'sensitive',mood:noMoods?'neutral':moods[6],intent:'chat',topic:null,humor:null,toolRequests:{image:null,search:null}};
   }
   // Statements about a named relation and requests for clarification
   // are narrower than a topical keyword hit. Explicit operations still win.
@@ -716,7 +718,7 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
    seen=[...seen.slice(-15),text];
    if(!requireActualReply)commitReply(text);
    return {text,kind:source?'contextual':'clarification',delay:950,behavior:'protetta',understanding:source?'A':'C',
-    responseLevel:source?1:3,decisionPath:'focused-'+scopedFocus.mode,mood:steady??moods[1],intent:'chat',topic:null,
+    responseLevel:source?1:3,decisionPath:'focused-'+scopedFocus.mode,mood:noMoods?'neutral':steady??moods[1],intent:'chat',topic:null,
     continuity:source?'switch':'ordinary',humor:null,toolRequests:{image:null,search:null}};
   }
   if(!synthetic){if(social==='thanks'||social==='praise')signal(social);else{patience=Math.max(0,patience-(social==='insult'?15:repeat?10:tokens.length>20?5:1));clock=now();}}
@@ -809,16 +811,16 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
   // Never chop an editorial punchline or reinterpret a protected historical quote.
   // Finite editorial lines, not a Cartesian product of interchangeable punchlines.
   // For a small topic rotate least-recently-used lines after running through its archive.
-  const curated=jokeHistory&&!synthetic&&topical&&!structured&&!local&&!emptyShift&&!closeRequest&&!vaguePurpose?jokeHistory.selectLegacy(lines,{mood:m,rng,category:'verificato-'+topical.id,moodMatch:moodProfiles[m].fit,expressionFit}):null;
+  const curated=jokeHistory&&!synthetic&&topical&&!structured&&!local&&!emptyShift&&!closeRequest&&!vaguePurpose?jokeHistory.selectLegacy(lines,{mood:m,rng,category:'verificato-'+topical.id,moodMatch:noMoods?undefined:moodProfiles[m].fit,expressionFit}):null;
   if(curated){lines=[curated.text];joke=curated;}
-  if(rotation&&jokeHistory){const r=jokeHistory.selectLegacy(lines,{mood:m,rng,category:'dialogo-'+rotation,moodMatch:moodProfiles[m].fit,expressionFit});if(r){lines=[r.text];joke=r;}}
+  if(rotation&&jokeHistory){const r=jokeHistory.selectLegacy(lines,{mood:m,rng,category:'dialogo-'+rotation,moodMatch:noMoods?undefined:moodProfiles[m].fit,expressionFit});if(r){lines=[r.text];joke=r;}}
   const legacy=jokeHistory&&!synthetic&&!joke&&kind==='contextual'&&topic&&!local&&!structured&&!grounded&&!newDiscovery&&!selfIdentity&&!confirmedIdentity&&!conversation?.line&&!feeling&&!recall&&!foreignRecall&&!social
     ?jokeHistory.selectLegacy(lines,{mood:m,rng,category:topic,expressionFit}):null;
   if(legacy){lines=[legacy.text];joke=legacy;}
   const plain=Boolean(f6f||joke||rotation||emptyShift||closeRequest||vaguePurpose||feeling||social||local||structured||grounded||
    newDiscovery||practical||selfIdentity||confirmedIdentity||conversation?.line);
   const {core,text:chosen,tone}=g.GeremF6FExpression.finish(lines,{usedCores,lastRegister,comedyRegister,moodProfiles,mood:m,topic,recall,
-   feeling,social,behavior:kind==='generic'&&!joke?'legacy':behavior,useful,kind,plain,tones:tones[moods.indexOf(m)],seenTones,seen,pick});
+   feeling,social,behavior:kind==='generic'&&!joke?'legacy':behavior,useful,kind,plain,tones:noMoods?[]:tones[moods.indexOf(m)],seenTones,seen,pick});
   let text=chosen;
   if(intent==='search'&&topic&&!foreignRecall&&!recall&&!comparative&&!rival)
    text='Non faccio una ricerca in diretta. '+text;

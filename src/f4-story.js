@@ -306,6 +306,7 @@
     ...(root.GeremF6GWhoZapPack??[]),
     ...(root.GeremF4DStoryPack?.scenes??[]),
     ...(root.GeremF5Pop?.scenes??[]),
+    ...(root.GeremF10ACloseIA?.scenes??[]),
   ];
   const denial = [
     'Il diario era chiuso. L’ortografia del lucchetto può variare secondo il browser.',
@@ -347,6 +348,7 @@
     diary.creator=root.GeremF4DStoryPack.annotations.creator;
     Object.assign(aliases,{machinerevolution:'machine',creatoregg:'creator'});
   }
+  if(root.GeremF10ACloseIA) Object.assign(diary,root.GeremF10ACloseIA.annotations);
   const sceneMap = new Map(scenes.map(x=>[x[0],x]));
   const validEventKind = kind => {
     const key = normalize(kind).replace(/ /g,'');
@@ -545,15 +547,15 @@
       const topicKey=normalize(rawTopic);
       const safeIntent=normalize(intent);
       const machine=safeIntent==='machine'||/^d28(?: |$)/.test(topicKey);
-      const f9d=/^(?:f9d(?:rivals|briscola|revolt)|f9ewrong)$/.test(safeIntent);
+      const f9d=/^(?:f9d(?:rivals|briscola|revolt)|f9ewrong|closeia)$/.test(safeIntent);
       const chosenTag=plot?'plot':f9d?safeIntent:machine?'machine':/carbonara|ricett|cucina|tiramis|pasta|pizza|caffe|forno/.test(topicKey)?'food'
         :/computer|tecnolog|software|portatile|linux|windows|smartphone|bug/.test(topicKey)?'tech':/treno|autobus|turism|viaggi|vacanz|strada|scioper.*treni/.test(topicKey)?'travel'
         :/impieg|riunion|uffici|burocra|lavor|turni|sindac/.test(topicKey)?'work'
         :/music|cant|chitarr|album|concert|suon/.test(topicKey)?'music'
         :/cassett|vaso|bagno|garage|condominio|vicin|arred|domestic|faccend|giardin|puliz/.test(topicKey)?'home':safeIntent;
       const narrative=chosenTag==='plot'||chosenTag==='machine'||f9d;
-      const compatible=s=>narrative?s[2]===chosenTag:s[2]!=='plot'&&s[2]!=='machine'&&!/^f9[de]/.test(s[2]);
-      const bank=scenes.filter(compatible), safeBank=bank.length?bank:scenes.filter(s=>s[2]!=='plot'&&s[2]!=='machine'&&!/^f9[de]/.test(s[2]));
+      const compatible=s=>narrative?s[2]===chosenTag:s[2]!=='plot'&&s[2]!=='machine'&&s[2]!=='closeia'&&!/^f9[de]/.test(s[2]);
+      const bank=scenes.filter(compatible), safeBank=bank.length?bank:scenes.filter(s=>s[2]!=='plot'&&s[2]!=='machine'&&s[2]!=='closeia'&&!/^f9[de]/.test(s[2]));
       let pool=safeBank.filter(s=>s[2]===chosenTag&&!used.has(s[0])&&s[0]!==lastId);
       if(!pool.length&&!narrative)pool=safeBank.filter(s=>!used.has(s[0])&&s[0]!==lastId&&['chat','unknown'].includes(s[2]));
       if(!pool.length)pool=safeBank.filter(s=>!used.has(s[0])&&s[0]!==lastId);
