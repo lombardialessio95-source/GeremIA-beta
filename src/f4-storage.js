@@ -107,7 +107,7 @@
   }
   const gAssociation=()=>root.GeremF5Association;
   function classifyFact(text) {
-    const raw=String(text);const moved=raw.match(/^prima (?:abitavo|vivevo) a .{2,55},? (?:ma )?(?:ora|adesso) (?:abito|vivo) a ([^?!.]{2,55})[.!]*$/iu);
+    const original=String(text);const raw=root.GeremF9EEscapeRuntime?.requestAfterClosure?.(original)??original;const moved=raw.match(/^prima (?:abitavo|vivevo) a .{2,55},? (?:ma )?(?:ora|adesso) (?:abito|vivo) a ([^?!.]{2,55})[.!]*$/iu);
     if(moved)return Personal?.interpret('Vivo a '+moved[1],PREFERENCES)??{};
     return Personal?.interpret(raw.replace(/^(?:mi correggo|rettifico|anzi)[,:]\s*/i,'Correggo: ').replace(/^da oggi\s+/i,'Correggo: '),PREFERENCES)??{}; }
   function explicitFact(text) { return classifyFact(text).fact??null; }

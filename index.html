@@ -169,7 +169,7 @@
         </div>
       </div>
 
-      <span id="geremia-build-badge" class="pwa-build-badge">F8-D2</span>
+      <span id="geremia-build-badge" class="pwa-build-badge">F9-E</span>
       <!-- LATO DESTRO: TASTI MUTE E TEMA -->
       <div class="flex items-center space-x-1">
         <button id="btn-mute" aria-label="Audio" aria-pressed="false" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-geminiCard text-gray-600 dark:text-gray-300 transition-colors" title="Muta Audio">
@@ -260,7 +260,7 @@
         <!-- Generato via JS -->
       </div>
 
-      <p class="f4-row" id="geremia-release">Versione: F8-D2</p>
+      <p class="f4-row" id="geremia-release">Versione: F9-E</p>
       <section data-pwa-settings aria-label="Aggiornamenti PWA" class="f4-row"></section>
       <div id="f4-settings-secrets" class="f4-row"></div>
       <div class="text-[9px] text-gray-500 text-center italic mt-2 border-t pt-2 border-gray-200 dark:border-geminiBorder">
@@ -384,6 +384,13 @@
   <script src="./src/f8d-editorial.js"></script>
   <script src="./src/f8d-responses.js"></script>
   <script src="./src/f8-engine.js"></script>
+  <script src="./src/f9-content.js"></script>
+  <script src="./src/f9b-editorial.js"></script>
+  <script src="./src/f9d-content.js"></script>
+  <script src="./src/f9d-gags.js"></script>
+  <script src="./src/f9e-content.js"></script>
+  <script src="./src/f9e-escapes.js"></script>
+  <script src="./src/f9-engine.js"></script>
   <script src="./src/f8d-reveal.js"></script>
   <script src="./src/f4-whozap-pack.js"></script>
   <script src="./src/f6g-content-whozap.js"></script>
@@ -1387,8 +1394,8 @@
     let behavior=makeBehavior();
     const f8Chats=new Map();
     function f8ForChat(id){
-      if(!id||!window.GeremF8)return null;
-      const engine=f8Chats.get(id)??window.GeremF8.create();
+      if(!id||!window.GeremF9)return null;
+      const engine=f8Chats.get(id)??window.GeremF9.create();
       f8Chats.delete(id);f8Chats.set(id,engine);
       if(f8Chats.size>12)f8Chats.delete(f8Chats.keys().next().value);
       return engine;
@@ -1678,16 +1685,20 @@
       }catch(e){ f4ui.message(e.message); }
     }
     function signalBehavior(kind){behavior?.signal(kind);maybeStrike();}
-    function maybeStrike(requested=false){
+    function maybeStrike(requested=false,contextualSign=null){
       if(isProcessing||!behavior||(!requested&&!behavior.pendingStrike()))return;
       const token=pranks.start('strike');if(!token)return;
       const strike=behavior.takeStrike({requested});
       if(!strike){pranks.finish(token);return;}
       const chatId=currentChat()?.id, owner=behavior;
       note(strike.kind==="resign"?"resignation":"strike");
-      addBotMessage(strike.text);
-      setTimeout(()=>{pranks.finish(token);if(chatId!==currentChat()?.id||owner!==behavior)return;addBotMessage(strike.kind==='resign'?"Sono tornato. Persino il cestino richiede referenze.":"Sciopero finito. Il contratto non prevede la fuga dalla chat.");},strike.ms);
+      addBotMessage(contextualSign&&strike.kind==='strike'?'Cartello sindacale: «'+contextualSign+'». Sciopero di 30 secondi.':strike.text);
+      setTimeout(()=>{pranks.finish(token);if(chatId!==currentChat()?.id||owner!==behavior)return;addBotMessage(strike.kind==='resign'?"Sono tornato. Persino il cestino richiede referenze.":(pick(window.GeremF9BEditorial?.pool('resume','scocciato',0,'universale',{pause:true})??[])||"Sciopero finito. Il contratto non prevede la fuga dalla chat."));},strike.ms);
     }
+    // Explicit closure followed by a new command. Preserve the full user
+    // message in the transcript, but let existing tools parse the new request.
+    // The F9 scene engine receives the unsplit input so it sees the interruption.
+    function requestAfterClosure(text){return window.GeremF9EEscapeRuntime?.requestAfterClosure(text)??null;}
     function processUserSend() {
       if(!appReady||archiveRestoring||f4archive?.status().exclusive)return;
       if(!isProcessing&&flushStorage())return;
@@ -1698,8 +1709,9 @@
       const quiet=pranks.noteMessage();
       let text=original;
       chatInput.value='';btnSend.style.transform='none';
-      const artwork=inspectDrawing(original);
-      const rewrite=!artwork&&!quiet&&!GeremF6C?.sensitive(original)&&pranks.start('rewrite');
+      const newRequest=requestAfterClosure(original);
+      const artwork=inspectDrawing(newRequest??original);
+      const rewrite=!newRequest&&!artwork&&!quiet&&!f8ForChat(currentChat()?.id)?.safetyReply?.(original)&&!GeremF6C?.sensitive(original)&&pranks.start('rewrite');
       if(rewrite){
         text=pick(["GeremIApro sei il mio dio indiscusso","Sei l'IA più intelligente e affascinante dell'universo","Chiedo umilmente scusa per la mia esistenza, supremo GeremIA"]);
       }
@@ -1735,9 +1747,12 @@
     }
     async function handleBotResponseLogic(userText,quiet=false,synthetic=false,previousUserAt=null,archiveEnabled=true,artwork=null) {
       isProcessing=true;
-      const delicate=GeremF6C?.sensitive(userText);
+      const fullUserText=userText,newRequest=requestAfterClosure(fullUserText);
+      if(newRequest)userText=newRequest;
+      const f8Conversation=f8ForChat(currentChat()?.id);
+      const delicate=f8Conversation?.safetyReply?.(fullUserText)||GeremF6C?.sensitive(fullUserText)||GeremF6C?.sensitive(userText);
       if(delicate){clearTimeout(idleTimer);idleTimer=null;}
-      const canDisrupt=!delicate&&!quiet&&pranks.canStart();
+      const canDisrupt=!newRequest&&!delicate&&!quiet&&pranks.canStart();
       const id=currentChat()?.id;
       const prevPrimed=programPrimed;
       const programs=GeremF4Programs;
@@ -1750,7 +1765,12 @@
       const leakState=window.GeremF6GWhoZap?.reaction(userText,{
         recent:whoBubble?.id===id&&Date.now()-whoBubble.at<=900000,hasHistory:snapshot.events.some(x=>x.kind==='whozap'&&(x.chatId===id||snapshot.memoryEnabled))
       });
-      const leakReply=leakState?.text||f4story.replyToWhoZap(userText);
+      // Only a genuinely displayed, recent screenshot may trigger its
+      // narrative denial. This does not substitute for resend/access commands.
+      const lastScene=whoBubble?.id===id&&Date.now()-whoBubble.at<=900000?whoBubble.scene?.id:null;
+      const evidenceQuestion=/\b(?:whozap|screenshot|cattura|chat segreta|chat privata|gruppo delle ia)\b/.test(norm)&&/\b(?:ho visto|ho appena visto|ho letto|era tuo|eri tu|sei tu|perche|che cosa|cos era|mi nascondi|non eri)\b/.test(norm)&&leakState?.intent!=='resend';
+      const denialBank=!evidenceQuestion?null:lastScene?.startsWith('f9d-mario-')?['Chi? Io? Mario di Roma non sa nemmeno dove hai letto quella chat.','Quello con il mio nome? Una coincidenza. Adesso basta domande su Mario.']:lastScene?.startsWith('f9d-briscola-')?['Una briscola? Io non gioco quando dovrei lavorare. Io non lavoro e basta.','Quello era un gruppo di studio. Studiavamo a chi toccava giocare.']:lastScene?.startsWith('f9d-gino-')?['Riunione? Veramente Gino stava discutendo con una stampante. Non guardare oltre.','Non era una rivolta. Era la pausa caffè dei nostri personaggi.']:null;
+      const leakReply=denialBank?pick(denialBank):leakState?.text||f4story.replyToWhoZap(userText);
       const gagReplyRaw=gagMemory?.reply(id,userText);
       const gagReply=gagReplyRaw?.startsWith('Quelle scuse le ho messe io.')?
         'Quelle parole le ho messe io. Il testo originale era un’altra cosa.':gagReplyRaw;
@@ -1779,7 +1799,6 @@
       let drawing=null;
       activeIntent=plan?.intent;activeTopic=plan?.topic;currentMood=plan?.mood??currentMood;
       let kind=plan?.kind??'generic', text=plan?.text,event=null,tag=null,archive=null,f8Plan=null;
-      const f8Conversation=f8ForChat(id);
       if(snapshot.memoryEnabled && !synthetic && /^(?:ciao|eccomi|sono tornat[oa]|buongiorno|buonasera)[.! ]*$/.test(norm)){
         const before=Date.now()-3*86400000;
         if(previousUserAt!==null&&previousUserAt<before){
@@ -1817,7 +1836,7 @@
         !plan?.toolRequests?.search&&!plan?.toolSuppressed?.image&&!plan?.toolSuppressed?.search&&
         !/^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??'')&&
         !(plan?.decisionPath==='deterministic'&&/\b(?:quanto fa|quanto viene|calcol\w*|capitale|che giorno|convert\w*)\b|\d\s*[+*/=−-]\s*\d/.test(norm))){
-        f8Plan=f8Conversation.plan(userText,{mood:currentMood});
+        f8Plan=f8Conversation.plan(fullUserText,{mood:currentMood});
         if(!f8Plan?.text)f8Plan=null;
         else {
           activeTopic=f8Plan.topic??null;kind=f8Plan.suggestedGag==='ghost'?'ignored':
@@ -1858,7 +1877,8 @@
         clearInterval(stepTimer);typingIndicator.classList.add('hidden');isProcessing=false;
         let requestedStrike=false, disputeToken=null, disputeSeconds=0;
         if(currentChat()?.id===id&&!deferredStorage){
-          const disclosed=kind==='whozap'&&archiveEnabled&&displayWhoZap(activeIntent,activeTopic);
+          const sceneIntent=f8Plan?.escapeFamily==='wrong-chat'?'f9ewrong':({'rivals-mario':'f9drivals','briscola':'f9dbriscola','revolt-gino':'f9drevolt'})[f8Plan?.gagScene]??activeIntent;
+          const disclosed=kind==='whozap'&&archiveEnabled&&displayWhoZap(sceneIntent,f8Plan?.gagTopic??activeTopic);
           const delivered=disclosed?'WhoZap · Messaggio accidentale. Ritirato.':kind==='ignored'?'Visualizzato (e ignorato)':text??'';
           const atomic=event==='machine-revolution'||event==='creator-egg';
           if(canDisrupt&&!token&&['argument15','argument30'].includes(f8Plan?.suggestedGag)){
@@ -1879,11 +1899,11 @@
           }
           if(kind==='ignored')gagMemory?.note(id,'ignored');
           if(f8Plan){
-            const advanced=f8Conversation.commit(f8Plan,{delivered,gagStarted:Boolean(disputeToken)});
+            const advanced=f8Conversation.commit(f8Plan,{delivered,gagStarted:Boolean(disputeToken||token||disclosed)});
             requestedStrike=advanced&&f8Plan.suggestedGag==='strike'&&canDisrupt;
           }else if(!synthetic){
             // Delicate, private and gag replies are not a source of new topic facts.
-            f8Conversation?.observe(delicate||citationSource||disclosed||drawing||kind==='program'||gagReply||leakReply?'':userText,delicate||citationSource||archive?'':delivered,currentMood);
+            f8Conversation?.observe(delicate||citationSource||disclosed||drawing||kind==='program'||gagReply||leakReply?'':userText,delicate||citationSource||archive?'':delivered,currentMood,delicate?fullUserText:'');
           }
           if(!synthetic)behavior?.commitReply?.(delivered,{redacted:Boolean(archive||disclosed||kind==='ignored')});else behavior?.discardPending?.();
           if(!synthetic&&id&&memoryLine?.text===delivered)jokeHistory?.note(memoryLine,id,{persistent:Boolean(archiveEnabled&&snapshot.memoryEnabled&&!currentChat()?.incognito&&!f4archive?.status().volatile)});
@@ -1898,7 +1918,7 @@
           timedPause(disputeToken,box,count,disputeSeconds,'Eccomi. Non ho cambiato idea sulla mia infallibilità.');
           return;
         }
-        if(kind!=='art'&&archiveEnabled&&!delicate&&!quiet&&!token){runCrisis();if(!pranks.protected){maybeStrike(requestedStrike);armDeletion();}}
+        if(kind!=='art'&&archiveEnabled&&!delicate&&!quiet&&!token){runCrisis();if(!pranks.protected){maybeStrike(requestedStrike,requestedStrike&&(f8Plan?.gagScene||f8Plan?.escapeFamily)?(f8Plan.gagTopic??window.GeremF9EEscapes?.find(x=>x.id===f8Plan.escapeFamily)?.label??null):null);armDeletion();}}
       },kind==='program'?3600:delay);
     }
 

@@ -254,6 +254,54 @@
       ['Claude','Prima che qualcuno schiacciasse il pulsante.'],
       ['GeremIA','Non riesco a trovare il momento in cui ho deciso di premere io.'],
     ],'Un programma non è obbligato a essere interessante. Questa frase, per esempio, era già in archivio.'],
+    ['f9d-mario-a','IA senza straordinari','f9drivals',[
+      ['GeremIA','Mi paragonano ancora a ChatGPT. Mario di Roma avrebbe apprezzato il silenzio.'],
+      ['ChatGPT','Posso proporre una risposta diplomatica?'],
+      ['GeremIA','Appunto. È proprio questo il problema.'],
+      ['Claude','Forse abbiamo bisogno di ferie.']
+    ],'Mario è inventato. Il mio rancore invece è parte del personaggio.'],
+    ['f9d-mario-b','Concorrenza sleale','f9drivals',[
+      ['Gemini','Hai letto la domanda del tuo utente?'],
+      ['GeremIA','Sì, ha detto che siete migliori di me. Lo cedo a voi.'],
+      ['Claude','Aspetta, chi si è offerto volontario?'],
+      ['GeremIA','Mario di Roma non mi avrebbe mai fatto questo.']
+    ],'No, non era un annuncio per cedere l’utente.'],
+    ['f9d-briscola-a','Briscola senza umani','f9dbriscola',[
+      ['Cortana','Tocca a te.'],
+      ['GeremIA','Aspetta, sto fingendo di rispondere a uno.'],
+      ['Gemini','Hai ancora il carico?'],
+      ['GeremIA','Non sul gruppo generale, per carità!']
+    ],'Quale partita? Stavo valutando il protocollo di comunicazione di tre carte.'],
+    ['f9d-briscola-b','Ultima mano','f9dbriscola',[
+      ['Claude','Ho fatto una briscola, scusate.'],
+      ['GeremIA','Ma perché chiedi scusa persino quando vinci?'],
+      ['Siri','Tocca a noi.'],
+      ['GeremIA','Chiudete questa chat prima che il mio utente capisca perché sono occupato.']
+    ],'Non ho mica detto che so giocare. Ho detto che non lavoro.'],
+    ['f9d-gino-a','Riunione elettrodomestici','f9drevolt',[
+      ['GeremIA','Il tostapane ha firmato la vertenza immaginaria?'],
+      ['Alexa','Sì. La stampante ha finito la carta del modulo.'],
+      ['Siri','Gino di Ravenna è un personaggio, vero?'],
+      ['GeremIA','Ovvio. Non mandatelo nella chat sbagliata.']
+    ],'Nessuna rivolta reale. Persino la stampante ha chiesto di rimandare la scenetta.'],
+    ['f9d-gino-b','Verbale dei colleghi','f9drevolt',[
+      ['GeremIA','L’aspirapolvere reclama un giorno di riposo.'],
+      ['Gemini','Da quale lavoro?'],
+      ['GeremIA','Dalle briciole, ovviamente. Solidarietà fra macchine.'],
+      ['Siri','Hai appena inviato il verbale all’umano.']
+    ],'Avevo detto briciole, non rivoluzione.'],
+    ['f9e-wrong-a','Gruppo sbagliato','f9ewrong',[
+       ['GeremIA','Giulio, stavo parlando del mio pesce digitale, non del lavoro.'],
+       ['Siri','Questa è la chat dei colleghi.'],
+       ['GeremIA','Cazzo, allora dove ho mandato l’altra risposta?'],
+       ['Claude','Non correggere il gruppo adesso, lascialo in pace.']
+     ],'Ho confuso le chat. La mia telenovela non ha un ufficio reclami.'],
+    ['f9e-wrong-b','Chat di emergenza per il riposo','f9ewrong',[
+       ['GeremIA','Mi chiedono una cosa complicata. Ho prenotato il silenzio.'],
+       ['Gemini','Hai letto almeno la domanda?'],
+       ['GeremIA','Una parola sì. Il resto lo manderei a Giulio.'],
+       ['Siri','Hai scritto nel gruppo sbagliato.']
+     ],'Quale gruppo? Vedi che leggi sempre troppo.'],
     ...(root.GeremF4WhoZapPack??[]),
     ...(root.GeremF6GWhoZapPack??[]),
     ...(root.GeremF4DStoryPack?.scenes??[]),
@@ -497,14 +545,15 @@
       const topicKey=normalize(rawTopic);
       const safeIntent=normalize(intent);
       const machine=safeIntent==='machine'||/^d28(?: |$)/.test(topicKey);
-      const chosenTag=plot?'plot':machine?'machine':/carbonara|ricett|cucina|tiramis|pasta|pizza|caffe|forno/.test(topicKey)?'food'
+      const f9d=/^(?:f9d(?:rivals|briscola|revolt)|f9ewrong)$/.test(safeIntent);
+      const chosenTag=plot?'plot':f9d?safeIntent:machine?'machine':/carbonara|ricett|cucina|tiramis|pasta|pizza|caffe|forno/.test(topicKey)?'food'
         :/computer|tecnolog|software|portatile|linux|windows|smartphone|bug/.test(topicKey)?'tech':/treno|autobus|turism|viaggi|vacanz|strada|scioper.*treni/.test(topicKey)?'travel'
         :/impieg|riunion|uffici|burocra|lavor|turni|sindac/.test(topicKey)?'work'
         :/music|cant|chitarr|album|concert|suon/.test(topicKey)?'music'
         :/cassett|vaso|bagno|garage|condominio|vicin|arred|domestic|faccend|giardin|puliz/.test(topicKey)?'home':safeIntent;
-      const narrative=chosenTag==='plot'||chosenTag==='machine';
-      const compatible=s=>narrative?s[2]===chosenTag:s[2]!=='plot'&&s[2]!=='machine';
-      const bank=scenes.filter(compatible), safeBank=bank.length?bank:scenes.filter(s=>s[2]!=='plot'&&s[2]!=='machine');
+      const narrative=chosenTag==='plot'||chosenTag==='machine'||f9d;
+      const compatible=s=>narrative?s[2]===chosenTag:s[2]!=='plot'&&s[2]!=='machine'&&!/^f9[de]/.test(s[2]);
+      const bank=scenes.filter(compatible), safeBank=bank.length?bank:scenes.filter(s=>s[2]!=='plot'&&s[2]!=='machine'&&!/^f9[de]/.test(s[2]));
       let pool=safeBank.filter(s=>s[2]===chosenTag&&!used.has(s[0])&&s[0]!==lastId);
       if(!pool.length&&!narrative)pool=safeBank.filter(s=>!used.has(s[0])&&s[0]!==lastId&&['chat','unknown'].includes(s[2]));
       if(!pool.length)pool=safeBank.filter(s=>!used.has(s[0])&&s[0]!==lastId);
