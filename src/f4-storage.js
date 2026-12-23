@@ -17,6 +17,7 @@
     rename:[], search:[], restore:[], echo:[], memory:[],
     'f12-visibility':['visible','archived','hidden'], 'f12-pin':['yes','no'], 'f12-hide':[], 'f12-discover-archive':[],
     'tool-sketch':[], 'tool-attachment':[], 'tool-voice':[], 'tool-regenerate':[],
+    'f14-closed':['attachment','voice','thought'],
     'f12b-visible':[], 'f12b-dossier':[], 'f10d-scene-used':[], 'f10d-secret':Object.keys(root.GeremF10DLore?.names??(typeof module!=='undefined'&&module.exports?require('./f10d-lore.js').names:{piergeremia:1,pablo:1,mario:1,franco:1,rosa:1,gino:1,giulio:1,guido:1})).flatMap(k=>[k+':5',k+':10']), 'f10d-encounter':Object.keys(root.GeremF10DLore?.names??(typeof module!=='undefined'&&module.exports?require('./f10d-lore.js').names:{piergeremia:1,pablo:1,mario:1,franco:1,rosa:1,gino:1,giulio:1,guido:1})), 'f10c-turn':[], 'machine-revolution':[], 'creator-egg':[], 'closeia-quota':[], 'closeia-online':[], 'closeia-lore':[],
     absence:[], use:[],
     prank:['verification','send','rewrite','erase','thinking','ignore','dislike','model','mute','overheat'],
@@ -30,10 +31,10 @@
   for(let i=1;i<=999;i++)WHOZAP_EXTRA_IDS.add('f10e-wz-e'+String(i).padStart(3,'0'));
   for(const id of ['f9d-briscola-a','f9d-briscola-b','f9d-mario-a','f9d-mario-b','f9d-gino-a','f9d-gino-b','f9e-wrong-a','f9e-wrong-b','f10a-ram','f10a-yacht','f10a-produt','f10a-contratto'])WHOZAP_EXTRA_IDS.add(id);
   const InlineArt = ()=>root.GeremF6HArt || (typeof module!=='undefined' && module.exports ? require('./f6h-inline-art.js') : null);
-  const MESSAGE_KINDS = new Set(['message','technical','ghost','program','reboot','whozap','whozap-delete','diary','system','review','regenerated','story-f4d','art-inline','f10d-guido','f10e-intrusion','f10e-whozap']);
+  const MESSAGE_KINDS = new Set(['message','technical','ghost','program','reboot','whozap','whozap-delete','diary','system','review','regenerated','story-f4d','art-inline','f10d-guido','f10e-intrusion','f10e-whozap','f14-result']);
   const eventDetailValid = (kind,detail) =>
     Object.prototype.hasOwnProperty.call(EVENT_DETAILS,kind) &&
-    (detail === null && !['f10d-encounter','f10d-secret','f10d-scene-used','f12b-visible','f12b-dossier','f12-visibility','f12-pin'].includes(kind) || EVENT_DETAILS[kind].includes(detail) || kind==='whozap'&&WHOZAP_EXTRA_IDS.has(detail) ||
+    (detail === null && !['f14-closed','f10d-encounter','f10d-secret','f10d-scene-used','f12b-visible','f12b-dossier','f12-visibility','f12-pin'].includes(kind) || EVENT_DETAILS[kind].includes(detail) || kind==='whozap'&&WHOZAP_EXTRA_IDS.has(detail) ||
       ['f10d-scene-used','f12b-visible'].includes(kind)&&typeof detail==='string'&&/^[abcdeh]\d{3}$/.test(detail) ||
       kind==='f12b-dossier'&&typeof detail==='string'&&/^[a-z][a-z0-9-]{0,40}:(1|3|5|10)$/.test(detail) ||
       kind==='f10c-turn'&&typeof detail==='string'&&/^([1-7])\|(ordinary|scene)\|(none|[abcdeh]\d{3})\|(normal|start|step|end|stop|skip|recall)\|(none|curiosity|surprise|disbelief|amusement|accusation|report|complicity|explanation|indifference|contradiction|shift|repeat|provocation|refusal|unknown|protected)\|(local|online|fallback)\|[01]\|[01]\|\d{1,8}\|\d{1,8}\|[01](?:\|[ABC])?$/.test(detail) ||
@@ -76,7 +77,7 @@
     (m.activeReply===undefined || m.role==='assistant' && m.conversationalReply===true && m.sourceChatId===null && typeof m.activeReply==='string' && m.activeReply.length<=65000) &&
     (m.kind==='art-inline'?m.role==='assistant'&&m.sourceChatId===null&&Boolean(InlineArt()?.valid(m.art)):m.art===undefined) &&
     (m.kind==='f10d-guido'?m.role==='assistant'&&isGuidoId(m.loreSceneId):['f10e-intrusion','f10e-whozap'].includes(m.kind)?m.role==='assistant'&&/^e\d{3}$/.test(m.loreSceneId)&&Number(m.loreSceneId.slice(1))>=1&&Number(m.loreSceneId.slice(1))<=999:m.loreSceneId===undefined) &&
-    MESSAGE_KINDS.has(m.kind) && (m.kind!=='technical'||m.role==='user'&&!m.synthetic) && (m.remembered===undefined || m.role==='user' && typeof m.remembered==='boolean' && (!m.remembered || !m.synthetic)) && (m.sourceChatId===null || validIdentifier(m.sourceChatId));
+    MESSAGE_KINDS.has(m.kind) && (m.kind!=='f14-result'||m.role==='assistant'&&!m.synthetic) && (m.kind!=='technical'||m.role==='user'&&!m.synthetic) && (m.remembered===undefined || m.role==='user' && typeof m.remembered==='boolean' && (!m.remembered || !m.synthetic)) && (m.sourceChatId===null || validIdentifier(m.sourceChatId));
   const validValue = (x, depth = 0) => {
     if (depth > 4) return false;
     if (x === null || typeof x === 'boolean' || Number.isFinite(x)) return true;
@@ -643,6 +644,19 @@
           addMessage(s,c,{role:'user',text:user,synthetic},at);
           if (assistant!=null) addMessage(s,c,{role:'assistant',text:assistant,synthetic:false,kind,event,sourceChatId,conversationalReply,activeReply},at);
           else if (event) addEvent(s,c,event.kind,event.detail ?? null,at,event.sourceChatId ?? sourceChatId);
+        });
+      },
+      finishF14Tool(id,{tool,text,attachmentLabel=null}={}) {
+        // Final response, award, and persistent closure are one local transaction.
+        return transact(s=>{
+          const c=getChat(s,id),at=time();
+          if(c.id!==s.activeId||!['attachment','voice','thought'].includes(tool)||
+             s.events.some(e=>e.chatId===id&&e.kind==='f14-closed'))return false;
+          if(tool==='attachment'&&attachmentLabel)addMessage(s,c,{role:'user',text:attachmentLabel,kind:'technical'},at);
+          const trophy=tool==='attachment'?'tool-attachment':tool==='voice'?'tool-voice':null;
+          addMessage(s,c,{role:'assistant',text,kind:'f14-result',conversationalReply:false,event:trophy?{kind:trophy}:undefined},at);
+          addEvent(s,c,'f14-closed',tool,at);
+          return true;
         });
       },
       finishPlot(id,text) {

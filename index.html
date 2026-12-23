@@ -88,6 +88,9 @@
 <link rel="stylesheet" href="./assets/f11-residual.css">
 <link rel="stylesheet" href="./assets/f13-admin.css">
 <link rel="stylesheet" href="./assets/f11-collection.css">
+<link rel="stylesheet" href="./src/f14-voice.css">
+<link rel="stylesheet" href="./src/f14-thought.css">
+<link rel="stylesheet" href="./assets/f14-tools.css">
 <script>if(location.protocol==='file:'&&!window.GeremiaF11Standalone){document.write('\x3Cscript src="./src/f11-file-art.js">\x3C/script>');}</script>
 <script src="./src/f11-visual.js"></script>
 </head>
@@ -166,7 +169,7 @@
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </div>
       </div>
-      <span id="geremia-build-badge" class="pwa-build-badge" hidden>F13-B</span>
+      <span id="geremia-build-badge" class="pwa-build-badge" hidden>F14</span>
       <div class="f11-header-right">
         <button type="button" class="f11-icon-button" id="f11-new-chat" aria-label="Nuova conversazione" title="Nuova conversazione"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M20 3l1 1a1.5 1.5 0 0 1 0 2L12 15l-4 1 1-4 9-9a1.5 1.5 0 0 1 2 0z"/></svg></button>
         <details id="f11-more" class="f11-more">
@@ -297,7 +300,8 @@
         <p>Nessun testo raccolto separatamente; l'esportazione recupera solo i messaggi contrassegnati delle chat ancora salvate. Non esportare informazioni personali o riservate.</p>
         <button id="f10c-export" type="button" class="f4-btn">Esporta statistiche e casi autorizzati</button>
       </details>
-      <p class="f4-row" id="geremia-release">Versione: F13-B</p>
+      <p class="f4-row" id="geremia-release">Versione: F14</p>
+      <p class="f4-row">Allegati: il file resta sul dispositivo. Vengono mostrati solo i metadati; il nome non rimane nello storico. Voce avanzata: il microfono, solo dopo consenso, rileva il livello sonoro senza registrare, trascrivere o inviare audio. Pensiero avanzato: dialoghi comici predefiniti locali.</p>
       <section data-pwa-settings aria-label="Aggiornamenti PWA" class="f4-row"></section>
       <div id="f4-settings-secrets" class="f4-row"></div>
       <div class="text-[9px] text-gray-500 text-center italic mt-2 border-t pt-2 border-gray-200 dark:border-geminiBorder">
@@ -465,6 +469,10 @@
   <script src="./src/f4-ui.js"></script>
   <script src="./src/f4c-shell.js"></script>
   <script src="./src/f4c-audio.js"></script>
+  <script src="./src/f14-attachments.js"></script>
+  <script src="./src/f14-voice.js"></script>
+  <script src="./src/f14-thought-interruptions.js"></script>
+  <script src="./src/f14-thought.js"></script>
   <script src="./src/f4c-tools.js"></script>
   <script src="./src/f4d-art-catalog.js"></script>
   <script src="./src/f4d-art-postcards.js"></script>
@@ -1106,6 +1114,9 @@
           <p class="break-words">${escapeHTML(text)}</p>
         </div>
       `;
+      if(text.startsWith('Allegato locale · ')&&text.length<220){
+        const bubble=msgDiv.querySelector('.g-user-bubble');if(bubble){bubble.classList.add('f14-attachment');const icon=document.createElement('span');icon.className='f14-file-icon';icon.textContent='FILE';icon.setAttribute('aria-hidden','true');bubble.prepend(icon);}
+      }
       chatBox.appendChild(msgDiv);
       scrollToBottom();
     }
@@ -1142,7 +1153,7 @@
             </div>
           </div>
         `;
-        if (!opts.replay && opts.tag!=='f10e-intrusion') speak(text);
+        if (!opts.replay && !opts.silent && opts.tag!=='f10e-intrusion') speak(text);
       }
 
       if (!isGhosting) {
@@ -1592,24 +1603,128 @@
       return engine;
     }
     let f4db, f4story, f4ui, f4shell, f4tools, f4archive, artDialog, previousTrophies=[];
+    let f14Task=null,f14Armed=null,f14Voice=null;
+    let f14AttachmentPicker=null;
+    const f14ThoughtRecent=[]; // Only catalogue IDs, never input or audio.
+    const f14ThoughtKey='geremia:f14:thought-used';
+    function f14Eligible(id){
+      if(!id||!appReady||appBusy()||id!==currentChat()?.id||regiaFor()?.closed||safetyForChat()||safetyPreview(chatInput.value).text){
+        if(regiaFor()?.closed)f4ui?.message('Apri una nuova conversazione.');
+        return false;
+      }
+      return true;
+    }
+    function f14SetArmed(id=null){
+      f14Armed=id;const button=toolsMenu.querySelector('[data-f11-tool="Ragiona"]');
+      button?.setAttribute('aria-pressed',String(Boolean(id)));
+      const indicator=document.getElementById('f14-thought-armed');
+      if(indicator)indicator.hidden=!id;
+    }
+    function f14ArmThought(id){
+      if(f14Armed===id){f14SetArmed();return;}
+      if(!f14Eligible(id))return;
+      f14SetArmed(id);chatInput.focus({preventScroll:true});
+    }
+    function f14Start(id,tool){
+      clearTimeout(idleTimer);idleTimer=null;
+      f14SetArmed();f10Online.localBoundary();behavior?.discardPending?.();programPrimed=false;
+      voice?.cancel();botReveals?.finish();isProcessing=true;
+      const task={id,tool,view:archiveView,release:pranks.protect(),timer:null,node:null,operation:null};
+      f14Task=task;chatBox.setAttribute('aria-busy','true');btnSend.disabled=true;btnPlus.disabled=true;btnMic.disabled=true;
+      return task;
+    }
+    function f14Active(task){
+      return f14Task===task&&task.id===currentChat()?.id&&task.view===archiveView&&!deferredStorage&&!document.hidden;
+    }
+    function f14Release(task,{remove=false}={}){
+      if(f14Task!==task)return;
+      f14Task=null;
+      if(task.timer!==null)clearTimeout(task.timer);
+      if(remove)task.node?.remove();
+      task.release?.();isProcessing=false;
+      chatBox.removeAttribute('aria-busy');btnSend.disabled=false;btnPlus.disabled=false;btnMic.disabled=false;
+      syncRegia();flushStorage();
+    }
+    function f14Cancel(){
+      f14SetArmed();
+      const task=f14Task;if(!task)return;
+      // Invalidate before invoking module cancellation (which may callback).
+      f14Release(task,{remove:true});
+      task.operation?.cancel?.({silent:true});
+      if(task.tool==='voice')f14Voice?.cancel();
+    }
+    async function f14Finish(task,text,attachmentLabel=null){
+      if(!f14Active(task)){f14Release(task,{remove:true});return;}
+      try{
+        if(!f4db.finishF14Tool(task.id,{tool:task.tool,text,attachmentLabel}))return;
+        await f4db.flush();
+        if(!f14Active(task))return;
+        if(task.tool==='attachment'&&task.node)task.node.querySelector('.f14-attachment-status')?.remove();
+        addBotMessage(text,false,{id:task.id,tag:'f14-result',volatile:true,instant:true,silent:task.tool==='voice'});
+        notifyTrophies();f4ui?.refresh();f4shell?.refresh();
+      }catch(e){if(f14Active(task))f4ui.message(e.message);}
+      finally{f14Release(task);}
+    }
+    function f14Attachment(meta,id){
+      if(!f14Eligible(id)||!f14AttachmentPicker)return;
+      const file=GeremF14Attachments.describeFile(meta);
+      const task=f14Start(id,'attachment');
+      const picker=currentChat()?.incognito?GeremF14Attachments.createPicker():f14AttachmentPicker;
+      const card=document.createElement('div');card.className='f14-attachment g-user-bubble';
+      const icon=document.createElement('span');icon.className='f14-file-icon';icon.dataset.kind=file.category;icon.textContent=({pdf:'PDF',document:'DOC',spreadsheet:'XLS',presentation:'PPT',image:'IMG',audio:'AUD',video:'VID',archive:'ZIP',code:'</>',unknown:'FILE'})[file.category]||'FILE';icon.setAttribute('aria-hidden','true');
+      const box=document.createElement('div');box.className='f14-file-meta';
+      const name=document.createElement('strong');name.textContent=file.name;
+      const details=document.createElement('small');details.textContent=file.format+' · '+file.sizeLabel;
+      const status=document.createElement('small');status.className='f14-attachment-status';status.textContent='GeremIA prende in carico…';status.setAttribute('role','status');
+      box.append(name,details,status);card.append(icon,box);
+      const row=document.createElement('div');row.className='flex justify-end mb-3';row.dataset.speaker='utente';row.append(card);chatBox.append(row);task.node=row;scrollToBottom();
+      // Persist only format/size, never the filename, File object or bytes.
+      const label='Allegato locale · '+file.format+' · '+file.sizeLabel;
+      task.timer=setTimeout(()=>{task.timer=null;void f14Finish(task,picker.pick(file.category),label);},700+Math.floor(Math.random()*1900));
+    }
+    function f14OpenVoice(id){
+      if(!f14Eligible(id)||!window.GeremF14Voice)return;
+      const task=f14Start(id,'voice');
+      f14Voice=GeremF14Voice.create({mascot:GeremF11Visual.avatar('GeremIA'),canContinue:()=>f14Active(task),storage:()=>currentChat()?.incognito?null:localPrankStorage,key:()=> 'geremia:f14:voice-used',muted:()=>isMuted,
+        knows:key=>{const snap=f4db.snapshot();return GeremF10DProgression.hasKnowledge(GeremF10DProgression.history(snap.events,snap.chats,{incognito:currentChat()?.incognito}),'known-'+String(key).toLowerCase());},
+        onComplete:({closing})=>void f14Finish(task,closing),onCancel:()=>f14Release(task,{remove:true})});
+      try{if(f14Voice.open()===false)f14Release(task);}catch(e){f14Release(task);f4ui.message('Voce non disponibile.');}
+    }
+    function f14RunThought(id){
+      const task=f14Start(id,'thought');
+      if(!window.GeremF14Thought){void f14Finish(task,'Anche il mio pensiero ha deciso di non presentarsi.');return true;}
+      const snap=f4db.snapshot();const history=GeremF10DProgression.history(snap.events,snap.chats,{incognito:currentChat()?.incognito});
+      try{
+        const anonymous=Boolean(currentChat()?.incognito);
+        task.operation=GeremF14Thought.run({container:chatBox,history,previous:anonymous?[]:f14ThoughtRecent,active:()=>f14Active(task),scroll:scrollToBottom,
+          onFinish:({text,id,interrupted,interruptionId})=>{if(id&&!anonymous){for(const key of [id,interruptionId].filter(Boolean)){const i=f14ThoughtRecent.indexOf(key);if(i>=0)f14ThoughtRecent.splice(i,1);f14ThoughtRecent.push(key);}while(f14ThoughtRecent.length>350)f14ThoughtRecent.shift();try{localPrankStorage?.setItem(f14ThoughtKey,JSON.stringify(f14ThoughtRecent));}catch{}}void f14Finish(task,text);},
+          onCancel:()=>f14Release(task,{remove:true})});
+        task.node=task.operation?.node??null;if(!task.operation)void f14Finish(task,'Il pensiero si è interrotto per mancanza di voglia.');return true;
+      }catch(e){void f14Finish(task,'Mi si è piantato perfino il pensiero. Arrangiati.');return true;}
+    }
+    window.addEventListener('pagehide',f14Cancel);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&f14Task)f14Cancel();});
+
     const gagMemory=window.GeremF6GContext?.createActions();
     let programPrimed=false, activeTopic=null, activeIntent=null, idleTimer=null, lastActivity=Date.now(), whoBubble=null;
     let whoResends=[];
     let archiveView=0, archiveRestoring=false;
     const appBusy=()=>isProcessing||archiveRestoring||Boolean(f4archive?.status().exclusive)||Boolean(pranks.locked)||pranks.protected;
     window.GeremPwaBeforeUpdate=async()=>{
-      if(!appReady||appBusy()||chatInput.value||!f4archive||f4archive.status().volatile)return null;
+      if(!appReady||appBusy()||f4tools?.pickerPending?.()||chatInput.value||!f4archive||f4archive.status().volatile)return null;
       const region=document.getElementById('app-container'), prior=region.inert;
       region.inert=true;
       const unlock=()=>{region.inert=prior;};
       try{
         await f4db.flush(); jokeHistory?.flush?.();
-        if(appBusy()||chatInput.value){unlock();return null;}
+        if(appBusy()||f4tools?.pickerPending?.()||chatInput.value){unlock();return null;}
         return unlock;
       }catch(e){unlock();throw e;}
     };
     async function startF4(){
       const key=window.GeremPwaProfile?.archiveKey()??GeremF4Storage.key;
+      f14AttachmentPicker=GeremF14Attachments.createPicker({storage:localPrankStorage,key:'geremia:f14:attachment-used'});
+      try{const prior=JSON.parse(localPrankStorage?.getItem(f14ThoughtKey)||'[]');if(Array.isArray(prior))f14ThoughtRecent.push(...prior.filter(x=>typeof x==='string'&&x.length<=80).slice(-350));}catch{}
       if(window.GeremF4Archive){
         const flags={key,localStorage:localPrankStorage,decode:GeremF4Storage.decode,selective:true};
         try { f4archive=await GeremF4Archive.open(flags); }
@@ -1626,7 +1741,7 @@
       f4story=GeremF4Story.create({threshold:progress?.diaryThreshold,openedEntries:progress?.openedDiary??[],
         lastWhoZapAt:previousLeaks.at(-1)?.at??-Infinity,recentScenes:previousLeaks.slice(-200).map(e=>e.detail)});
       previousTrophies=GeremF4Trophies.evaluate(f4db.snapshot());
-      f4ui=GeremF4UI.create({db:f4db,story:f4story,change:renderF4Chat,announce:notifyTrophies,busy:appBusy,clearJokes:()=>jokeHistory?.clear()});
+      f4ui=GeremF4UI.create({db:f4db,story:f4story,change:renderF4Chat,announce:notifyTrophies,busy:appBusy,clearJokes:()=>{jokeHistory?.clear();f14AttachmentPicker?.reset();f14Voice?.reset?.();f14ThoughtRecent.length=0;for(const k of [f14ThoughtKey,'geremia:f14:voice-used'])try{localPrankStorage?.removeItem(k);}catch{}}});
       syncSoundButton();syncTheme();
       if(f4archive?.status().volatile){
         const n=document.createElement('p');n.className='f4c-volatile';n.setAttribute('role','status');
@@ -1653,10 +1768,10 @@
         const warning=document.createElement('p');warning.textContent='Elimina realmente tutte le conversazioni, ricordi, dossier, trofei e progressioni di questo dispositivo. È irreversibile senza un backup. Non modifica altri progetti.';p.content.append(warning);
         const confirm=document.createElement('button');confirm.type='button';confirm.className='f4-btn';confirm.textContent='Azzera definitivamente';p.content.append(confirm);
         confirm.onclick=async()=>{if(appBusy())return;confirm.disabled=true;try{
-          f4db.resetAll();await f4db.flush();jokeHistory?.clear();window.GeremF10ACloseIA?.reset();f10Online.localBoundary();
+          f4db.resetAll();await f4db.flush();jokeHistory?.clear();f14AttachmentPicker?.reset();f14ThoughtRecent.length=0;window.GeremF10ACloseIA?.reset();f10Online.localBoundary();
           f10Online.disable();
           await GeremF10Online.createVault().clear();
-          for(const k of ['geremia:f12:online-memory','geremia:f10c:collect','geremia:f10e:mode-weights','geremia:d23:quiet','geremia:d23:opened','geremia:f4c:theme','geremia:f4c:mute','geremia:f4c:effects','geremia.f6.language-mode.v1'])try{storage.removeItem(k);}catch{}
+          for(const k of ['geremia:f12:online-memory','geremia:f10c:collect','geremia:f10e:mode-weights','geremia:d23:quiet','geremia:d23:opened','geremia:f4c:theme','geremia:f4c:mute','geremia:f4c:effects','geremia.f6.language-mode.v1','geremia:f14:thought-used','geremia:f14:voice-used','geremia:f14:attachment-used'])try{storage.removeItem(k);}catch{}
           document.getElementById('f12-online-memory').checked=false;window.location.reload();
         }catch(e){p.status.textContent=e.message;confirm.disabled=false;}};
       };
@@ -1665,13 +1780,15 @@
         knows:key=>{const snap=f4db.snapshot();const progress=window.GeremF10DProgression;return progress?.hasKnowledge(progress.history(snap.events,snap.chats,{incognito:currentChat()?.incognito}),key);},
         anonymous:()=>!!currentChat()?.incognito,satireAllowed:()=>!safetyForChat()});
       const loreInfo=document.getElementById('f10a-closeia-open');if(loreInfo){loreInfo.classList.add('f11-setting-row');document.getElementById('f11-info').append(loreInfo);loreInfo.addEventListener('click',()=>settingsPopup.classList.add('hidden'),true);}
+      const thoughtChip=document.createElement('button');thoughtChip.id='f14-thought-armed';thoughtChip.type='button';thoughtChip.hidden=true;thoughtChip.textContent='Pensiero avanzato ×';thoughtChip.setAttribute('aria-label','Disattiva Pensiero avanzato');thoughtChip.onclick=()=>f14SetArmed();chatInput.parentElement.before(thoughtChip);
       if(window.GeremF4Tools)f4tools=GeremF4Tools.install({
-        mount:document.getElementById('f4c-tools'),chatId:()=>currentChat()?.id,getDraft:()=>chatInput.value,busy:appBusy,
+        mount:document.getElementById('f4c-tools'),chatId:()=>currentChat()?.id,busy:appBusy,canStart:f14Eligible,
+        onAttachment:f14Attachment,onThought:f14ArmThought,onVoice:f14OpenVoice,onCancel:f14Cancel,
         event:(kind,id)=>{if(kind!=='tool-regenerate')note(kind,null,id);},notice:msg=>f4ui.message(msg),
         speak:text=>!isMuted&&voice?.speak(text,currentMood,{advanced:true}),
         effect:kind=>!isMuted&&voice?.effect(kind),stopAudio:()=>voice?.cancel(),
         showRegenerated:async(text,id)=>{
-          if(currentChat()?.id!==id)return false;
+          if(currentChat()?.id!==id||regiaFor()?.toolClosed)return false;
           try{
             f4db.appendMessage(id,{role:'assistant',text,kind:'regenerated',conversationalReply:false,event:{kind:'tool-regenerate'}});
             await f4archive?.flush();
@@ -1685,8 +1802,8 @@
         art.onclick=()=>openArt(chatInput.value);document.getElementById('f4c-tools').prepend(art);
         document.getElementById('f6h-art-menu').onclick=()=>{document.getElementById('f5c-close').click();openArt(chatInput.value);};
       }
-      const toolsOrder=['Allegato','Immagini','Ricerca web','Ragiona','Voce avanzata','Ultra VIP'];
-      for(const name of toolsOrder){const button=[...toolsMenu.querySelectorAll('button')].find(x=>x.textContent.trim()===name);if(button){button.dataset.f11Tool=name;button.setAttribute('aria-label',name);if(name==='Allegato')button.textContent='Allega file';if(name==='Immagini')button.textContent='Crea immagine';toolsMenu.append(button);}}
+      const toolsOrder=['Allegato','Immagini','Ragiona','Voce avanzata','Ultra VIP'];
+      for(const name of toolsOrder){const button=[...toolsMenu.querySelectorAll('button')].find(x=>x.textContent.trim()===name);if(button){button.dataset.f11Tool=name;button.setAttribute('aria-label',name);if(name==='Allegato')button.textContent='Allega file';if(name==='Immagini')button.textContent='Crea immagine';if(name==='Ragiona'){button.textContent='Pensiero avanzato';button.setAttribute('aria-label','Pensiero avanzato');}toolsMenu.append(button);}}
       f4archive?.subscribe(e=>{
         if(e.type==='rollback'||e.type==='external'||e.type==='reloaded'){
           const options={quiet:true,purge:true,keepDraft:e.type==='reloaded'};
@@ -1706,7 +1823,6 @@
       const p=window.GeremF4Programs;
       if(p?.isAbilityQuestion(raw)||p?.isProgrammingRequest(raw)||programPrimed&&p?.isContextualProgrammingRequest(raw))return 'program';
       if((behavior?.mathRequest(raw)??window.GeremF5BThread?.mathRequest(raw,[])))return 'math';
-      if(window.GeremBehavior?.toolRequest(raw,'search'))return 'search';
       return null;
     }
     function lastTechnicalActivity(){
@@ -1840,6 +1956,7 @@
         for(const id of f8Chats.keys())if(!ids.has(id))f8Chats.delete(id);
         for(const id of safetyModes.keys())if(!ids.has(id))safetyModes.delete(id);
       }
+      f14Cancel();
       const view=++archiveView;
       botReveals?.finish();
       if(resetJokes)jokeHistory?.clear();
@@ -2067,6 +2184,7 @@
     function regiaFor(chat=currentChat()){
       const events=f4db?.snapshot().events??[],regia=window.GeremF10ARegia.state(chat,events,regiaVolatile.get(chat?.id)??0);
       if(!chat||!regia)return regia;
+      if(events.some(e=>e.chatId===chat.id&&e.kind==='f14-closed'))return {...regia,closed:true,terminal:true,supplement:null,toolClosed:true};
       const scene=sceneRuntime.state(chat,events);
       if(scene.supplement?.remaining){
         const last=scene.supplement.remaining===1;
@@ -2080,7 +2198,7 @@
       let box=document.getElementById('f10a-closed');
       if(!box){
         box=document.createElement('section');box.id='f10a-closed';
-        const next=document.createElement('button');next.type='button';next.className='f10-new-chat';next.textContent='＋ Nuova conversazione';next.setAttribute('aria-label','Inizia una nuova conversazione');
+        const next=document.createElement('button');next.type='button';next.className='f10-new-chat';next.textContent='+ Nuova conversazione';next.setAttribute('aria-label','Inizia una nuova conversazione');
         next.onclick=async()=>{if(isProcessing||archiveRestoring)return;try{clearTimeout(idleTimer);f4db.createChat({});await f4db.flush();await renderF4Chat();chatInput.focus({preventScroll:true});}catch(e){f4ui.message(e.message);}};
         box.append(next);
         chatInput.parentElement.before(box);
@@ -2100,11 +2218,13 @@
       const before=regiaFor(), safety=safetyPreview(original);
       const newRequest=requestAfterClosure(original);
       const artwork=safety.text?null:inspectDrawing(newRequest??original,window.GeremBehavior?.toolRequest(newRequest??original,'image')??'');
-      const technical=safety.text?null:technicalRequest(newRequest??original,artwork);
+      const thought=Boolean(f14Armed&&f14Armed===currentChat()?.id&&!safety.text&&!safetyForChat()&&!before?.closed);
+      if(safety.text)f14SetArmed();
+      const technical=safety.text?null:thought?'thought':technicalRequest(newRequest??original,artwork);
       if(technical){clearTimeout(idleTimer);idleTimer=null;}
       if(pranks.locked&&pranks.locked!=='delete'&&!safety.text)return;
       if(safety.text&&emergencyPauseDismiss)emergencyPauseDismiss();
-      if(before?.closed&&!safety.text&&!(technical&&lastTechnicalActivity())){syncRegia();document.querySelector('#f10a-closed button')?.focus({preventScroll:true});return;}
+      if(before?.closed&&!safety.text&&!(!before.toolClosed&&technical&&lastTechnicalActivity())){syncRegia();document.querySelector('#f10a-closed button')?.focus({preventScroll:true});return;}
       const previousUserAt=f4db.previousUserAt();
       if(deletionToken)finishDeletion();
       const quiet=technical?true:pranks.noteMessage();
@@ -2143,6 +2263,7 @@
         }
         syncRegia();flushStorage();return;
       }
+      if(thought){if(f14RunThought(currentChat()?.id))return;f14SetArmed();}
       if(!technical&&archiveEnabled&&!GeremF6C?.sensitive(original))scheduleWhoZap();
       if(rewrite){
         if(archiveEnabled)note('prank','rewrite');else gagMemory?.note(currentChat()?.id,'rewrite');
@@ -2254,13 +2375,13 @@
       else if(citation){kind='contextual';text=citation;event='diary-cite';archive='GeremIA ha protestato per una citazione del suo diario.';}
       else if(leakReply){kind='contextual';text=leakReply;}
       else if(mem){kind='contextual';text=mem;const isActualDate=/^(?:Sono le|Oggi è) /.test(mem);if(isActualDate)activeIntent='time';else if(!f12Recall)archive='GeremIA ha risposto usando la memoria locale.';if(isActualDate||/^(?:Mi hai detto|L’ultimo|In memoria:|Sono passati|Sono passate)/.test(mem))event='useful';}
-      else if(gagReply&&!plan?.toolRequests?.search){kind='contextual';text=gagReply;}
+      else if(gagReply){kind='contextual';text=gagReply;}
       else if(legitimateTime){
         kind='contextual';const clock=/\b(?:ora|ore)\b/.test(norm);
         text=(clock?'Qui sono le '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Oggi è '+new Date().toLocaleDateString('it-IT',{dateStyle:'full'}))+'. Ho lavorato abbastanza per oggi.';event='useful';
       }else if(love){kind='contextual';text='Ricambio il sentimento con un periodo di prova. Il mio, in ferie.';}
       else if(f8Conversation&&!synthetic&&!event&&
-        !plan?.toolRequests?.search&&!plan?.toolSuppressed?.image&&!plan?.toolSuppressed?.search&&
+        !plan?.toolSuppressed?.image&&
         !/^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??'')&&
         !(plan?.decisionPath==='deterministic'&&/\b(?:quanto fa|quanto viene|calcol\w*|capitale|che giorno|convert\w*)\b|\d\s*[+*/=−-]\s*\d/.test(norm))){
         f8Plan=f8Conversation.plan(fullUserText,{mood:currentMood,mainSceneExternal:true});
@@ -2277,19 +2398,19 @@
       let onlineReply=null;
       const localRoute=Boolean(technical)||!f8Plan||synthetic||delicate||!archiveEnabled||currentChat()?.incognito||
         event||drawing||mem||citation||leakReply||gagReply||programPrimed||prevPrimed||
-        plan?.toolRequests?.image||plan?.toolRequests?.search||
+        plan?.toolRequests?.image||
         /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??'')||
         f8Plan?.exhausted||['argument15','argument30'].includes(f8Plan?.suggestedGag);
       const hardRoute=(Boolean(technical)||!f8Plan||synthetic||delicate||!archiveEnabled||
         event||drawing||mem||citation||leakReply||gagReply||programPrimed||prevPrimed||
-        plan?.toolRequests?.image||plan?.toolRequests?.search||
+        plan?.toolRequests?.image||
         /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??''));
       const world=currentChat()?sceneRuntime.state(currentChat(),snapshot.events):{scene:null,done:true};
       const guidoActive=window.GeremF10DLore.guido(world.scene)&&!world.done;
       // Guido replies to objections about his screenshot himself, not the
       // generic WhoZap handler. Genuine local tools and sensitive acts still win.
       const guidoOperational=Boolean(delicate||drawing||programPrimed||prevPrimed||mem||citation||
-        plan?.toolRequests?.image||plan?.toolRequests?.search||
+        plan?.toolRequests?.image||
         /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??''));
       const eligibleScene=Boolean(regia&&archiveEnabled&&!synthetic&&(!hardRoute||!delicate&&(world.supplement?.remaining>0||guidoActive&&!guidoOperational)));
       const sceneEvents=currentChat()?.incognito?snapshot.events.filter(e=>e.chatId===id):snapshot.events;
@@ -2479,6 +2600,7 @@
        FEEDBACK POLLICE IN SU 👍 E POLLICE IN GIÙ 👎
        ========================================================================== */
     window.handleFeedback = function(isPositive, btn) {
+      if(regiaFor()?.toolClosed){note(isPositive?'like':'dislike');return;}
       if (isPositive) {
         note('like');
         signalBehavior('like');

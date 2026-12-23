@@ -1,0 +1,24 @@
+/* F14 inline advanced thought: styles scoped to new box. */
+.f14-thought{
+ display:block;position:relative;max-width:100%;margin:12px 0;padding:14px 15px;
+ color:inherit;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 16%,transparent);
+ border-radius:17px;background:color-mix(in srgb,currentColor 4%,transparent);
+ overflow-wrap:anywhere;box-sizing:border-box;font-size:.95rem;
+}
+.f14-thought-head{display:flex;align-items:center;gap:8px;min-width:0}
+.f14-thought-title{font-weight:650;flex:1}
+.f14-thought-dot{width:9px;height:9px;border-radius:50%;background:#7c8de9;display:inline-block;flex:none;animation:f14-thought-pulse 1.3s ease-in-out infinite}
+.f14-thought-stop{border:1px solid currentColor;color:inherit;background:transparent;padding:7px 10px;border-radius:10px;font:inherit;font-size:.82rem;cursor:pointer;min-height:34px}
+.f14-thought-stop:focus-visible{outline:2px solid #6b85fb;outline-offset:3px}
+.f14-thought-steps{padding:0;margin:13px 0 10px;display:grid;gap:7px;list-style:none}
+.f14-thought-line{position:relative;margin:0;padding:0 0 0 13px;line-height:1.45;animation:f14-thought-enter .25s ease-out}
+.f14-thought-line:before{content:'';position:absolute;left:1px;top:.62em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5}
+.f14-thought-caption{display:block;font-size:.75rem;opacity:.75}
+.f14-thought[data-running=false] .f14-thought-steps{opacity:.9}
+.f14-thought[data-wiped=true] .f14-thought-line{animation:f14-thought-enter .18s ease-out}
+@keyframes f14-thought-pulse{50%{opacity:.38;transform:scale(.72)}}
+@keyframes f14-thought-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media (max-width:380px){.f14-thought{padding:11px 10px}.f14-thought-head{gap:6px}.f14-thought-stop{padding:6px 8px}}
+@media (prefers-reduced-motion:reduce){.f14-thought-line,.f14-thought-dot{animation:none!important}}
+/* Once the thought completes, no lingering opacity animation. */
+.f14-thought[data-running=false] .f14-thought-line{animation:none;opacity:1;transform:none}

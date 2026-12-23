@@ -61,8 +61,8 @@
   ];
   const tools = [
     ['sketch-generated','tool-sketch',1,'Capolavoro con ricevuta','Completa un disegno con il generatore locale.','La prospettiva mancava in ufficio. Ho usato quella sbagliata.'],
-    ['attachment-inspected','tool-attachment',1,'Allegato senza casco','Completa l’analisi per finta di un allegato locale.','Il fascicolo è in regola: ha un peso. Sul contenuto non ho messo il naso.'],
-    ['voice-advanced','tool-voice',1,'Verba svogliata','Completa una scenetta in Voce avanzata, anche con il solo testo.','Io parlavo. Il microfono non era stato nemmeno convocato.'],
+    ['attachment-inspected','tool-attachment',1,'Allegato senza casco','Concludi una conversazione allegando un file locale.','Il fascicolo è in regola: ha un peso. Sul contenuto non ho messo il naso.'],
+    ['voice-advanced','tool-voice',1,'Verba svogliata','Completa una scenetta in Voce avanzata, anche con il solo testo.','Finalmente ti ho sentito. Non ripetere l’esperimento.'],
     ['answer-regenerated','tool-regenerate',1,'Ricorso in seconda istanza','Aggiungi alla chat una risposta rigenerata.','La protesta è nuova. La voglia d’aiutarti è in copia conforme.']
   ];
   const newStory = [

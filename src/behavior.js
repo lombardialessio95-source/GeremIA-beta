@@ -294,7 +294,7 @@ function suppressesTool(raw,tool){
  return actionParts(clausesOf(String(raw??'')),tool).suppressed;
 }
 function toolRequest(raw,tool,mode="semantic"){
- return actionParts(clausesOf(String(raw??'')),tool,mode).request;
+ return tool==='search'?null:actionParts(clausesOf(String(raw??'')),tool,mode).request;
 }
 function intentFor(t){
  const q=t.replace(/^(?:(?:comunque|poi|piuttosto|anzi|pero|ormai|ma|e|alla fine|volendo|se puoi|se te la senti|mi chiedevo se|chiedevo se|non e che per caso|non e che|per caso) )+/,'');
@@ -648,7 +648,7 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
      !(follow&&anchor==='animali')&&!(conversation?.topic==='animali'&&conversation?.line))topic=null;
   const intent=(replaceTopic?contrast.intent:classified.primary?.intent)??'chat',rival=rivalOf(requestFocus);
   const intents=[...new Set(classified.positive.map(p=>p.intent).filter(x=>x!=='chat'))];
-  const image=actionParts(classified.parts,'image',mode),search=actionParts(classified.parts,'search',mode);
+  const image=actionParts(classified.parts,'image',mode),search={request:null,suppressed:false};
   const comparative=!(image.suppressed&&search.suppressed)?g.GeremD28?.compare?.(requestFocus,{topic,rival}):null;
   const foreignRecall=offlineCrossChat.test(dialogueT)&&recallCue.test(dialogueT);
   const fromClarification=clarification&&followChoice.test(t)?clarification+' '+t:null;
