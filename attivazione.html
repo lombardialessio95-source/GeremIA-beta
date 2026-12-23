@@ -1,0 +1,19 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';form-action 'none';base-uri 'none'"><title>GeremIA · Primo accesso</title>
+<style>body{font:17px/1.5 system-ui;max-width:480px;margin:auto;padding:28px;color:#202124;background:#f8f9fc}b{color:#5d43cd}button{background:#24232b;color:white;padding:15px 20px;border:0;border-radius:30px;font:bold 16px system-ui}textarea{width:100%;font:16px monospace;padding:14px;box-sizing:border-box;border:1px solid #ccc;border-radius:15px}h1{line-height:1.15}</style>
+<b>✦　CloseIA　/　GeremIA F13-B</b><h1>Primo accesso del proprietario</h1>
+<p>Genera la chiave sul tuo dispositivo. La generazione avviene qui, senza inviare i valori al server. Il codice non concede accesso finché l’impronta non è configurata su Cloudflare. Prima di chiuderla, conserva entrambi i valori nel tuo gestore di password. Non inviarli in chat.</p>
+<button id="gen">Genera sul dispositivo</button><p id="err"></p>
+<section hidden id="out"><h3>1 · Codice personale</h3>Da inserire solo in GeremIA al primo accesso. <textarea aria-label="Codice" readonly spellcheck="false" autocomplete="off" rows="3" id="code"></textarea><h3>2 · Impronta per Cloudflare</h3>Da inserire nel segreto <strong>ADMIN_BOOTSTRAP_HASH</strong> del nuovo Worker. <textarea aria-label="Impronta" readonly spellcheck="false" autocomplete="off" rows="3" id="digest"></textarea><p>Se chiudi la pagina prima di averli salvati, dovrai rigenerarli entrambi e aggiornare il segreto.</p></section>
+<script>
+for(const area of document.querySelectorAll('textarea')){
+const btn=document.createElement('button');btn.textContent='Copia '+area.getAttribute('aria-label').toLowerCase();area.after(btn);btn.onclick=async()=>{try{await navigator.clipboard.writeText(area.value);btn.textContent='Copiato'}catch{area.select();btn.textContent='Selezionato · premi Copia'}}}
+
+document.querySelector('#gen').onclick=async function(){
+this.disabled=true;
+try{
+const value='act_'+btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+document.querySelector('#digest').value=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+document.querySelector('#code').value=value;this.hidden=true;document.querySelector('#out').hidden=false
+}catch{document.querySelector('#err').textContent='Apri il link direttamente in Chrome.'}}
+</script></html>
