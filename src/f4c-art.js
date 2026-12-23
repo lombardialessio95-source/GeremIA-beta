@@ -48,7 +48,7 @@
     ['gomitolo','gomitol[oi]', 'object','#d990af'],['lampione','lampion[ei]', 'object','#778492']
   ].concat([...vectors].map(([n,d])=>[n,d.alias,'vector',d.color])).map(([name,re,type,color])=>({name,re:new RegExp('\\b(?:'+escaped(name)+'|'+re+')\\b','g'),type,color}));
   const backdrop={
-    parco:'parc[oh][i]?|prat[oi]|giardin[oi]|campagn[ae]', montagne:'montagn[ae]|alp[ei]|vetta|neve',
+    parco:'parc[oh][i]?|prat[oi]|giardin[oi]|campagn[ae]', montagne:'montagn[ae]|mont[ei]|alp[ei]|vett[ae]|neve|cim[ae]|sommita',
     spiaggia:'spiagge|spiaggia|mare|ocean[oi]|isol[ae]', spazio:'spazi[oi]|galassi[ae]|marte|cosmo|orbit[ae]',
     città:'citta|strad[ae]|metropol[ei]|piazz[ae]', deserto:'desert[oi]|saharah?|dun[ae]',
     bosco:'bosc[oh][i]?|forest[ae]|selv[ae]', aula:'aula|scuol[ae]|stanza|salott[oi]',
@@ -77,7 +77,7 @@
   const makeHits=(table,s)=>rankHits(Object.entries(table).flatMap(([name,re])=>[...s.matchAll(R(re)),...s.matchAll(R(escaped(name)))].map(m=>({name,start:m.index,end:m.index+m[0].length,word:m[0],exact:m[0]===norm(name)}))));
   const prefix=(s,i)=>s.slice(Math.max(0,i-42),i);
   const negative=before=>/\b(?:senza|(?:togli|rimuovi|leva)(?: il| la| lo| l'| le| i| gli| un| una)?|non)\s*$/.test(before);
-  const situated=before=>/\b(?:a[l]?|alla|al[l]?e|all'|alle|ai|nell'|sull'|nel|nello|nella|nelle|nei|nel[l]?a|su[l]?|sulla|sullo|sulle|sui|in|dentro|sott'acqua|sfondo(?: in| di| con)?|ambientat[oaie](?: in)?|passa a)\s*$/.test(before);
+  const situated=before=>/\b(?:a[l]?|alla|al[l]?e|all'|alle|ai|nell'|sull'|nel|nello|nella|nelle|nei|nel[l]?a|su[l]?|sulla|sullo|sulle|sui|in|dentro|sott'acqua|sfondo(?: in| di| con)?|ambientat[oaie](?: in)?|passa a)\s*(?:(?:un|uno|una|il|lo|la|i|gli|le)\s+)?$/.test(before);
   const nouns=/\b(?:due|tre|quattro|cinque|[2-5])\s*$/;
   const amount={due:2,tre:3,quattro:4,cinque:5};
   const flexColor=word=>({rossa:'rosso',rossi:'rosso',rosse:'rosso',verdi:'verde',nera:'nero',neri:'nero',nere:'nero',bianca:'bianco',bianchi:'bianco',bianche:'bianco',gialla:'giallo',gialli:'giallo',gialle:'giallo',azzurra:'azzurro',azzurri:'azzurro',azzurre:'azzurro',grigia:'grigio',grigi:'grigio',grigie:'grigio',marroni:'marrone',arancioni:'arancione',dorato:'oro',dorata:'oro'})[word]||word;

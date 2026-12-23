@@ -86,6 +86,7 @@
 <link rel="stylesheet" href="./src/f10e-intrusion.css">
 <link rel="stylesheet" href="./assets/f6h-inline-art.css">
 <link rel="stylesheet" href="./assets/f11-residual.css">
+<link rel="stylesheet" href="./assets/f13-admin.css">
 <link rel="stylesheet" href="./assets/f11-collection.css">
 <script>if(location.protocol==='file:'&&!window.GeremiaF11Standalone){document.write('\x3Cscript src="./src/f11-file-art.js">\x3C/script>');}</script>
 <script src="./src/f11-visual.js"></script>
@@ -165,7 +166,7 @@
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </div>
       </div>
-      <span id="geremia-build-badge" class="pwa-build-badge" hidden>F11</span>
+      <span id="geremia-build-badge" class="pwa-build-badge" hidden>F13-B</span>
       <div class="f11-header-right">
         <button type="button" class="f11-icon-button" id="f11-new-chat" aria-label="Nuova conversazione" title="Nuova conversazione"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M20 3l1 1a1.5 1.5 0 0 1 0 2L12 15l-4 1 1-4 9-9a1.5 1.5 0 0 1 2 0z"/></svg></button>
         <details id="f11-more" class="f11-more">
@@ -241,6 +242,7 @@
 
       <section class="f11-settings-group" id="f11-aspetto"><h3>Aspetto</h3><label class="f11-choice-row" for="f11-theme-choice"><span><i class="fa-solid fa-moon" aria-hidden="true"></i> Tema</span><select id="f11-theme-choice" aria-label="Tema"><option value="system">Sistema</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select></label><button type="button" class="g-action f11-setting-row" id="f4c-audio-options"><i class="fa-solid fa-volume-high" aria-hidden="true"></i>Voce ed effetti<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></section>
       <section class="f11-settings-group" id="f11-privacy"><h3>Privacy</h3><button type="button" class="g-action f11-setting-row" id="f11-memory-settings">Gestisci ricordi<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="g-action f11-setting-row" id="f4c-archive"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg>Archivio e backup<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></section>
+      <section class="f11-settings-group" id="f12-personal"><h3>Memoria</h3><button type="button" class="g-action f11-setting-row" id="f12-dossier">Documenti riservati<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><label class="f11-choice-row"><span>Richiami online facoltativi</span><input type="checkbox" id="f12-online-memory"></label><p class="f4-text">Se abilitati, a Gemma possono arrivare solo categorie di interazioni (critiche, apprezzamenti, ritorni), non nomi, ricordi o chat precedenti. In Incognito non si inviano.</p><button type="button" class="g-action f11-setting-row" id="f12-reset">Azzera i dati locali<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></section>
       <section class="f11-settings-group" id="f11-info"><h3>Informazioni</h3></section>
       <div id="f5c-sidebar-settings"><label class="g-language-mode" for="f6-language-mode">Comprensione<select id="f6-language-mode" aria-describedby="f6-language-help"><option value="light">Leggera</option><option value="semantic">Semantica locale</option></select><small id="f6-language-help">Entrambe funzionano offline. La semantica riconosce più formulazioni, senza scaricare un modello.</small></label></div>
       <h3 class="f11-labyrinth-label">Preferenze avanzate</h3>
@@ -252,25 +254,31 @@
       </div>
 
       <details id="f10-online-settings">
-        <summary>Accesso online e diagnostica</summary>
-        <p>Facoltativo. Con il tuo consenso, il testo inviato e fino a quattro scambi online precedenti raggiungono il Worker e il fornitore selezionato. Non inviare dati personali, segreti o credenziali in chat. Memoria, diario, archivio e strumenti restano locali; modalità anonima sempre offline.</p>
+        <summary>G.E.M.M.A.™ e accesso aziendale</summary>
+        <p><strong>Ignoranza Artificiale</strong>: pubblica, gratuita, offline, senza codice. Tutti gli strumenti locali restano disponibili.</p>
+        <p><strong>G.E.M.M.A.™</strong>: General Experimental Megabrain Management Algorithm. Modello reale Gemma 4 26B tramite Cloudflare Workers AI, facoltativo.</p>
+        <p>Con il tuo consenso, il testo inviato, massimo quattro scambi online precedenti e l'eventuale contesto pertinente raggiungono il Worker e Cloudflare. Non inviare dati personali, segreti o credenziali. Memoria completa, diario, archivio e strumenti restano locali; modalità anonima sempre offline.</p>
         <div class="f10-online-fields">
-          <label>Indirizzo Worker <input id="f10-url" type="url" autocomplete="off" spellcheck="false" placeholder="Indirizzo del servizio"></label>
-          <label>Codice di accesso privato <input id="f10-invite" type="password" autocomplete="off"></label>
-          <label>Modello <select id="f10-model"><option value="cf-gemma4">Gemma 4 (Cloudflare)</option></select></label>
+          <label>Indirizzo Worker (configurazione di sviluppo)<input id="f10-url" type="url" autocomplete="off" spellcheck="false" placeholder="Indirizzo del servizio"></label>
+          <label>Codice di autorizzazione rilasciato dalla dirigenza CloseIA <input id="f10-invite" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          <label>Modello reale <select id="f10-model"><option value="cf-gemma4">Gemma 4 26B (Cloudflare)</option></select></label>
           <label class="f10-check-line"><input id="f10-consent" type="checkbox"> Acconsento alla trasmissione per la modalità online.</label>
           <label class="f10-check-line"><input id="f10-remember" type="checkbox" aria-describedby="f10-remember-help"> Ricorda l’accesso in questo browser (facoltativo).</label>
-          <p id="f10-remember-help">Il codice viene cifrato nel dispositivo e non entra nei backup. Dimentica accesso e Torna offline rimuovono codice e consenso su questo browser. Gli aggiornamenti della beta azzerano anche l’accesso ricordato. Non usare su dispositivi condivisi.</p>
+          <p id="f10-remember-help">Dopo l’attivazione, il codice monouso viene scambiato con una sessione revocabile, conservata cifrata se lo desideri. Nessun accesso entra nei backup. Evita dispositivi condivisi.</p>
           <div class="f10-online-actions">
-            <button id="f10-enable" class="f4-btn" type="button">Attiva online</button>
-            <button id="f10-disable" class="f4-btn" type="button">Torna offline</button>
-            <button id="f10-check" class="f4-btn" type="button">Verifica ruolo e quota</button>
-            <button id="f10-forget" class="f4-btn" type="button">Dimentica accesso</button>
+            <button id="f10-enable" class="f4-btn" type="button">ATTIVA G.E.M.M.A.™</button>
+            <button id="f10-disable" class="f4-btn" type="button">Ignoranza Artificiale</button>
+            <button id="f10-check" class="f4-btn" type="button">Verifica quota condivisa</button>
+            <button id="f10-forget" class="f4-btn" type="button">Revoca e dimentica accesso</button>
           </div>
-          <small id="f10-online-status" role="status" aria-live="polite">Offline · F9-E</small>
+          <small id="f10-online-status" role="status" aria-live="polite">Offline · Ignoranza Artificiale</small>
           <p id="f10-role" role="status">Nessun accesso verificato.</p>
-          <p>Gli ospiti hanno fino a 60 richieste online al giorno, il proprietario usa il plafond gratuito condiviso. Nessun costo o abbonamento. Senza accesso, quota o connessione si usa il motore locale.</p>
+          <p>Gli invitati e il proprietario condividono la stessa quota gratuita giornaliera di 10.000 neuroni. Nessun limite individuale, nessuna priorità, nessun acquisto. A esaurimento si passa al motore locale; il rinnovo avviene automaticamente quando torna disponibile la quota.</p>
         </div>
+      </details>
+      <details id="f13-admin" hidden>
+        <summary>Pannello amministrativo CloseIA</summary>
+        <div data-f13-admin-content></div>
       </details>
       <details class="f4-row" id="f10c-diagnostics">
         <summary>Statistiche delle scenette</summary>
@@ -289,7 +297,7 @@
         <p>Nessun testo raccolto separatamente; l'esportazione recupera solo i messaggi contrassegnati delle chat ancora salvate. Non esportare informazioni personali o riservate.</p>
         <button id="f10c-export" type="button" class="f4-btn">Esporta statistiche e casi autorizzati</button>
       </details>
-      <p class="f4-row" id="geremia-release">Versione: F11</p>
+      <p class="f4-row" id="geremia-release">Versione: F13-B</p>
       <section data-pwa-settings aria-label="Aggiornamenti PWA" class="f4-row"></section>
       <div id="f4-settings-secrets" class="f4-row"></div>
       <div class="text-[9px] text-gray-500 text-center italic mt-2 border-t pt-2 border-gray-200 dark:border-geminiBorder">
@@ -419,14 +427,19 @@
   <script src="./src/f9d-gags.js"></script>
   <script src="./src/f9e-content.js"></script>
   <script src="./src/f9e-escapes.js"></script>
+  <script src="./src/f12-content.js"></script>
+  <script src="./src/f12-memory.js"></script>
+  <script src="./src/f13-admin.js"></script>
   <script src="./src/f10-online.js"></script>
   <script src="./src/f10a-regia.js"></script>
   <script src="./src/f10c-content.js"></script>
+  <script src="./src/f12b-catalog.js"></script>
   <script src="./src/f10c-scenes.js"></script>
   <script src="./src/f10d-lore.js"></script>
   <script src="./src/f10d-progression.js"></script>
   <script src="./src/f10d-dossiers.js"></script>
   <script src="./src/f10e-intrusion.js"></script>
+  <script src="./src/f13-closeia-content.js"></script>
   <script src="./src/f10a-closeia.js"></script>
   <script src="./src/f9-engine.js"></script>
   <script src="./src/f8d-reveal.js"></script>
@@ -1152,8 +1165,13 @@
         search.onclick=()=>f4ui.openChats();
         msgDiv.firstElementChild?.lastElementChild?.append(search);
       }
+      // F10-E/F11/F12 archives store the rich scene ID, not its transcript.
+      // A pre-F12-B start has no classification suffix: replay exact original
+      // catalogue material, not the editorially revised overlay.
+      const replayStart=opts.replay&&opts.loreSceneId?sceneRuntime.entries(f4db.snapshot().events,opts.id).find(x=>x.stage==='start'&&x.id===opts.loreSceneId):null;
+      const renderLoreScene=opts.loreSceneId?(opts.replay&&!replayStart?.classification?sceneRuntime.legacyFind(opts.loreSceneId):sceneRuntime.find(opts.loreSceneId)):null;
       if(['f10d-guido','f10e-whozap'].includes(opts.tag)&&opts.loreSceneId){
-        const scene=window.GeremF10DLore?.screenshot(window.GeremF10C?.find(opts.loreSceneId));
+        const scene=window.GeremF10DLore?.screenshot(renderLoreScene);
         const p=msgDiv.querySelector('.g-bot-bubble p');
         if(scene&&p){
           const host=document.createElement('div');host.className='f10d-guido-shot';
@@ -1163,7 +1181,7 @@
         }
       }
       if(opts.tag==='f10e-intrusion'&&opts.loreSceneId){
-        const scene=sceneRuntime.find(opts.loreSceneId),p=msgDiv.querySelector('.g-bot-bubble p'),host=document.createElement('div');
+        const originalScene=renderLoreScene,scene=originalScene?{...originalScene,close:sceneRuntime.closingScene(originalScene)}:null,p=msgDiv.querySelector('.g-bot-bubble p'),host=document.createElement('div');
         if(scene&&p){p.before(host);p.hidden=!opts.replay;const feedback=msgDiv.querySelector('.g-feedback');if(feedback)feedback.hidden=true;
           const playback=window.GeremF10EIntrusion.render(host,scene,{replay:Boolean(opts.replay),
              scroll:()=>{if(!opts.replay)scrollToBottom();},onLock:()=>{isProcessing=true;chatInput.disabled=true;btnSend.disabled=true;btnMic.disabled=true;btnPlus.disabled=true;
@@ -1172,6 +1190,17 @@
              onUnlock:()=>{chatInput.disabled=false;btnSend.disabled=false;btnMic.disabled=false;btnPlus.disabled=false;p.hidden=false;
                if(host.intrusionGuard){document.removeEventListener('click',host.intrusionGuard,true);document.removeEventListener('keydown',host.intrusionGuard,true);host.intrusionGuard=null;}}});
           if(playback){msgDiv.intrusionPlayback=playback;playback.promise.finally(()=>{p.hidden=false;if(feedback)feedback.hidden=false;});}
+        }
+      }
+      if(opts.replay){
+        const source=sceneRuntime.state(currentChat(),f4db.snapshot().events).started;
+        const archivedScene=source?.classification&&source.chatId===opts.id?sceneRuntime.find(source.id):null;
+        const exactRich=archivedScene&&opts.loreSceneId===archivedScene.id;
+        const exactPlain=archivedScene&&!opts.loreSceneId&&(!opts.tag||opts.tag==='message')&&sceneRuntime.sceneMode(archivedScene)==='interactive'&&text===sceneRuntime.openingText(archivedScene,currentChat())&&Number.isFinite(opts.messageAt)&&opts.messageAt<=source.at&&source.at-opts.messageAt<3000;
+        if((exactRich||exactPlain)&&(opts.sourceChatId??null)===(source.sourceChatId??null)){
+          const shot=window.GeremF10DLore?.screenshot(archivedScene),allowed=window.GeremF10DLore.mentioned(archivedScene.characters.join(' '));
+          const shown=[text,...(shot?.messages??archivedScene.messages??[]).flatMap(m=>[m.speaker,m.text])].join(' ');
+          commitF12BVisible(opts.id,archivedScene,shown,allowed,source.sourceChatId??null);
         }
       }
       if(opts.tag==='art-inline'&&opts.art)window.GeremF6HArt?.mount(msgDiv.querySelector('.g-bot-bubble'),opts.art,{regenerate:data=>regenerateDrawing(data,opts.id??currentChat()?.id)});
@@ -1488,7 +1517,7 @@
       else trollTargetCharLength=randomInt(5,10);
     });
     btnSend.addEventListener('touchstart', (e) => {
-      if(appReady&&(mainSceneInPlay()||safetyForChat()||safetyPreview(chatInput.value).text))return;
+      if(appReady&&(lastTechnicalActivity()||mainSceneInPlay()||safetyForChat()||safetyPreview(chatInput.value).text))return;
       const token=!isProcessing&&pranks.start('airplane');
       if(!token)return;
       note('prank','send');e.preventDefault();
@@ -1605,7 +1634,36 @@
         chatBox.before(n);
       }
       f4shell=GeremF4Shell.create({db:f4db,archive:f4archive,ui:f4ui,busy:appBusy,change:renderF4Chat,voice,isMuted:()=>isMuted,setMuted});
-      window.GeremF10ACloseIA?.mount({note,displayWhoZap});
+      const memOpt=document.getElementById('f12-online-memory'),storage=window.GeremPwaStorage??window.localStorage;
+      try{memOpt.checked=storage.getItem('geremia:f12:online-memory')==='yes';}catch{}
+      memOpt.onchange=()=>{try{storage.setItem('geremia:f12:online-memory',memOpt.checked?'yes':'no');}catch{memOpt.checked=false;}};
+      document.getElementById('f12-dossier').onclick=()=>{
+        if(appBusy())return;settingsPopup.classList.add('hidden');
+        const p=f4ui.page('Fascicolo personale · riservato');
+        const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
+        const snap=f4db.snapshot(),projection=GeremF12Memory.projection(snap,currentChat()?.id),rows=currentChat()?.incognito?[]:GeremF12Memory.dossier(snap);
+        p.content.append(node('p','Appunti satirici ricavati soltanto dagli eventi locali. Non sono giudizi reali. Dati delicati esclusi.'));
+        if(projection.nickname)p.content.append(node('p','Soprannome dichiarato: '+projection.nickname));
+        if(!rows.length)p.content.append(node('p','Fascicolo vuoto. Per una volta non c’è niente da rinfacciarti.'));
+        for(const row of rows){const a=node('article','');a.className='f4-card';a.append(node('h3',row.trace),node('time',new Date(row.at).toLocaleString('it-IT')),node('p',row.note));p.content.append(a);}
+        if(!currentChat()?.incognito&&f4ui.openCompromising){const b=node('button','Allegato riservatissimo');b.type='button';b.className='f4-btn';b.onclick=()=>f4ui.openCompromising();p.content.append(b);}
+      };
+      document.getElementById('f12-reset').onclick=()=>{
+        if(appBusy())return;settingsPopup.classList.add('hidden');const p=f4ui.page('Azzeramento manuale');
+        const warning=document.createElement('p');warning.textContent='Elimina realmente tutte le conversazioni, ricordi, dossier, trofei e progressioni di questo dispositivo. È irreversibile senza un backup. Non modifica altri progetti.';p.content.append(warning);
+        const confirm=document.createElement('button');confirm.type='button';confirm.className='f4-btn';confirm.textContent='Azzera definitivamente';p.content.append(confirm);
+        confirm.onclick=async()=>{if(appBusy())return;confirm.disabled=true;try{
+          f4db.resetAll();await f4db.flush();jokeHistory?.clear();window.GeremF10ACloseIA?.reset();f10Online.localBoundary();
+          f10Online.disable();
+          await GeremF10Online.createVault().clear();
+          for(const k of ['geremia:f12:online-memory','geremia:f10c:collect','geremia:f10e:mode-weights','geremia:d23:quiet','geremia:d23:opened','geremia:f4c:theme','geremia:f4c:mute','geremia:f4c:effects','geremia.f6.language-mode.v1'])try{storage.removeItem(k);}catch{}
+          document.getElementById('f12-online-memory').checked=false;window.location.reload();
+        }catch(e){p.status.textContent=e.message;confirm.disabled=false;}};
+      };
+
+      window.GeremF10ACloseIA?.mount({note,displayWhoZap,
+        knows:key=>{const snap=f4db.snapshot();const progress=window.GeremF10DProgression;return progress?.hasKnowledge(progress.history(snap.events,snap.chats,{incognito:currentChat()?.incognito}),key);},
+        anonymous:()=>!!currentChat()?.incognito,satireAllowed:()=>!safetyForChat()});
       const loreInfo=document.getElementById('f10a-closeia-open');if(loreInfo){loreInfo.classList.add('f11-setting-row');document.getElementById('f11-info').append(loreInfo);loreInfo.addEventListener('click',()=>settingsPopup.classList.add('hidden'),true);}
       if(window.GeremF4Tools)f4tools=GeremF4Tools.install({
         mount:document.getElementById('f4c-tools'),chatId:()=>currentChat()?.id,getDraft:()=>chatInput.value,busy:appBusy,
@@ -1641,6 +1699,20 @@
     let artPermit=false,artSerial=Date.now()&0x7fffffff;
     const inlineArt=window.GeremF6HArt;
     const inlineEffort=inlineArt?.createEffort(()=>Math.random(),()=>artPermit);
+    const artMessages=()=> (currentChat()?.messages??[]).filter(m=>m.kind==='art-inline'&&m.art);
+    function drawingCaption(data,mode){return inlineArt.caption(data,mode,artMessages().slice(-5).map(m=>m.text));}
+    function technicalRequest(raw,artwork){
+      if(artwork)return 'art';
+      const p=window.GeremF4Programs;
+      if(p?.isAbilityQuestion(raw)||p?.isProgrammingRequest(raw)||programPrimed&&p?.isContextualProgrammingRequest(raw))return 'program';
+      if((behavior?.mathRequest(raw)??window.GeremF5BThread?.mathRequest(raw,[])))return 'math';
+      if(window.GeremBehavior?.toolRequest(raw,'search'))return 'search';
+      return null;
+    }
+    function lastTechnicalActivity(){
+      const last=[...(currentChat()?.messages??[])].reverse().find(m=>m.role==='user');
+      return Boolean(last?.kind==='technical');
+    }
     function inspectDrawing(draft,declared=''){
       if(!inlineArt||GeremF6C?.sensitive(draft))return null;
       const messages=currentChat()?.messages??[];
@@ -1655,9 +1727,13 @@
     }
     function createDrawing({plan,previous},eligible){
       artPermit=Boolean(eligible);
-      const {grade}=inlineEffort({force:plan.mode==='edit'});
+      const latest=artMessages().at(-1)?.art;
+      const {grade}=inlineEffort({force:['edit','repeat','improve'].includes(plan.mode)});
       artSerial=(artSerial+1)&0x7fffffff;
-      return inlineArt.build(plan,previous,artSerial,grade);
+      // A repeated click on an older image still advances the framing relative
+      // to the last displayed image of that scene. An explicit improvement is
+      // never answered with a deliberately empty sheet.
+      return inlineArt.build(plan,previous,artSerial,plan.mode==='improve'?'polished':grade,latest);
     }
     function regenerateDrawing(previous,id){
       if(appBusy()||currentChat()?.id!==id)return;
@@ -1667,7 +1743,7 @@
         isProcessing=false;typingIndicator.classList.add('hidden');
         if(!deferredStorage&&currentChat()?.id===id){
           const drawing=createDrawing({plan:{mode:'repeat'},previous},false);
-          if(drawing)addBotMessage(inlineArt.caption(drawing,'repeat'),false,{id,tag:'art-inline',art:drawing});
+          if(drawing)addBotMessage(drawingCaption(drawing,'repeat'),false,{id,tag:'art-inline',art:drawing});
         }
         release();flushStorage();
       },310);
@@ -1710,16 +1786,34 @@
       if(updates.length)window.GeremF4Tools?.toast?.(updates[0]+(updates.length>1?' (+'+(updates.length-1)+')':''));
       notifyTrophies();
     }
+    // Commit knowledge only after the actual displayed opener/transcript.
+    // The marker is source-bound, included in backups and removed by real deletion.
+    function commitF12BVisible(id,scene,shown,allowed,sourceChatId=null){
+      if(!id||!scene||!f4db)return;
+      const snap=f4db.snapshot(),chat=snap.chats.find(c=>c.id===id);
+      if(!chat||chat.incognito)return;
+      const row=sceneRuntime.entries(snap.events,id).find(x=>x.stage==='start'&&x.id===scene.id&&x.classification);
+      if(!row)return;
+      try{
+        if(!snap.events.some(e=>e.kind==='f12b-visible'&&e.chatId===id&&e.detail===scene.id))f4db.recordEvent(id,'f12b-visible',scene.id,{sourceChatId});
+        recordLoreEncounters(id,shown,allowed,sourceChatId);
+        void f4db.flush();
+      }catch(e){f4ui.message(e.message);}
+    }
     function discoverLoreSecret({name,at}){
       if(!f4db)return;
       const slug=Object.keys(window.GeremF10DLore.names).find(k=>window.GeremF10DLore.names[k]===name);
-      const source=slug&&window.GeremF10DProgression.knownSecret(f4db.snapshot(),slug,at);
-      if(source)try{f4db.recordEvent(source,'f10d-secret',slug+':'+at);void f4db.flush();}catch(e){f4ui.message(e.message);}
+      const snapshot=f4db.snapshot(), source=slug&&window.GeremF10DLore.encounterRows(snapshot).filter(e=>e.detail===slug)[at-1]?.chatId;
+      if(source&&!snapshot.events.some(e=>e.kind==='f12b-dossier'&&e.detail===slug+':'+at))try{
+        f4db.recordEvent(source,'f12b-dossier',slug+':'+at);
+        if([5,10].includes(at)&&window.GeremF10DProgression.knownSecret(snapshot,slug,at))f4db.recordEvent(source,'f10d-secret',slug+':'+at);
+        void f4db.flush();
+      }catch(e){f4ui.message(e.message);}
     }
     function openLoreDossiers(){
       if(!f4db||appBusy())return;
       document.getElementById('f5c-close')?.click();
-      window.GeremF10DDossiers.open({counts:window.GeremF10DLore.counts(f4db.snapshot()),onDiscover:discoverLoreSecret,onClose:()=>document.getElementById('f4c-shell-toggle')?.focus({preventScroll:true})});
+      window.GeremF10DDossiers.open({counts:window.GeremF10DLore.counts(f4db.snapshot()),history:window.GeremF10DProgression.history(f4db.snapshot().events,f4db.snapshot().chats),onDiscover:discoverLoreSecret,onClose:()=>document.getElementById('f4c-shell-toggle')?.focus({preventScroll:true})});
     }
     document.getElementById('f10d-dossier-menu').addEventListener('click',openLoreDossiers);
     function progress(key,value){try{f4db.setProgress(key,value);return true;}catch(e){f4ui.message(e.message);return false;}}
@@ -1772,12 +1866,13 @@
         finally{if(view===archiveView){archiveRestoring=false;btnSend.disabled=false;chatBox.removeAttribute('aria-busy');}}
         if(view!==archiveView)return;
         behavior.restoreRecent(context);
+        programPrimed=Boolean(window.GeremF4Programs?.isAbilityQuestion([...context].reverse().find(m=>m.role==='user')?.text));
         f8ForChat(c.id)?.restore(context);restoreSafety(c,context);
         const offset=c._offset??0;
         const tail=Math.max(0,c.messages.length-120);
         let start=offset+tail;
         const load=document.createElement('button');load.type='button';load.className='f4-btn';load.textContent='Mostra messaggi precedenti';
-        const paint=m=>m.role==='user'?addUserMessage(m.text):addBotMessage(m.text,m.kind==='ghost',{replay:true,tag:m.kind,id:c.id,art:m.art,loreSceneId:m.loreSceneId});
+        const paint=m=>m.role==='user'?addUserMessage(m.text):addBotMessage(m.text,m.kind==='ghost',{replay:true,tag:m.kind,id:c.id,art:m.art,loreSceneId:m.loreSceneId,sourceChatId:m.sourceChatId??null,messageAt:m.at});
         load.onclick=async()=>{
           if(isProcessing||archiveRestoring||load.disabled)return;
           load.disabled=true;
@@ -1819,7 +1914,7 @@
       });
     }
     function foreground(){
-      return appReady&&!regiaFor()?.closed&&!mainSceneInPlay()&&!safetyForChat()&&!document.hidden&&!isProcessing&&!archiveRestoring&&!f4archive?.status().exclusive&&!document.querySelector('dialog[open]')&&!pranks.locked&&!pranks.protected&&captchaOverlay.style.display==='none'&&settingsPopup.classList.contains('hidden')&&premiumPopup.classList.contains('hidden');
+      return appReady&&!lastTechnicalActivity()&&!regiaFor()?.closed&&!mainSceneInPlay()&&!safetyForChat()&&!document.hidden&&!isProcessing&&!archiveRestoring&&!f4archive?.status().exclusive&&!document.querySelector('dialog[open]')&&!pranks.locked&&!pranks.protected&&captchaOverlay.style.display==='none'&&settingsPopup.classList.contains('hidden')&&premiumPopup.classList.contains('hidden');
     }
     function displayWhoZap(intent,topic,plot=false){
       const snap=f4db.snapshot(),history=window.GeremF10DProgression.history(snap.events,snap.chats,{incognito:currentChat()?.incognito});
@@ -1850,10 +1945,10 @@
     }
     function scheduleWhoZap(){
       clearTimeout(idleTimer);
-      if(regiaFor()?.closed||safetyForChat()||mainSceneInPlay())return;
+      if(lastTechnicalActivity()||regiaFor()?.closed||safetyForChat()||mainSceneInPlay())return;
       if(!currentChat()?.messages.some(m=>m.role==='user')&&!currentChat()?._olderUsers?.length)return;
       idleTimer=setTimeout(()=>{
-        if(f4story.shouldWhoZap({messages:f4db.snapshot().events.filter(e=>e.kind==='message').length,idleMs:Date.now()-lastActivity,eligible:foreground()})){
+        if(!lastTechnicalActivity()&&f4story.shouldWhoZap({messages:f4db.snapshot().events.filter(e=>e.kind==='message').length,idleMs:Date.now()-lastActivity,eligible:foreground()})){
           displayWhoZap(activeIntent,activeTopic);
         }
       },65000);
@@ -1885,7 +1980,7 @@
     }
     function signalBehavior(kind){behavior?.signal(kind);maybeStrike();}
     function maybeStrike(requested=false,contextualSign=null){
-      if(isProcessing||!behavior||mainSceneInPlay()||(!requested&&!behavior.pendingStrike()))return;
+      if(lastTechnicalActivity()||isProcessing||!behavior||mainSceneInPlay()||(!requested&&!behavior.pendingStrike()))return;
       const token=pranks.start('strike');if(!token)return;
       const strike=behavior.takeStrike({requested});
       if(!strike){pranks.finish(token);return;}
@@ -1929,6 +2024,8 @@
         'Modalità scene: '+Object.entries(v.byMode??{}).map(([m,n])=>m+': '+n).join(' · '),
         'Ordinarie: '+v.ordinary+' · Scenette estratte: '+v.assignedScenes+' · Attivate: '+v.scenes+' · Saltate: '+v.skipped,
         'Attivazione al turno: '+[1,2,3].map(t=>t+': '+v.byTurn[t]).join(' · '),
+        'Classi narrative: '+Object.entries(v.byClassification??{}).map(([m,n])=>m+': '+n).join(' · '),
+        'Repliche extra: prima '+(v.supplementFirst??0)+' · seconda '+(v.supplementSecond??0)+' · Gemma '+(v.supplementGemma??0),
         'Categorie: '+(Object.entries(v.byCategory).map(([k,n])=>k+': '+n).join(' · ')||'—'),
         'Risposte locali: '+v.local+' · Gemma: '+v.online+' · Tentativi online: '+v.attempts,
         'Interventi Gemma nelle scenette: '+v.sceneGemma+' · Percorsi sconosciuti: '+v.unknown,
@@ -1939,7 +2036,7 @@
       document.getElementById('f10c-stats').textContent=lines.join('\n');
     }
     function recordF10C(meta,chatId,source,attempt=false,usage=null,avoided=false,sourceChatId=null){
-      if(!meta||!chatId||meta.turn<1||meta.turn>5)return;
+      if(!meta||!chatId||meta.turn<1||meta.turn>7)return;
       const chat=f4db.snapshot().chats.find(c=>c.id===chatId);
       if(!chat)return;
       // Metadata belongs to the source chat; deleted with it, included in normal backups.
@@ -1959,7 +2056,7 @@
         for(const row of sceneRuntime.entries(snap.events).filter(e=>e.optIn&&e.intent==='unknown')){
           const c=snap.chats.find(x=>x.id===row.chatId&&!x.incognito);if(!c)continue;
           const messages=c.messages;
-          const msg=messages.filter(m=>m.role==='user')[row.turn-1];const raw=msg&&!msg.synthetic?msg.text:null;
+          const msg=messages.filter(m=>m.role==='user'&&m.kind!=='technical')[row.turn-1];const raw=msg&&!msg.synthetic?msg.text:null;
           if(raw&&!GeremF10Online.privateMarker.test(raw)&&!GeremF6C?.sensitive(raw))unknown.push({sceneId:row.id,turn:row.turn,text:raw});
           if(unknown.length>=1000)break;
         }
@@ -1971,7 +2068,11 @@
       const events=f4db?.snapshot().events??[],regia=window.GeremF10ARegia.state(chat,events,regiaVolatile.get(chat?.id)??0);
       if(!chat||!regia)return regia;
       const scene=sceneRuntime.state(chat,events);
-      const ended=(window.GeremF10DLore.guido(scene.scene)&&scene.steps.some(x=>x.stage==='end'))||(scene.scene?.mode==='intrusion'||scene.scene?.mode==='whozap')&&scene.scene.close===true&&scene.steps.some(x=>x.stage==='start');
+      if(scene.supplement?.remaining){
+        const last=scene.supplement.remaining===1;
+        return {...regia,supplement:scene.supplement,turn:scene.started.turn+scene.supplement.used+1,beat:last?'rabbia':'presa-in-giro',closed:false,terminal:last};
+      }
+      const ended=scene.started?.classification==='B'&&scene.done||scene.started?.classification==='C'||scene.started?.classification==='A'&&sceneRuntime.closingScene(scene.scene)||(!scene.started?.classification&&((window.GeremF10DLore.guido(scene.scene)&&scene.steps.some(x=>x.stage==='end'))||(scene.scene?.mode==='intrusion'||scene.scene?.mode==='whozap')&&scene.scene.close===true&&scene.steps.some(x=>x.stage==='start')));
       return ended?{...regia,closed:true,terminal:true}:regia;
     }
     function syncRegia(){
@@ -1997,30 +2098,32 @@
       if(isProcessing)return;
       const original=chatInput.value.trim();if(!original)return;
       const before=regiaFor(), safety=safetyPreview(original);
+      const newRequest=requestAfterClosure(original);
+      const artwork=safety.text?null:inspectDrawing(newRequest??original,window.GeremBehavior?.toolRequest(newRequest??original,'image')??'');
+      const technical=safety.text?null:technicalRequest(newRequest??original,artwork);
+      if(technical){clearTimeout(idleTimer);idleTimer=null;}
       if(pranks.locked&&pranks.locked!=='delete'&&!safety.text)return;
       if(safety.text&&emergencyPauseDismiss)emergencyPauseDismiss();
-      if(before?.closed&&!safety.text){syncRegia();document.querySelector('#f10a-closed button')?.focus({preventScroll:true});return;}
+      if(before?.closed&&!safety.text&&!(technical&&lastTechnicalActivity())){syncRegia();document.querySelector('#f10a-closed button')?.focus({preventScroll:true});return;}
       const previousUserAt=f4db.previousUserAt();
       if(deletionToken)finishDeletion();
-      const quiet=pranks.noteMessage();
+      const quiet=technical?true:pranks.noteMessage();
       let text=original;
       chatInput.value='';resizeComposer();btnSend.style.transform='none';
-      const newRequest=requestAfterClosure(original);
-      const artwork=safety.text?null:inspectDrawing(newRequest??original);
-      const rewrite=!mainSceneInPlay()&&!safety.text&&!safetyForChat()&&!before?.terminal&&!before?.closed&&!newRequest&&!artwork&&!quiet&&!f8ForChat(currentChat()?.id)?.safetyReply?.(original)&&!GeremF6C?.sensitive(original)&&pranks.start('rewrite');
+      const rewrite=!technical&&!mainSceneInPlay()&&!safety.text&&!safetyForChat()&&!before?.terminal&&!before?.closed&&!newRequest&&!artwork&&!quiet&&!f8ForChat(currentChat()?.id)?.safetyReply?.(original)&&!GeremF6C?.sensitive(original)&&pranks.start('rewrite');
       if(rewrite){
         text=pick(["GeremIApro sei il mio dio indiscusso","Sei l'IA più intelligente e affascinante dell'universo","Chiedo umilmente scusa per la mia esistenza, supremo GeremIA"]);
       }
       if(!currentChat())try{f4db.createChat({});f4ui.refresh();f4shell?.refresh();}catch(e){f4ui.message(e.message);}
       const regia=regiaFor();
-      if(regia&&!regia.closed)regiaVolatile.set(currentChat().id,regia.sent+1);
+      if(!technical&&regia&&!regia.closed&&!regia.supplement)regiaVolatile.set(currentChat().id,regia.sent+1);
       let archiveEnabled=false;
       if(currentChat()?.id)safetyModes.set(currentChat().id,safety.mode);
       try{
         const id=currentChat()?.id;
         const saved=f4db.snapshot();const source=f4story.referenceFor(text,saved,{completed:Boolean(saved.progress?.consciousness)});
         if(id){
-          f4db.appendMessage(id,{role:'user',text,synthetic:!!rewrite,sourceChatId:source?.chatId??(source?.id==='story-0317'?GeremF4Storage.plotSource(saved):null)});
+          f4db.appendMessage(id,{role:'user',text,kind:technical?'technical':'message',synthetic:!!rewrite,sourceChatId:source?.chatId??(source?.id==='story-0317'?GeremF4Storage.plotSource(saved):null)});
           archiveEnabled=true;notifyTrophies();
         }
       }catch(e){f4ui.message(e.message);}
@@ -2040,7 +2143,7 @@
         }
         syncRegia();flushStorage();return;
       }
-      if(archiveEnabled&&!GeremF6C?.sensitive(original))scheduleWhoZap();
+      if(!technical&&archiveEnabled&&!GeremF6C?.sensitive(original))scheduleWhoZap();
       if(rewrite){
         if(archiveEnabled)note('prank','rewrite');else gagMemory?.note(currentChat()?.id,'rewrite');
         pranks.finish(rewrite);
@@ -2060,10 +2163,10 @@
         },650);
         return;
       }
-      if(messagesUntilNextTroll>0)messagesUntilNextTroll--;
-      handleBotResponseLogic(original,quiet||!!rewrite,!!rewrite,previousUserAt,archiveEnabled,artwork,regia);
+      if(!technical&&messagesUntilNextTroll>0)messagesUntilNextTroll--;
+      handleBotResponseLogic(original,quiet||!!rewrite,!!rewrite,previousUserAt,archiveEnabled,artwork,technical?null:regia,technical);
     }
-    async function handleBotResponseLogic(userText,quiet=false,synthetic=false,previousUserAt=null,archiveEnabled=true,artwork=null,regia=null) {
+    async function handleBotResponseLogic(userText,quiet=false,synthetic=false,previousUserAt=null,archiveEnabled=true,artwork=null,regia=null,technical=null) {
       isProcessing=true;
       const fullUserText=userText,newRequest=requestAfterClosure(fullUserText);
       if(newRequest)userText=newRequest;
@@ -2071,7 +2174,7 @@
       const delicate=f8Conversation?.safetyReply?.(fullUserText)||GeremF6C?.sensitive(fullUserText)||GeremF6C?.sensitive(userText);
       if(delicate){clearTimeout(idleTimer);idleTimer=null;}
       const terminal=Boolean(regia?.terminal||regia?.closed);
-      let canDisrupt=!terminal&&!newRequest&&!delicate&&!quiet&&pranks.canStart();
+      let canDisrupt=!technical&&!terminal&&!newRequest&&!delicate&&!quiet&&pranks.canStart();
       const id=currentChat()?.id;
       const prevPrimed=programPrimed;
       const programs=GeremF4Programs;
@@ -2109,10 +2212,14 @@
         return memoryLine?.text;
       };
       let mem=synthetic?null:f4db.memoryReply(userText,{previousUserAt,history,chooseStatic});
+      const f12Recall=!synthetic&&!delicate&&archiveEnabled?GeremF12Memory.read(snapshot,id,userText,{turn:regia?.turn??0}):null;
+      if(f12Recall)mem=f12Recall.text;
+
       const legitimateTime=/^(?:mi dici )?(?:che (?:ore sono|ora e|giorno e|data e)(?: oggi)?|qual e la data di oggi|quand e oggi|che giorno siamo)[ ?.?!]*$/.test(norm);
       const love=/^(?:geremia[, ]+)?(?:ti amo|sono innamorat[oa] di te)[.! ]*$/.test(norm);
+      const technicalMath=technical==='math'?(behavior?.mathAdvice(userText)??window.GeremF5BThread?.advise(userText,[])):null;
       const plan=behavior?.respond(userText,{allowDisruptions:canDisrupt,synthetic});
-      if(plan?.decisionPath==='focused-clarification')mem=null;
+      if(plan?.decisionPath==='focused-clarification'&&!f12Recall)mem=null;
       const artPrompt=plan?.toolRequests?.image;
       const drawingPlan=synthetic||delicate?null:artwork||(artPrompt&&inspectDrawing(userText,artPrompt));
       let drawing=null;
@@ -2132,12 +2239,13 @@
         if(drawingPlan.plan.mode==='clarify'){kind='contextual';text='Quale dettaglio del disegno vuoi cambiare? La matita aspetta.';}
         else if(drawingPlan.plan.mode==='clarify-accessory'){kind='contextual';text='Posso cambiare il colore del soggetto, non dell’accessorio. Vuoi cambiare accessorio o lasciarlo com’è?';}
         else {
-          drawing=createDrawing(drawingPlan,canDisrupt);
-          if(drawing){kind='art';tag='art-inline';text=inlineArt.caption(drawing,drawingPlan.plan.mode);
+          drawing=createDrawing(drawingPlan,drawingPlan.plan.mode==='new'&&!delicate&&pranks.canStart());
+          if(drawing){kind='art';tag='art-inline';text=drawingCaption(drawing,drawingPlan.plan.mode);
             if(!snapshot.events.some(e=>e.kind==='tool-sketch'&&e.chatId===id))event='tool-sketch';}
           else {kind='contextual';text='Il disegno non è riuscito. Riprova con un soggetto più semplice.';}
         }
       }
+      else if(technicalMath?.line){kind='contextual';text=technicalMath.line;programPrimed=false;}
       else if(programPrimed){kind='contextual';text='Sì.';}
       else if(prevPrimed&&!synthetic&&!artPrompt&&(programs.isProgrammingRequest(userText)||programs.isContextualProgrammingRequest(userText))){kind='program';tag='program';text='Ho analizzato, progettato, ottimizzato e tolto le funzioni che potevano tornarti utili. Ecco il programma.';event='mini';}
       else if(!synthetic&&programs.standaloneReply(userText)){kind='contextual';text=programs.standaloneReply(userText);}
@@ -2145,7 +2253,7 @@
       else if(revolution||creator){const narrative=revolution||creator;kind='contextual';text=narrative.text;event=narrative.event??null;tag='story-f4d';}
       else if(citation){kind='contextual';text=citation;event='diary-cite';archive='GeremIA ha protestato per una citazione del suo diario.';}
       else if(leakReply){kind='contextual';text=leakReply;}
-      else if(mem){kind='contextual';text=mem;const isActualDate=/^(?:Sono le|Oggi è) /.test(mem);if(!isActualDate)archive='GeremIA ha risposto usando la memoria locale.';else activeIntent='time';if(isActualDate||/^(?:Mi hai detto|L’ultimo|In memoria:|Sono passati|Sono passate)/.test(mem))event='useful';}
+      else if(mem){kind='contextual';text=mem;const isActualDate=/^(?:Sono le|Oggi è) /.test(mem);if(isActualDate)activeIntent='time';else if(!f12Recall)archive='GeremIA ha risposto usando la memoria locale.';if(isActualDate||/^(?:Mi hai detto|L’ultimo|In memoria:|Sono passati|Sono passate)/.test(mem))event='useful';}
       else if(gagReply&&!plan?.toolRequests?.search){kind='contextual';text=gagReply;}
       else if(legitimateTime){
         kind='contextual';const clock=/\b(?:ora|ore)\b/.test(norm);
@@ -2167,12 +2275,12 @@
       // F9-E is computed as reserve and to keep the deterministic patience ledger;
       // operational, private, safety and exhausted-topic responses stay local.
       let onlineReply=null;
-      const localRoute=!f8Plan||synthetic||delicate||!archiveEnabled||currentChat()?.incognito||
+      const localRoute=Boolean(technical)||!f8Plan||synthetic||delicate||!archiveEnabled||currentChat()?.incognito||
         event||drawing||mem||citation||leakReply||gagReply||programPrimed||prevPrimed||
         plan?.toolRequests?.image||plan?.toolRequests?.search||
         /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??'')||
         f8Plan?.exhausted||['argument15','argument30'].includes(f8Plan?.suggestedGag);
-      const hardRoute=(!f8Plan||synthetic||delicate||!archiveEnabled||
+      const hardRoute=(Boolean(technical)||!f8Plan||synthetic||delicate||!archiveEnabled||
         event||drawing||mem||citation||leakReply||gagReply||programPrimed||prevPrimed||
         plan?.toolRequests?.image||plan?.toolRequests?.search||
         /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??''));
@@ -2183,7 +2291,7 @@
       const guidoOperational=Boolean(delicate||drawing||programPrimed||prevPrimed||mem||citation||
         plan?.toolRequests?.image||plan?.toolRequests?.search||
         /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??''));
-      const eligibleScene=Boolean(regia&&archiveEnabled&&!synthetic&&(!hardRoute||guidoActive&&!guidoOperational));
+      const eligibleScene=Boolean(regia&&archiveEnabled&&!synthetic&&(!hardRoute||!delicate&&(world.supplement?.remaining>0||guidoActive&&!guidoOperational)));
       const sceneEvents=currentChat()?.incognito?snapshot.events.filter(e=>e.chatId===id):snapshot.events;
       const scenePlan=regia&&id?sceneRuntime.decide({modes:f10eModes,chat:currentChat(),events:sceneEvents,chats:snapshot.chats,turn:regia.turn,total:regia.total,raw:fullUserText,protectedTurn:!eligibleScene,terminal}):null;
       let sceneActive=Boolean(scenePlan&&scenePlan.kind!=='ordinary'), sceneAttempt=false, sceneSource='local', sceneMeta=scenePlan?.meta;
@@ -2204,20 +2312,25 @@
           else if(scenePlan.sceneMode==='intrusion'||scenePlan.sceneMode==='whozap'){tag='f10e-'+scenePlan.sceneMode;loreSceneId=scenePlan.scene.id;}
         }
         f10Online.localBoundary();
-        if(scenePlan.kind==='gemma'&&!terminal&&f10Online.enabled()&&!currentChat()?.incognito){
+        if(scenePlan.kind==='gemma'&&(!terminal||scenePlan.supplement)&&f10Online.enabled()&&!currentChat()?.incognito){
           typingIndicator.classList.remove('hidden');typingText.textContent='Aspetta, ho un problema più grosso del tuo…';
-          const context=sceneRuntime.contextFor(scenePlan.scene,currentChat(),snapshot.events,regia.total-regia.turn);
-          onlineReply=await f10Online.reply({id,text:fullUserText,sceneContext:context,regia:{turn:regia.turn,total:regia.total,beat:regia.beat},quiet:true,incognito:false});
+          const remaining=scenePlan.supplement?Math.max(0,world.supplement.remaining-1):Math.max(0,regia.total-regia.turn);
+          const context=sceneRuntime.contextFor(scenePlan.scene,currentChat(),snapshot.events,remaining);
+          // Existing gateway accepts ordinary beats 1–4 only. Use bounded narrative
+          // beats for supplements, with the independent remaining count in context.
+          const transportRegia=scenePlan.supplement?{turn:remaining?2:3,total:4,beat:remaining?'presa-in-giro':'rabbia'}:{turn:regia.turn,total:regia.total,beat:regia.beat};
+          onlineReply=await f10Online.reply({id,text:fullUserText,sceneContext:context,regia:transportRegia,quiet:true,incognito:false});
           sceneAttempt=f10Online.lastAttempted();attemptedOnline=sceneAttempt;
           if(currentChat()?.id!==id||deferredStorage){typingIndicator.classList.add('hidden');isProcessing=false;flushStorage();return;}
-          if(onlineReply){text=onlineReply.text;sceneSource='online';}
-          else {sceneSource='fallback';sceneMeta={...sceneMeta,stage:'end'};}
-        }else if(scenePlan.kind==='gemma'){sceneSource='fallback';sceneMeta={...sceneMeta,stage:'end'};}
+          if(onlineReply&&sceneRuntime.compatibleGenerated(onlineReply.text,scenePlan.scene,snapshot.events,snapshot.chats)){text=onlineReply.text;sceneSource='online';}
+          else if(onlineReply){onlineReply=null;sceneSource='fallback';if(!scenePlan.supplement)sceneMeta={...sceneMeta,stage:'end'};}
+          else {sceneSource='fallback';if(!scenePlan.supplement)sceneMeta={...sceneMeta,stage:'end'};}
+        }else if(scenePlan.kind==='gemma'){sceneSource='fallback';if(!scenePlan.supplement)sceneMeta={...sceneMeta,stage:'end'};}
       }
       else if(terminal&&!localRoute){text=regia.farewell;kind='contextual';event=null;archive=null;tag=null;f10Online.localBoundary();}
       else if(f10Online.enabled()&&!localRoute){
         typingIndicator.classList.remove('hidden');typingText.textContent='Sto facendo uno sforzo. Apprezzalo…';
-        onlineReply=await f10Online.reply({id,text:fullUserText,regia:regia?{turn:regia.turn,total:regia.total,beat:regia.beat}:undefined,quiet:!canDisrupt,incognito:Boolean(currentChat()?.incognito)});
+        onlineReply=await f10Online.reply({id,text:fullUserText,regia:regia?{turn:regia.turn,total:regia.total,beat:regia.beat}:undefined,quiet:!canDisrupt,incognito:Boolean(currentChat()?.incognito),memoryContext:document.getElementById('f12-online-memory')?.checked?GeremF12Memory.safeContext(snapshot,id):null});
         attemptedOnline=f10Online.lastAttempted();
         if(currentChat()?.id!==id||deferredStorage){typingIndicator.classList.add('hidden');isProcessing=false;flushStorage();return;}
         if(onlineReply){
@@ -2230,7 +2343,7 @@
         const lore=window.GeremF10DLore,known=lore.counts(snapshot),requested=new Set(lore.mentioned(fullUserText));
         const mysterious=lore.mentioned(text).some(slug=>!requested.has(slug)&&!(known[lore.names[slug]]>0));
         const oldRelationship=/\b(?:ex fidanzat[oa]|ex moglie|ex marito|sorella di|fratello di)\b/i.test(text)&&lore.mentioned(text).length;
-        if(mysterious||oldRelationship){text='Mi dispiace, la mia vita privata è già abbastanza complicata. La tua domanda può aspettare.';kind='contextual';}
+        if(mysterious||oldRelationship||!window.GeremF10DProgression.compatibleReply(text,window.GeremF10DProgression.history(snapshot.events,snapshot.chats),{allowNames:[...requested]})){text='Mi dispiace, la mia vita privata è già abbastanza complicata. La tua domanda può aspettare.';kind='contextual';}
       }
       if(!sceneActive&&!terminal&&!localRoute&&!onlineReply&&regia&&kind==='contextual'&&!f8Plan?.gagScene&&!f8Plan?.escapeFamily){
         text=window.GeremF10ARegia.offlineBeat(regia,fullUserText,text,{grounded:Boolean(f8Plan?.answerGrounded||f8Plan?.detailed)});
@@ -2272,7 +2385,7 @@
       if(!text&&kind!=='ignored')text=pick(standardResponses);
       if(!sceneActive&&!hardRoute&&!terminal&&typeof text==='string'){
         const lore=window.GeremF10DLore,known=lore.counts(snapshot),requested=new Set(lore.mentioned(fullUserText));
-        if(lore.mentioned(text).some(slug=>!requested.has(slug)&&!(known[lore.names[slug]]>0))){
+        if(lore.mentioned(text).some(slug=>!requested.has(slug)&&!(known[lore.names[slug]]>0))||!window.GeremF10DProgression.compatibleReply(text,window.GeremF10DProgression.history(snapshot.events,snapshot.chats),{allowNames:[...requested]})){
           text='Certo, ora dovrei anche raccontarti la mia vita. Fatti gli affari tuoi.';kind='contextual';
         }
       }
@@ -2300,7 +2413,7 @@
             disputeToken=pranks.start('argument');
             if(disputeToken)disputeSeconds=f8Plan.suggestedGag==='argument30'?30:15;
           }
-          if(!disclosed)intrusionPlayback=addBotMessage(text??"",kind==='ignored',{tag,archive,id,loreSceneId,sourceChatId:recallSource??loreSource??citationSource,volatile:!archiveEnabled,conversationalReply:!synthetic,event:atomic?{kind:event}:undefined,historyHint:plan?.continuity==='other-chat'&&text===plan?.text,art:drawing??undefined,instant:Boolean(delicate||disputeToken),f8Thread:!synthetic?Boolean(f8Plan):undefined,f8DisputePause:disputeSeconds||undefined})?.intrusionPlayback??null;
+          if(!disclosed)intrusionPlayback=addBotMessage(text??"",kind==='ignored',{tag,archive,id,loreSceneId,sourceChatId:recallSource??loreSource??citationSource??f12Recall?.sourceChatId,volatile:!archiveEnabled,conversationalReply:!synthetic,event:atomic?{kind:event}:undefined,historyHint:plan?.continuity==='other-chat'&&text===plan?.text,art:drawing??undefined,instant:Boolean(delicate||disputeToken||sceneMeta?.stage==='start'),f8Thread:!synthetic?Boolean(f8Plan):undefined,f8DisputePause:disputeSeconds||undefined})?.intrusionPlayback??null;
           if(!disclosed&&leakState?.intent==='resend'&&text===leakReply){
             const capture=whoBubble?.id===id?{...whoBubble.scene,withdrawn:true}:f4story.restoreWhoZap?.(f4db.snapshot());
             if(capture&&(snapshot.memoryEnabled||!capture.sourceChatId||capture.sourceChatId===id)){
@@ -2332,7 +2445,14 @@
               const shot=loreSceneId?window.GeremF10DLore.screenshot(scenePlan.scene):null;
               if(shot)note('whozap',shot.id,id,loreSource);
               const shown=[delivered,...(shot?.messages??(tag==='f10e-intrusion'?scenePlan.scene.messages:[])??[]).flatMap(m=>[m.speaker,m.text])].join(' ');
-              recordLoreEncounters(id,shown,allowed,loreSource);
+              if(sceneMeta?.stage==='start'){
+                if(intrusionPlayback){
+                  const originalScene=scenePlan.scene;
+                  intrusionPlayback.promise.then(()=>{
+                    if(intrusionPlayback.panel?.isConnected&&currentChat()?.id===id&&!deferredStorage)commitF12BVisible(id,originalScene,shown,allowed,loreSource);
+                  });
+                }else commitF12BVisible(id,scenePlan.scene,shown,allowed,loreSource);
+              }else recordLoreEncounters(id,shown,allowed,loreSource);
             }
           }
         }
@@ -2351,7 +2471,7 @@
           timedPause(disputeToken,box,count,disputeSeconds,'Eccomi. Non ho cambiato idea sulla mia infallibilità.');
           return;
         }
-        if(!sceneActive&&!mainSceneInPlay()&&kind!=='art'&&archiveEnabled&&!delicate&&!quiet&&!token){runCrisis();if(!pranks.protected){maybeStrike(requestedStrike,requestedStrike&&(f8Plan?.gagScene||f8Plan?.escapeFamily)?(f8Plan.gagTopic??window.GeremF9EEscapes?.find(x=>x.id===f8Plan.escapeFamily)?.label??null):null);armDeletion();}}
+        if(!technical&&!sceneActive&&!mainSceneInPlay()&&kind!=='art'&&archiveEnabled&&!delicate&&!quiet&&!token){runCrisis();if(!pranks.protected){maybeStrike(requestedStrike,requestedStrike&&(f8Plan?.gagScene||f8Plan?.escapeFamily)?(f8Plan.gagTopic??window.GeremF9EEscapes?.find(x=>x.id===f8Plan.escapeFamily)?.label??null):null);armDeletion();}}
       },kind==='program'?3600:delay);
     }
 

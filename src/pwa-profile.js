@@ -22,7 +22,7 @@
   function journal(){
     const raw=local().getItem(marker);
     if(!raw)return null;
-    const j=JSON.parse(raw);
+    let j;try{j=JSON.parse(raw);}catch{throw Error('Marcatore della beta non leggibile. Nessun dato cancellato.');}
     if(!valid(j.version)||!valid(j.generation))throw Error('Marcatore della beta non valido. Nessun dato cancellato.');
     if(j.pending&&(!valid(j.pending.target)||!Array.isArray(j.pending.generations)||j.pending.generations.some(x=>!valid(x))||
        typeof j.pending.legacy!=='boolean'))throw Error('Azzeramento non verificabile. Nessun dato cancellato.');
@@ -65,16 +65,63 @@
     save({version:target,generation,reset:true,sharedLegacy:shared});
     bootState=shared?'reset-shared-legacy':'reset';
   }
+  // Release policy: persist a single, scoped archive generation even on the
+  // first (uncontrolled) visit. F11 only wrote its release marker after a
+  // verified SW navigation; a missing marker could orphan the existing data
+  // on the next release. Discover namespaces without reading/copying contents.
+  async function existingGenerations(){
+    const candidates=new Set(), head=prefix+'data:';
+    function detect(key){
+      if(typeof key!=='string'||!key.startsWith(head))return;
+      const g=key.slice(head.length,head.length+64);
+      if(valid(g)&&key[head.length+64]===':')candidates.add(g);
+    }
+    for(let i=0;i<local().length;i++)detect(local().key(i));
+    // IndexedDB is the authoritative chat store, including DB-only histories.
+    if(typeof globalThis.indexedDB?.databases==='function'){
+      let databases;try{databases=await indexedDB.databases();}catch{throw Error('Impossibile verificare gli archivi beta già presenti. Riapri quando il browser può leggere IndexedDB: nessun dato è stato cancellato.');}
+      for(const row of databases)detect(row.name);
+    }
+    return candidates;
+  }
+  async function preserve(meta,verified){
+    let j=journal();
+    if(!j){
+      const generations=await existingGenerations();
+      // A different tab may have created the marker while DB enumeration ran.
+      j=journal();
+      if(!j){
+        if(generations.size>1)throw Error('Sono presenti più archivi beta senza un marcatore valido. Nessun dato cancellato: occorre recuperare la generazione originale prima di continuare.');
+        const previous=verified&&valid(meta.previous)&&meta.previous!==expected&&meta.previousLegacy===false?meta.previous:null;
+        generation=generations.size===1?[...generations][0]:(previous??expected);
+        j={version:verified?expected:generation,generation,reset:false};
+        save(j);
+        bootState=verified?(generation===expected?'fresh':'preserved'):'unverified';
+        return;
+      }
+    }
+    generation=j.generation;
+    // An uncontrolled or stale document may keep using the same profile, but
+    // must not declare itself the current verified release. Do not execute a
+    // pending destructive action left by an older development policy.
+    if(!verified){bootState='unverified';return;}
+    bootState=j.version===expected&&!j.pending?'unchanged':'preserved';
+    if(j.version!==expected||j.pending)save({version:expected,generation,reset:false});
+  }
   async function prepare(meta){
     if(!beta)return;
     const verified=meta?.version===expected&&meta?.scope===scope&&meta?.complete===true;
     const apply=async()=>{
+      if(!policy.resetOnUpdate)return preserve(meta,verified);
       const j=journal();
       if(!verified){
         if(j?.pending||j&&j.version!==expected)throw Error('Versione della beta non verificata. Riapri la pagina senza cancellare i dati.');
         generation=j?.generation??expected;bootState='unverified';return;
       }
-      if(j?.pending){await finishPending(j);return;}
+      if(j?.pending){
+        if(!policy.resetOnUpdate){generation=j.generation;save({version:expected,generation,reset:false});bootState='preserved';return;}
+        await finishPending(j);return;
+      }
       if(j?.version===expected){generation=j.generation;bootState='unchanged';return;}
       const predecessor=!j&&valid(meta.previous)&&meta.previous!==expected;
       const legacy=predecessor&&meta.previousLegacy!==false;
@@ -82,7 +129,7 @@
       if(legacy&&policy.resetOnUpdate&&meta.legacyWindows>0)
         throw Error('Chiudi le vecchie schede di GeremIA Beta, poi riapri la beta. Non ho ancora azzerato nessun dato.');
       if(!changed||!policy.resetOnUpdate){
-        generation=j?.generation??expected;
+        generation=j?.generation??(predecessor&&!legacy?meta.previous:expected);
         save({version:expected,generation,reset:false});
         bootState=changed?'preserved':'fresh';return;
       }
@@ -97,7 +144,7 @@
     // Keep an installed version usable without Web Locks; never perform a
     // concurrent destructive transition on unsupported browsers.
     const j=journal();
-    if(j?.pending||verified&&policy.resetOnUpdate&&(j&&j.version!==expected||!j&&valid(meta.previous)&&meta.previous!==expected))
+    if(j?.pending&&policy.resetOnUpdate||verified&&policy.resetOnUpdate&&(j&&j.version!==expected||!j&&valid(meta.previous)&&meta.previous!==expected))
       throw Error('Aggiornamento sospeso: il browser non può coordinare l’azzeramento della beta.');
     return apply();
   }

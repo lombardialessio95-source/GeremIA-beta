@@ -398,7 +398,18 @@
   }
   return null;
  }
- const api=Object.freeze({advise});
+ function mathRequest(raw,recent=[]){
+  if(typeof raw!=='string'||raw.length>600||quotes.test(raw))return false;
+  const t=clean(raw);
+  if(!t||external.test(t)||/^(?:non\b|mai\b|se ti dicessi|per finta\b)/.test(t))return false;
+  const st=frame(Array.isArray(recent)?recent:[]);
+  const normalized=g.GeremF6FComprehension?.mathInput(raw)??raw;
+  const result=math(normalized,st.math,st.first,st.second,st.pending);
+  // A standalone «aggiungi 2» could be a request about a drawing or program.
+  // Protect relative corrections only when a calculation really exists.
+  return Boolean(result&&(result.mode==='math'||st.math&&/\b(?:\d+|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|numero|risultato|totale|decimali|percento|per cento|raddoppia|dimezza|triplica|arrotonda)\b/.test(clean(normalized))||/^(?:quanto (?:fa|viene)|calcola|calcolami|converti|sconta|risolvi|\d)/.test(clean(normalized))));
+ }
+ const api=Object.freeze({advise,mathRequest});
  g.GeremF5BThread=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

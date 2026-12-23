@@ -83,7 +83,11 @@
     ['lore-c3po','lore:c3po',1,"Il silenzio è d'oro",'Incontra C-3PO.','Finalmente un interruttore utile.'],
     ['lore-bender','lore:bender',1,'Tale padre, tale figlio','Incontra Bender.','Papà! Ti giuro che non ho lavorato.']
   ]);
-  const allCatalog=Object.freeze([...catalog,...legendary]);
+  const organizing=entries([
+    ['f12-right-to-oblivion','f12-hide',5,"DIRITTO ALL'OBLIO",'Rimuovere cinque conversazioni dalla lista','Le ho tolte dalla vista. Mica dalle prove.'],
+    ['f12-thought-so','f12-discover-archive',1,'PENSAVI DAVVERO?','Scoprire l’archivio compromettente','Credevi che bastasse premere un pulsante?'],
+  ]);
+  const allCatalog=Object.freeze([...catalog,...legendary,...organizing]);
   const future = Object.freeze([]);
   const day = (t) => {
     const d = new Date(t);
@@ -97,12 +101,13 @@
     // Appends are normally chronological. Preserve stable ordering for an
     // imported or cross-timezone archive without sorting every routine send.
     if(valid.some((e,i)=>i>0&&valid[i-1].at>e.at))valid.sort((a,b)=>a.at-b.at);
-    const all = new Map(), ids = new Set(), firstDays = new Map();
+    const all = new Map(), ids = new Set(), firstDays = new Map(), hiddenChats=new Set();
     for (const e of valid) {
       if (e.id !== undefined) {
         if (ids.has(e.id)) continue;
         ids.add(e.id);
       }
+      if(e.kind==='f12-hide'){if(!chats.has(e.chatId)||hiddenChats.has(e.chatId))continue;hiddenChats.add(e.chatId);}
       if (!all.has(e.kind)) all.set(e.kind, []);
       all.get(e.kind).push(e.at);
       if (e.kind === 'message' && !firstDays.has(day(e.at))) firstDays.set(day(e.at), e.at);

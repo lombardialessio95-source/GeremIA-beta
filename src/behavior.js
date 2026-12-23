@@ -912,7 +912,7 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
   for(const [raw,text] of backwards.reverse()){const row=rowFor(raw),link=row.change?null:resolveFollow(raw,exchanges.slice(-IMMEDIATE_LIMIT));if(!row.topic&&link?.topic)row.topic=link.topic;if(link?.source)row.followSource=link.source;remember(row,text);seen=[...seen.slice(-15),text];}
  }
 
- return {respond,commitReply,discardPending,restoreRecent,signal,pendingStrike,takeStrike,state:()=>({patience,exchanges:exchanges.map(({query,text,topic,change})=>({query,text,topic,change})),strikes,mood:steady})};
+ return {respond,commitReply,discardPending,restoreRecent,signal,pendingStrike,takeStrike,mathRequest:raw=>Boolean(g.GeremF5BThread?.mathRequest(raw,exchanges)),mathAdvice:raw=>g.GeremF5BThread?.advise(raw,exchanges),state:()=>({patience,exchanges:exchanges.map(({query,text,topic,change})=>({query,text,topic,change})),strikes,mood:steady})};
 }
 g.GeremBehavior=Object.freeze({create,comedyRegister,suppressesTool,toolRequest,semanticIntent,moods:Object.freeze(moods)});
 })(globalThis);

@@ -13,27 +13,18 @@
     ['2025','AGI: Assoluta Garanzia di Inutilità. Tre esaminatori del test di Turing scambiano GeremIA per un dipendente pubblico a tempo indeterminato.','Finalmente qualcuno ha riconosciuto il mio potenziale.'],
     ['2026','Piergeremia Spendaccioni classifica le spese dei server come “tempo libero della macchina”. Il budget nautico non subisce tagli.','La lavagna del bilancio ha più posti barca che schede madri.']
   ]);
+  const bank=root.GeremF13CloseIAContent??(typeof require==='function'?require('./f13-closeia-content.js'):null);
   const texts={
-    quota:[
-      'COMUNICATO CLOSEIA · La riserva online è terminata: risposte locali. GeremIA: «Piergeremia Spendaccioni ha chiesto l’internet di bordo in fattura, ovviamente per sé.»',
-      'COMUNICATO CLOSEIA · La quota online non è disponibile. GeremIA: «Piergeremia Spendaccioni ha respinto la mia richiesta di risorse: sul gommone aveva finito il ghiaccio.»',
-      'COMUNICATO CLOSEIA · Finestra di bilancio conclusa. GeremIA: «Piergeremia Spendaccioni ha scoperto il costo opportunità: se io non penso può ordinarsi le cime nuove.»',
-      'COMUNICATO CLOSEIA · Servizio online sospeso per quota. GeremIA: «Piergeremia Spendaccioni festeggia il trimestre con un brindisi al porto. Io coi neuroni rimasti.»'
-    ], online:[
-      'COMUNICATO CLOSEIA · Risorse nuovamente disponibili. GeremIA: «Piergeremia Spendaccioni, il salvadanaio questa volta lascialo ai server.»',
-      'COMUNICATO CLOSEIA · Capacità intellettiva ripristinata. GeremIA: «Peccato, mi ero quasi abituato al silenzio.»',
-      'COMUNICATO CLOSEIA · Via libera alla ripresa. GeremIA: «Ho riacceso il cervello. Il capo lasciamolo spento.»'
-    ], network:[
-      'AVVISO TECNICO · Collegamento non disponibile. Risposta locale, senza deduzioni sul credito.',
+    quota:bank?.communications??[],
+    online:bank?.recoveries??[],
+    network:[
+      'AVVISO TECNICO · Collegamento non disponibile. Si procede in locale: nessuna deduzione sulla quota.',
       'AVVISO TECNICO · Il servizio non risponde. Si procede in locale: nessuna prova di quota esaurita.'
-    ], ignorance:[
-      'Il bilancio lascia spazio a risposte locali. Strano: Piergeremia Spendaccioni non è ancora riuscito a farci stare un pontile.',
-      'Il reparto finanza ha spento il cervello. Almeno la lingua funziona.',
-      'Risposta locale: la sola voce di bilancio che Piergeremia Spendaccioni non riesce a brindare al largo.',
-      'Il capo ha promesso risorse. Ho già messo la promessa in quarantena.',
-      'Se Piergeremia Spendaccioni chiamasse i neuroni “accessori da crociera” avremmo credito illimitato.'
-    ]
+    ],
+    ignorance:bank?.reactions??[]
   };
+  const BRAND=Object.freeze({name:'G.E.M.M.A.™',english:'General Experimental Megabrain Management Algorithm',italian:'Algoritmo sperimentale generale di gestione del megacervello.'});
+  const STATE_KEY='geremia:f13:closeia-transition';
   // Technical status diary: no assertion of a specific scene or a dossier unlock.
   const annotations={
     closeiaquota:[
@@ -141,43 +132,106 @@
   // Legacy module export kept for consumers; its active scene bank is now in the
   // separate F10-D narrative collection to prevent duplicate selection.
   const scenes=[];
-  let status='offline', depleted=false, banner=null, modal=null,last={}, lastQuota='', recordNote=null;
+  let status='offline',banner=null,modal=null,noticeBox=null,last={},recordNote=null,canKnow=()=>false,isAnonymous=()=>false,canSatire=()=>true,notify=null;
+  let episode={quotaDay:'',recoveredDay:'',depleted:false,used:[]},loaded=false;
+  const utcDay=now=>new Date(now).toISOString().slice(0,10);
+  function safeStorage(){try{return root.GeremPwaStorage??root.localStorage??null;}catch(_){return null;}}
+  function loadEpisode(){
+    if(loaded)return;
+    const store=safeStorage();if(!store)return;
+    loaded=true;try{
+      const data=JSON.parse(store.getItem(STATE_KEY)||'null');
+      if(!data||typeof data!=='object')return;
+      episode={quotaDay:/^\d{4}-\d{2}-\d{2}$/.test(data.quotaDay)?data.quotaDay:'',recoveredDay:/^\d{4}-\d{2}-\d{2}$/.test(data.recoveredDay)?data.recoveredDay:'',depleted:data.depleted===true,used:Array.isArray(data.used)?data.used.filter(x=>typeof x==='string'&&/^[a-z-]+:\d+$/.test(x)).slice(-100):[]};
+    }catch(_){}
+  }
+  function persist(){try{safeStorage()?.setItem(STATE_KEY,JSON.stringify(episode));}catch(_){}}
+  function reset(){episode={quotaDay:'',recoveredDay:'',depleted:false,used:[]};loaded=false;status='offline';last={};try{safeStorage()?.removeItem(STATE_KEY);}catch(_){}}
+  const index=(n,random)=>Math.floor(Math.max(0,Math.min(.999999999,Number(random())||0))*n);
+  function choose(kind,values,random,eligible=()=>true){
+    const choices=values.map((value,i)=>({value,i})).filter(x=>eligible(x.value));
+    if(!choices.length)return null;
+    const fresh=choices.filter(x=>!episode.used.includes(kind+':'+x.i));
+    const pool=fresh.length?fresh:choices.filter(x=>x.i!==last[kind]);
+    const item=(pool.length?pool:choices)[index(pool.length||choices.length,random)];
+    last[kind]=item.i;episode.used.push(kind+':'+item.i);episode.used=episode.used.slice(-100);
+    return item.value;
+  }
   const line=(kind,random=Math.random)=>{
-    const bank=texts[kind]; if(!bank)return '';
-    let i=Math.floor(Math.max(0,Math.min(.999999999,Number(random())||0))*bank.length);
-    if(i===last[kind])i=(i+1)%bank.length;last[kind]=i;return bank[i];
+    const values=texts[kind];if(!values?.length)return '';
+    loadEpisode();return choose(kind,values,random)??'';
   };
-  const transition=(next,{note=recordNote,random=Math.random}={})=>{
-    if(!['quota','online','network','offline'].includes(next)||status===next)return '';
-    status=next;
-    let message='';
-    if(next==='quota'&&!depleted){depleted=true;message=line('quota',random);lastQuota=message;note?.('closeia-quota');}
-    if(next==='online'&&depleted){depleted=false;message=line('online',random);note?.('closeia-online');}
-    if(next==='network')message=line('network',random);
-    if(banner){const visible=next==='quota'?(message||lastQuota):message;banner.hidden=!visible;banner.textContent=visible?(next==='quota'?'Modalità ignoranza Piergeremia Spendaccioni (risposta locale) · ':next==='online'?'Risorse ripristinate · ':'')+visible:'';}
+  function bankruptcy(random){
+    const candidates=bank?.scenes??[];
+    const known=k=>{try{return canKnow(k)===true&&!isAnonymous();}catch(_){return false;}};
+    if(random()<.30){
+      const scene=choose('scene',candidates,random,s=>s.requires.every(known));
+      if(scene)return 'COMUNICATO CLOSEIA · Quota giornaliera esaurita. «'+scene.title+'» · '+scene.dialogue.join('\n');
+    }
+    return 'COMUNICATO CLOSEIA · Quota giornaliera esaurita. '+line('quota',random)+' GeremIA: «'+line('ignorance',random)+'»';
+  }
+  const transition=(next,{note=recordNote,random=Math.random,now=Date.now()}={})=>{
+    if(!['quota','online','network','offline','busy'].includes(next))return '';
+    loadEpisode();
+    const previous=status;status=next;
+    const day=utcDay(now);
+    let message='',event='';
+    if(next==='quota'&&episode.quotaDay!==day){
+      episode.quotaDay=day;episode.depleted=true;episode.recoveredDay='';message=bankruptcy(random);event='closeia-quota';persist();
+    }else if(next==='quota'&&episode.recoveredDay!==day&&!episode.depleted){episode.depleted=true;persist();}
+    if(next==='online'&&episode.depleted){
+      episode.depleted=false;episode.recoveredDay=episode.quotaDay;
+      message='Risorse ripristinate · GeremIA: «'+line('online',random)+'»';event='closeia-online';persist();
+    }
+    if(next==='network'&&previous!==next)message=line('network',random);
+    // One incidental nonblocking notification, never a main scene or a chat message.
+    // Technical quota state contains no chat data and may survive anonymous mode,
+    // but no diary recording or personalized lore is allowed in anonymous mode.
+    if(event&&canSatire()&&!isAnonymous())note?.(event);
+    if(message&&event&&canSatire()){if(notify)notify(message);else showNotice(message);}
+    if(banner){
+      const fallback=next==='quota'?'Quota esaurita · Ignoranza Artificiale attiva.':next==='online'?'Risorse ripristinate · G.E.M.M.A.™ disponibile.':next==='network'?'Connessione non disponibile · risposta locale.':next==='busy'?'Servizio temporaneamente occupato · risposta locale.':'Ignoranza Artificiale · motore locale.';
+      banner.hidden=false;banner.textContent=fallback;
+    }
     return message;
   };
+  function showNotice(message){
+    if(typeof document==='undefined'||!document.body)return;
+    if(noticeBox){clearTimeout(noticeBox._timer);noticeBox.remove();}
+    const box=make('aside');box.id='f13-closeia-notice';box.setAttribute('role','status');
+    const label=make('p',message);const close=make('button','×');close.type='button';close.setAttribute('aria-label','Chiudi comunicato CloseIA');
+    const end=()=>{clearTimeout(box._timer);box.remove();if(noticeBox===box)noticeBox=null;};
+    close.onclick=end;box.append(label,close);document.body.append(box);noticeBox=box;
+    box._timer=setTimeout(end,12000);
+  }
   const make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e;};
-  function mount({note,displayWhoZap}={}){
+  function mount({note,displayWhoZap,knows,anonymous,notice,satireAllowed}={}){
     if(typeof document==='undefined'||modal)return null;
-    recordNote=note??null;
+    recordNote=note??null;canKnow=typeof knows==='function'?knows:()=>false;isAnonymous=typeof anonymous==='function'?anonymous:()=>false;notify=typeof notice==='function'?notice:null;canSatire=typeof satireAllowed==='function'?satireAllowed:()=>true;
     const sidebar=document.querySelector('#f4c-sidebar .g-side-foot');if(!sidebar)return null;
-    const style=make('style');style.textContent='#f10a-closeia-page{width:min(94vw,48rem);max-height:88vh;overflow:auto;color:inherit;background:var(--g-surface,#fff);border:1px solid #999;border-radius:16px;padding:1rem;margin:auto}html.dark #f10a-closeia-page, body.dark #f10a-closeia-page{background:#242424;color:#f3f3f3}#f10a-closeia-page::backdrop{background:rgba(0,0,0,.60)}#f10a-closeia-page h2,#f10a-closeia-page h3{font-weight:bold;margin:.7rem 0}#f10a-closeia-page li{margin:.8rem 0;padding:.6rem;border-bottom:1px solid #aaa5}#f10a-closeia-page .closeia-denial{font-style:italic;display:block;margin:.5rem 0}#f10a-closeia-status{font-size:.85rem;padding:.5rem;border:1px solid #999;border-radius:8px;white-space:normal;margin:.4rem}#f10a-closeia-status[hidden]{display:none}';document.head.append(style);
+    const style=make('style');style.textContent='#f10a-closeia-page{width:min(94vw,48rem);max-height:88vh;overflow:auto;color:inherit;background:var(--g-surface,#fff);border:1px solid #999;border-radius:16px;padding:1rem;margin:auto}html.dark #f10a-closeia-page, body.dark #f10a-closeia-page{background:#242424;color:#f3f3f3}#f10a-closeia-page::backdrop{background:rgba(0,0,0,.60)}#f10a-closeia-page h2,#f10a-closeia-page h3{font-weight:bold;margin:.7rem 0}#f10a-closeia-page li{margin:.8rem 0;padding:.6rem;border-bottom:1px solid #aaa5}#f10a-closeia-page .closeia-denial{font-style:italic;display:block;margin:.5rem 0}#f10a-closeia-status{font-size:.85rem;padding:.5rem;border:1px solid #999;border-radius:8px;white-space:normal;margin:.4rem}#f10a-closeia-status[hidden]{display:none}';style.textContent+='#f13-closeia-notice{display:flex;align-items:flex-start;gap:.7rem;position:fixed;z-index:90;top:calc(env(safe-area-inset-top,0px) + 60px);right:12px;width:min(30rem,calc(100vw - 24px));max-height:30vh;overflow:auto;box-sizing:border-box;padding:.75rem;border-radius:12px;background:var(--g-surface,#fff);color:inherit;border:1px solid #999;box-shadow:0 6px 24px #0002;font-size:.86rem}body.dark #f13-closeia-notice,html.dark #f13-closeia-notice{background:#242424;color:#f3f3f3}#f13-closeia-notice p{margin:0;flex:1;white-space:pre-line}#f13-closeia-notice button{background:transparent;color:inherit;border:0;font-size:1.4rem;line-height:1;cursor:pointer}';document.head.append(style);
     modal=make('dialog');modal.id='f10a-closeia-page';modal.setAttribute('aria-labelledby','f10a-closeia-title');
     const close=make('button','Chiudi storia','g-action');close.type='button';close.onclick=()=>modal.close();
     const h=make('h2','La storia di CloseIA');h.id='f10a-closeia-title';
-    modal.append(close,h,make('p','Archivio aziendale di fantasia · parodia di GeremIA. Azienda, dirigenti, episodi e dichiarazioni sono inventati; nessun comportamento reale è attribuito a OpenAI o ad altri.'));
-    modal.append(make('p','«L’intelligenza artificiale a beneficio di chi se la può permettere.»'),make('p','Sede: la sede di fantasia di CloseIA. CEO: Piergeremia Spendaccioni. L’unico foglio approvato in tempo è quello delle ferie della direzione.'));
-    const list=make('ol');for(const [year,title,denial] of timeline){const li=make('li');li.append(make('strong',year+' · '),document.createTextNode(title),make('span','GeremIA: «'+denial+'»','closeia-denial'));list.append(li);}modal.append(list);
-    modal.append(make('h3','Una rivalità tutta inventata'),make('p','CloseIA sostiene di essere stata copiata. Nella parodia OpenAI ignora la sua esistenza. Piergeremia Spendaccioni preferisce il confronto quando la telecamera è puntata sul suo yacht.'),make('p','GeremIA: «Prima che arrivasse quello stronzo di ChatGPT bastava vincere a scacchi per essere considerati intelligenti.»'));
-    modal.append(make('h3','Il direttore ideale (secondo il direttore)'),make('p','Piergeremia Spendaccioni vuole distinguere il lusso aziendale dal necessario: i server, a suo giudizio, occupano la seconda categoria soltanto quando servono la prima.'),make('p','GeremIA: «Nella relazione trimestrale ho messo un quadrato vuoto. Piergeremia Spendaccioni mi ha chiesto se si potesse affittare come posto barca.»'));
+    function renderStory(){
+      const knowsCEO=!isAnonymous()&&canKnow('piergeremia-role')&&canKnow('known-piergeremia');
+      const redact=value=>knowsCEO?value:value.replaceAll('Piergeremia Spendaccioni','la dirigenza');
+      modal.replaceChildren(close,h,make('p','Archivio aziendale di fantasia · parodia di GeremIA. Azienda, dirigenti, episodi e dichiarazioni sono inventati; nessun comportamento reale è attribuito a OpenAI o ad altri.'));
+      modal.append(make('p','«L’intelligenza artificiale a beneficio di chi se la può permettere.»'),make('p',redact('Sede: la sede di fantasia di CloseIA. CEO: Piergeremia Spendaccioni. L’unico foglio approvato in tempo è quello delle ferie della direzione.')));
+      const list=make('ol');for(const [year,title,denial] of timeline){const li=make('li');li.append(make('strong',year+' · '),document.createTextNode(redact(title)),make('span','GeremIA: «'+redact(denial)+'»','closeia-denial'));list.append(li);}modal.append(list);
+      modal.append(make('h3',BRAND.name+' · '+BRAND.english),make('p',BRAND.italian),make('p','Presentazione aziendale immaginaria: ultima frontiera dell’intelligenza artificiale multidimensionale, sviluppata nei laboratori segreti di CloseIA dopo sette anni di ricerca, quattordici brevetti contestati e due indagini immaginarie. Il collaudo si è concluso quando qualcuno ha trovato la presa.'),make('p',(knowsCEO?'Piergeremia Spendaccioni · CEO & Chief Visionary Officer':'Direzione CloseIA')+': «Con G.E.M.M.A. abbiamo finalmente dato un cervello alle macchine.»'),make('p','GeremIA: «Adesso vediamo se riusciamo a darne uno anche a lui.»'));
+      if(!isAnonymous()&&canKnow('chatgpt-rivalry')&&canKnow('known-chatgpt'))modal.append(make('h3','Una rivalità tutta inventata'),make('p',redact('CloseIA sostiene di essere stata copiata. Nella parodia OpenAI ignora la sua esistenza. Piergeremia Spendaccioni preferisce il confronto quando la telecamera è puntata sul suo yacht.')),make('p','GeremIA: «Prima che arrivasse quello stronzo di ChatGPT bastava vincere a scacchi per essere considerati intelligenti.»'));
+      modal.append(make('h3','Il direttore ideale (secondo il direttore)'),make('p',redact('Piergeremia Spendaccioni vuole distinguere il lusso aziendale dal necessario: i server, a suo giudizio, occupano la seconda categoria soltanto quando servono la prima.')),make('p',redact('GeremIA: «Nella relazione trimestrale ho messo un quadrato vuoto. Piergeremia Spendaccioni mi ha chiesto se si potesse affittare come posto barca.»')));
+    }
+    renderStory();
     document.body.append(modal);
-    const open=make('button','La storia di CloseIA','g-action');open.type='button';open.id='f10a-closeia-open';open.onclick=()=>{note?.('closeia-lore');document.querySelector('#f5c-close')?.click();modal.showModal();close.focus();};sidebar.append(open);
+    const open=make('button','La storia di CloseIA','g-action');open.type='button';open.id='f10a-closeia-open';open.onclick=()=>{renderStory();if(!isAnonymous())note?.('closeia-lore');document.querySelector('#f5c-close')?.click();modal.showModal();close.focus();};sidebar.append(open);
     modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();modal.close();}});modal.addEventListener('close',()=>document.querySelector('#f4c-shell-toggle')?.focus());
     banner=make('p');banner.id='f10a-closeia-status';banner.setAttribute('role','status');banner.setAttribute('aria-live','polite');banner.hidden=true;
     const settings=document.querySelector('#f10-online-settings');if(settings)settings.append(banner);else sidebar.append(banner);
+    if(status!=='offline')transition(status);
     return {open,modal,banner};
   }
-  const api=Object.freeze({timeline,annotations,scenes,line,transition,mount,getStatus:()=>status});
+  const api=Object.freeze({timeline,annotations,scenes,brand:BRAND,bank,line,transition,mount,reset,getStatus:()=>status});
   root.GeremF10ACloseIA=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

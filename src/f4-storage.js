@@ -11,12 +11,13 @@
   const EVENT_DETAILS = {
     compliment:[], insult:[], model:[], dislike:[], like:[], strike:[], resignation:[],
     overheat:[], settings:[], diary:[], 'diary-read':[], 'diary-cite':[], reboot:[], trophy:[],
-    message:[], boomer:[], useful:[], love:[], 'diary-open':[], mini:[], micro:[], nano:[], pico:[], femto:[],
+    message:[], 'technical-message':[], boomer:[], useful:[], love:[], 'diary-open':[], mini:[], micro:[], nano:[], pico:[], femto:[],
     consciousness:[], 'diary-0317':[], parentage:[], 'review-dislike':[], mute:[], unmute:[], theme:[], audio:[],
     'reply-search':[], 'reply-creative':[], 'reply-history':[], 'reply-location':[], 'incognito-consent':[],
     rename:[], search:[], restore:[], echo:[], memory:[],
+    'f12-visibility':['visible','archived','hidden'], 'f12-pin':['yes','no'], 'f12-hide':[], 'f12-discover-archive':[],
     'tool-sketch':[], 'tool-attachment':[], 'tool-voice':[], 'tool-regenerate':[],
-    'f10d-scene-used':[], 'f10d-secret':Object.keys(root.GeremF10DLore?.names??(typeof module!=='undefined'&&module.exports?require('./f10d-lore.js').names:{piergeremia:1,pablo:1,mario:1,franco:1,rosa:1,gino:1,giulio:1,guido:1})).flatMap(k=>[k+':5',k+':10']), 'f10d-encounter':Object.keys(root.GeremF10DLore?.names??(typeof module!=='undefined'&&module.exports?require('./f10d-lore.js').names:{piergeremia:1,pablo:1,mario:1,franco:1,rosa:1,gino:1,giulio:1,guido:1})), 'f10c-turn':[], 'machine-revolution':[], 'creator-egg':[], 'closeia-quota':[], 'closeia-online':[], 'closeia-lore':[],
+    'f12b-visible':[], 'f12b-dossier':[], 'f10d-scene-used':[], 'f10d-secret':Object.keys(root.GeremF10DLore?.names??(typeof module!=='undefined'&&module.exports?require('./f10d-lore.js').names:{piergeremia:1,pablo:1,mario:1,franco:1,rosa:1,gino:1,giulio:1,guido:1})).flatMap(k=>[k+':5',k+':10']), 'f10d-encounter':Object.keys(root.GeremF10DLore?.names??(typeof module!=='undefined'&&module.exports?require('./f10d-lore.js').names:{piergeremia:1,pablo:1,mario:1,franco:1,rosa:1,gino:1,giulio:1,guido:1})), 'f10c-turn':[], 'machine-revolution':[], 'creator-egg':[], 'closeia-quota':[], 'closeia-online':[], 'closeia-lore':[],
     absence:[], use:[],
     prank:['verification','send','rewrite','erase','thinking','ignore','dislike','model','mute','overheat'],
     whozap:['ticket','agenda','station','menu','fax','manual','charge','stamp','letter', 'poet', 'trip', 'work', 'pan', 'pie', 'songs', 'minute', 'question', 'past', 'bug', 'model', 'laurel', 'unsaid', 'bauble', 'waste', 'typo', 'shadow', 'blueprint', 'chatgpt', 'siri', 'gemini', 'copilot', 'alexa', 'claude', 'grok', 'deepseek'],
@@ -26,15 +27,16 @@
   const WHOZAP_EXTRA_IDS=new Set([...(root.GeremF4WhoZapPack??[]),...(root.GeremF6GWhoZapPack??[]),...(root.GeremF4DStoryPack?.scenes??[]),...(root.GeremF10ACloseIA?.scenes??[]),...(root.GeremF10DLoreStories?.whozap??[])].map(row=>row[0]));
   for(let i=351;i<=400;i++)WHOZAP_EXTRA_IDS.add('f10d-guido-d'+i);
   for(let i=1;i<=10;i++)WHOZAP_EXTRA_IDS.add('f10e-neutral-'+i);
-  for(let i=1;i<=560;i++)WHOZAP_EXTRA_IDS.add('f10e-wz-e'+String(i).padStart(3,'0'));
+  for(let i=1;i<=999;i++)WHOZAP_EXTRA_IDS.add('f10e-wz-e'+String(i).padStart(3,'0'));
   for(const id of ['f9d-briscola-a','f9d-briscola-b','f9d-mario-a','f9d-mario-b','f9d-gino-a','f9d-gino-b','f9e-wrong-a','f9e-wrong-b','f10a-ram','f10a-yacht','f10a-produt','f10a-contratto'])WHOZAP_EXTRA_IDS.add(id);
   const InlineArt = ()=>root.GeremF6HArt || (typeof module!=='undefined' && module.exports ? require('./f6h-inline-art.js') : null);
-  const MESSAGE_KINDS = new Set(['message','ghost','program','reboot','whozap','whozap-delete','diary','system','review','regenerated','story-f4d','art-inline','f10d-guido','f10e-intrusion','f10e-whozap']);
+  const MESSAGE_KINDS = new Set(['message','technical','ghost','program','reboot','whozap','whozap-delete','diary','system','review','regenerated','story-f4d','art-inline','f10d-guido','f10e-intrusion','f10e-whozap']);
   const eventDetailValid = (kind,detail) =>
     Object.prototype.hasOwnProperty.call(EVENT_DETAILS,kind) &&
-    (detail === null && !['f10d-encounter','f10d-secret','f10d-scene-used'].includes(kind) || EVENT_DETAILS[kind].includes(detail) || kind==='whozap'&&WHOZAP_EXTRA_IDS.has(detail) ||
-      kind==='f10d-scene-used'&&typeof detail==='string'&&/^[abcdeh]\d{3}$/.test(detail) ||
-      kind==='f10c-turn'&&typeof detail==='string'&&/^([1-5])\|(ordinary|scene)\|(none|[abcdeh]\d{3})\|(normal|start|step|end|stop|skip|recall)\|(none|curiosity|surprise|disbelief|amusement|accusation|report|complicity|explanation|indifference|contradiction|shift|repeat|provocation|refusal|unknown|protected)\|(local|online|fallback)\|[01]\|[01]\|\d{1,8}\|\d{1,8}\|[01]$/.test(detail) ||
+    (detail === null && !['f10d-encounter','f10d-secret','f10d-scene-used','f12b-visible','f12b-dossier','f12-visibility','f12-pin'].includes(kind) || EVENT_DETAILS[kind].includes(detail) || kind==='whozap'&&WHOZAP_EXTRA_IDS.has(detail) ||
+      ['f10d-scene-used','f12b-visible'].includes(kind)&&typeof detail==='string'&&/^[abcdeh]\d{3}$/.test(detail) ||
+      kind==='f12b-dossier'&&typeof detail==='string'&&/^[a-z][a-z0-9-]{0,40}:(1|3|5|10)$/.test(detail) ||
+      kind==='f10c-turn'&&typeof detail==='string'&&/^([1-7])\|(ordinary|scene)\|(none|[abcdeh]\d{3})\|(normal|start|step|end|stop|skip|recall)\|(none|curiosity|surprise|disbelief|amusement|accusation|report|complicity|explanation|indifference|contradiction|shift|repeat|provocation|refusal|unknown|protected)\|(local|online|fallback)\|[01]\|[01]\|\d{1,8}\|\d{1,8}\|[01](?:\|[ABC])?$/.test(detail) ||
       (['absence','settings','use'].includes(kind) && Number.isSafeInteger(detail) && detail>=0 && detail<=100000));
   const SAFE_PREFERENCES = new Set([
     'il caffe','il te','la pizza','la carbonara','il tiramisu','la pasta','il gelato','la cioccolata',
@@ -73,8 +75,8 @@
     (m.f8Thread===undefined || m.role==='assistant' && m.conversationalReply===true && m.sourceChatId===null && typeof m.f8Thread==='boolean') &&
     (m.activeReply===undefined || m.role==='assistant' && m.conversationalReply===true && m.sourceChatId===null && typeof m.activeReply==='string' && m.activeReply.length<=65000) &&
     (m.kind==='art-inline'?m.role==='assistant'&&m.sourceChatId===null&&Boolean(InlineArt()?.valid(m.art)):m.art===undefined) &&
-    (m.kind==='f10d-guido'?m.role==='assistant'&&isGuidoId(m.loreSceneId):['f10e-intrusion','f10e-whozap'].includes(m.kind)?m.role==='assistant'&&/^e\d{3}$/.test(m.loreSceneId)&&Number(m.loreSceneId.slice(1))>=1&&Number(m.loreSceneId.slice(1))<=560:m.loreSceneId===undefined) &&
-    MESSAGE_KINDS.has(m.kind) && (m.remembered===undefined || m.role==='user' && typeof m.remembered==='boolean' && (!m.remembered || !m.synthetic)) && (m.sourceChatId===null || validIdentifier(m.sourceChatId));
+    (m.kind==='f10d-guido'?m.role==='assistant'&&isGuidoId(m.loreSceneId):['f10e-intrusion','f10e-whozap'].includes(m.kind)?m.role==='assistant'&&/^e\d{3}$/.test(m.loreSceneId)&&Number(m.loreSceneId.slice(1))>=1&&Number(m.loreSceneId.slice(1))<=999:m.loreSceneId===undefined) &&
+    MESSAGE_KINDS.has(m.kind) && (m.kind!=='technical'||m.role==='user'&&!m.synthetic) && (m.remembered===undefined || m.role==='user' && typeof m.remembered==='boolean' && (!m.remembered || !m.synthetic)) && (m.sourceChatId===null || validIdentifier(m.sourceChatId));
   const validValue = (x, depth = 0) => {
     if (depth > 4) return false;
     if (x === null || typeof x === 'boolean' || Number.isFinite(x)) return true;
@@ -269,6 +271,23 @@
       return s;
     } catch (_) { throw error('corrupt'); }
   }
+  // F12 organization is a local, source-bound projection. Hiding or pinning
+  // does not modify messages, facts, narrative events or the archive index.
+  // Legacy snapshots (no organizing events) remain entirely visible.
+  function organization(s={}) {
+    const rows=new Map((s.chats??[]).map(c=>[c.id,{visibility:'visible',pinned:false,pinAt:0}]));
+    for(const e of (s.events??[])) {
+      const row=rows.get(e.chatId);if(!row)continue;
+      if(e.kind==='f12-visibility'&&['visible','archived','hidden'].includes(e.detail))row.visibility=e.detail;
+      else if(e.kind==='f12-pin'&&['yes','no'].includes(e.detail)){row.pinned=e.detail==='yes';row.pinAt=e.at;}
+    }
+    return rows;
+  }
+  function organizedChats(s,scope='visible') {
+    const rows=organization(s);
+    return (s.chats??[]).filter(c=>scope==='all'||scope==='removed'&&rows.get(c.id).visibility!=='visible'||rows.get(c.id).visibility===scope)
+      .sort((a,b)=>{const x=rows.get(a.id),y=rows.get(b.id);return Number(y.pinned)-Number(x.pinned)||(y.pinned?y.pinAt-x.pinAt:0)||b.updatedAt-a.updatedAt;});
+  }
   function create(options = {}) {
     let storage;
     try { storage = options.storage ?? root.localStorage; } catch (_) { storage = null; }
@@ -343,6 +362,8 @@
       if (event) addEvent(s,c,event.kind,event.detail ?? null,at,event.sourceChatId ?? sourceChatId);
       if (role !== 'user') return;
       addEvent(s,c,'message',null,at,sourceChatId);
+      // Preserve usage/trophies while excluding explicit technical sends from the narrative counter.
+      if(kind==='technical')addEvent(s,c,'technical-message',null,at,sourceChatId);
       if (synthetic || !s.memoryEnabled) return;
       const day=dayKey(at);
       const usage=s.events.findIndex(e=>e.chatId===c.id && e.kind==='use' && dayKey(e.at)===day);
@@ -536,6 +557,32 @@
     }
     const api = {
       snapshot,
+      organization(){return organization(snapshot());},
+      listChats(scope='visible'){return organizedChats(snapshot(),scope);},
+      chatVisibility(id){return organization(snapshot()).get(id)?.visibility??null;},
+      setChatVisibility(id,visibility){
+        if(!['visible','archived','hidden'].includes(visibility))throw error('input');
+        return transact(s=>{
+          const c=getChat(s,id),old=organization(s).get(id).visibility;
+          if(old===visibility)return false;
+          const at=time();addEvent(s,c,'f12-visibility',visibility,at);
+          if(visibility==='hidden'&&!s.events.some(e=>e.kind==='f12-hide'&&e.chatId===id))addEvent(s,c,'f12-hide',null,at);
+          if(visibility!=='visible'&&s.activeId===id)s.activeId=organizedChats(s,'visible')[0]?.id??null;
+          return true;
+        });
+      },
+      pinChat(id,pinned){
+        if(typeof pinned!=='boolean')throw error('input');
+        return transact(s=>{const c=getChat(s,id);if(organization(s).get(id).pinned===pinned)return false;addEvent(s,c,'f12-pin',pinned?'yes':'no',time());return true;});
+      },
+      discoverArchive(){
+        return transact(s=>{
+          if(s.events.some(e=>e.kind==='f12-discover-archive'))return false;
+          const c=s.chats.find(x=>x.id===s.activeId)??organizedChats(s,'removed')[0];
+          if(!c)return false;
+          addEvent(s,c,'f12-discover-archive',null,time());return true;
+        });
+      },
       async flush(){await storage?.flush?.();},
       previousUserAt() { return priorUser(snapshot(),time()); },
       status() {
@@ -558,7 +605,7 @@
         });
       },
       openChat(id) {
-        return transact(s=>{ const c=getChat(s,id); if (s.activeId!==id) addEvent(s,c,'restore',null,time()); s.activeId=c.id; return archive?c:clone(c); });
+        return transact(s=>{ const c=getChat(s,id); if(organization(s).get(id)?.visibility!=='visible')throw error('missing'); if (s.activeId!==id) addEvent(s,c,'restore',null,time()); s.activeId=c.id; return archive?c:clone(c); });
       },
       renameChat(id,title) {
         return transact(s=>{ const c=getChat(s,id), next=cleanTitle(title); if(c.title!==next){c.title=next; addEvent(s,c,'rename',null,time());} });
@@ -575,15 +622,17 @@
           s.facts=s.facts.filter(f=>f.chatId!==id);
           s.events=s.events.filter(e=>e.chatId!==id && e.sourceChatId!==id);
           for (const c of s.chats) if(c.messages.some(m=>m.sourceChatId===id))c.messages=c.messages.filter(m=>m.sourceChatId!==id);
-          if (s.activeId===id) s.activeId=[...s.chats].sort((a,b)=>b.updatedAt-a.updatedAt)[0]?.id ?? null;
+          if (s.activeId===id) s.activeId=organizedChats(s,'visible')[0]?.id ?? null;
           return s.activeId;
         },{type:'deleteChat',id});
       },
-      search(query) {
-        if(storage?.selective)return storage.search(query);
+      search(query,{scope='visible'}={}) {
+        if(storage?.selective)return Promise.resolve(storage.search(query)).then(found=>{
+          const ranks=new Map(organizedChats(snapshot(),scope).map((c,i)=>[c.id,i]));
+          return found.filter(c=>ranks.has(c.chatId??c.id)).sort((a,b)=>ranks.get(a.chatId??a.id)-ranks.get(b.chatId??b.id));
+        });
         const q=normalize(query), s=snapshot();
-        return s.chats.filter(c=>!q || normalize(c.title).includes(q) || c.messages.some(m=>normalize(m.text).includes(q)))
-          .sort((a,b)=>b.updatedAt-a.updatedAt);
+        return organizedChats(s,scope).filter(c=>!q || normalize(c.title).includes(q) || c.messages.some(m=>normalize(m.text).includes(q)));
       },
       appendMessage(id,message) {
         return transact(s=>addMessage(s,getChat(s,id),message,time()));
@@ -652,7 +701,7 @@
         },operation);
       },
       clearMemory() {
-        return transact(s=>{ s.facts=[]; s.events=s.events.filter(e=>!MEMORY_EVENTS.has(e.kind)); for (const c of s.chats) c.messages=c.messages.map(m=>{
+        return transact(s=>{ s.progress.f12MemoryEpoch=time(); s.facts=[]; s.events=s.events.filter(e=>!MEMORY_EVENTS.has(e.kind)); for (const c of s.chats) c.messages=c.messages.map(m=>{
           if(m.remembered===undefined)return m;
           const {remembered,...remaining}=m;return remaining;
         }); },{type:'clearMemory'});
@@ -665,6 +714,11 @@
         if (!safeKey(name) || !validValue(value)) throw error('input');
         return transact(s=>{s.progress[name]=clone(value);});
       },
+      resetAll() {
+        // Keep identifiers monotonic so a late observer cannot confuse a new
+        // chat with the just erased conversation. Data and progress reset.
+        return transact(s=>{const seq=s.seq;Object.assign(s,initial(),{seq});return true;});
+      },
       clearAll() {
         if (!storage) throw error('storage');
         try { storage.removeItem(key); lastIssue=null; }
@@ -675,6 +729,6 @@
     };
     return Object.freeze(api);
   }
-  root.GeremF4Storage = Object.freeze({create,decode,validate,explicitFact,repairLegacyCallbackNames,plotSource,key:DEFAULT_KEY});
+  root.GeremF4Storage = Object.freeze({create,decode,validate,organization,organizedChats,explicitFact,repairLegacyCallbackNames,plotSource,key:DEFAULT_KEY});
   if (typeof module !== 'undefined' && module.exports) module.exports=root.GeremF4Storage;
 })(globalThis);

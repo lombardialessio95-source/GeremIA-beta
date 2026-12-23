@@ -5,12 +5,17 @@ const art=host.GeremiaArt??(typeof module!=='undefined'?require('./f4c-art.js'):
 const style='Pastelli da mensa', quality='Quasi HD';
 const grades=['polished','childlike','sloppy','scribble','blank'];
 const effects=[
-  'Ho fatto uno straordinario per sbaglio.',
-  'La matita non ha ancora chiesto ferie.',
-  'Il dettaglio è rimasto nell’altra pratica.',
-  'La matita ha scioperato a metà.',
-  'Non ho disegnato niente, però ho timbrato tutto.'
+ ['Ho fatto uno straordinario per sbaglio.','Mi è venuto quasi bene. Che fastidio.','Non mi riconosco. Perfino il foglio si è commosso.','Era da tempo che non facevo bella figura.','Per una volta ho finto di impegnarmi sul serio.'],
+ ['La matita non ha ancora chiesto ferie.','Consideralo un capolavoro per procura.','Almeno si capisce cosa dovrebbe essere.','Il museo ha già spento il telefono.','Mamma mia, perfino i colori hanno lavorato.'],
+ ['Il dettaglio è rimasto nell’altra pratica.','La precisione era un servizio aggiuntivo.','Mi sembra sufficientemente riconoscibile.','La prospettiva è in pausa caffè.','C’è già abbastanza grafica per oggi.'],
+ ['La matita ha scioperato a metà.','La linea retta mi metteva ansia.','Apprezza il movimento. Era soprattutto della mano.','L’artista interiore mi ha chiesto il trasferimento.','Volevo essere originale. Sono stato soprattutto veloce.'],
+ ['Non ho disegnato niente, però ho timbrato tutto.','È un quadro molto intenso. Devi immaginarlo.','Ho eliminato il superfluo. Anche il resto.','L’inchiostro ha rispettato la mia pausa.','Il colore principale è la mia indisponibilità.']
 ];
+const revisionCaptions={
+ edit:['Ho toccato il minimo indispensabile.','Modificato, il resto l’ho lasciato al suo destino.','Una correzione. Non un corso di pittura.','Ho fatto quanto richiesto. Non allarghiamo l’incarico.','Una ritoccatina: ricordati che ho una reputazione da difendere.'],
+ improve:['Ecco. La fatica si vede, soprattutto dalla mia faccia.','Mi sono impegnato un pochino. Non spargere la voce.','Migliorato. Ora dammi almeno il beneficio del cavalletto.','Ho persino ricollocato la matita, incredibile.','Meglio di prima, credo. In ogni caso costa uguale.']
+};
+const unknownCaptions=['Quel soggetto mi è sfuggito: ho disegnato qualcos’altro.','Non ho riconosciuto il soggetto. Il mio foglio ha preso un’iniziativa personale.','Mi manca il soggetto, non la faccia tosta. Ho fatto una proposta alternativa.'];
 const inventory=art?.inventory(), keys=(list)=>new Set(list??[]);
 const subjects=keys(inventory?.subjects), backgrounds=keys(inventory?.backgrounds), props=keys(inventory?.accessories);
 const place=keys(['sinistra','destra','centro','dietro','davanti','sopra','sotto','accanto','dentro']);
@@ -42,6 +47,7 @@ const implicitDrawing=/^(?:(?:allora|adesso|ora|per favore|senti|via|dai)[ ,]+)*
 const nominalDrawing=/^(?:(?:allora|adesso|ora|per favore|senti|via|dai)[ ,]+)*(?:un[ao]? |un'|(?:fai|fammi|mi fai|puoi far[em]i?) vedere (?:un[ao]? |un')?)(?:disegno|schizzo|bozzetto|ritratto|illustrazione|vignetta|immagine|figura)\s+(?:di|del|della|con|in|che)\b|^(?:(?:per favore|senti|dai)[ ,]+)*(?:raffigurami|raffigura|illustrami|ritrai|ritrammi)\s+\S/;
 const educational=/^(?:(?:mi |ci )?(?:spieghi|dici|insegni)\s+)?come\s+(?:si\s+|posso\s+|faccio a\s+)(?:disegn\w*|illustr\w*|schizz\w*)\b/;
 const negative=/\b(?:non\s+(?:mi\s+)?(?:disegn\w*|illustr\w*|schizz\w*|farl[oa]|fare|creare|generare|voglio|serv\w*)|niente\s+(?:disegni?|schizzi?|immagin[ei]|ritratt[oi])|era solo un esempio|senza (?:disegnar(?:e|l[oaie]|mi)|far(?:e|l[oaie]|mi))\b)/;
+const improve=/^(?:(?:dai|su|via|forza|ma|e|allora|no|adesso|ora|per favore|suvvia|potresti|puoi|mi|per piacere)[, !.]+)*(?:(?:me l[oa]|ce l[oa]|lo|la)\s+)?(?:(?:ri)?fall[oa]\s+(?:meglio|piu bell[oa]|come si deve|per bene|decentemente)|fa[ir](?:re)?\s+(?:meglio|di meglio|un lavoro migliore)|(?:rendi|rendil[oa])\s+(?:piu bell[oa]|migliore|piu curat[oa]|piu realistic[oa])|miglior(?:a|ami|alo|ala|are)(?:\s+(?:il disegno|l'immagine|il ritratto|un po|per favore))?|(?:piu|molto piu)\s+(?:bell[oa]|curat[oa]|realistic[oa]|dettagliat[oa])|non ti sei impegnato|impegnati(?: di piu)?|(?:ci vuole|mettici) piu impegno|(?:provaci|riprova) (?:meglio|seriamente)|(?:(?:puoi|sapresti) )?far(?:l[oa]|e) meglio)(?:[.!?, ]|$)/;
 const repeat=/^(?:per favore[, ]*|e (?:ora )?|me l[oa] |mi |puoi |potresti |sai |sapresti |riesci a )*(?:rigener\w*|rifai|rifall[oa]|rifarl[oa]|riprova|ridisegn\w*)(?:\b|$)/;
 const remove=/^(?:togli|leva|rimuovi|senza)\b/;
 const add=/^(?:aggiungi|metti|inserisci|con)\b/;
@@ -82,6 +88,7 @@ function request(input,previous=null,adjacent=false,declared=''){
  if(!s||negative.test(s)||educational.test(s))return null;
  const preserved=previous&&(adjacent||artwork.test(s))&&clean.match(/^non\s+(?:cambiare|toccare|modificare|spostare)\s+[^:;,.]{1,90}[:;,]\s*(?:(?:voglio|vorrei|desidero)\s+)?(?:solo|soltanto)\s+(.+)$/);
  if(preserved)return request('cambia '+preserved[1],previous,true);
+ if(previous&&(adjacent||artwork.test(s))&&improve.test(s)&&!/\b(?:programma|software|testo|messaggio|parol[ea]|frase|salvataggio|volume|voce)\b/.test(clean))return {mode:'improve'};
  const bare=hueRegex.test(clean)&&new RegExp('^(?:(?:di colore|in) )?'+hueRegex.source+'(?:[.!]? o anche '+hueRegex.source+')?[.! ]*$').test(clean);
  if(previous&&(adjacent||artwork.test(s))&&(repeat.test(s)||repeat.test(clean)||/^un[oa] altra (?:versione|variante|disegno|immagine)\b/.test(clean))&&!/\b(?:nuov[oa]|divers[oa]|stavolta con|di un[oa])\b/.test(clean))return {mode:'repeat'};
  if(previous&&(adjacent||artwork.test(s))&&(bare||editVerb.test(s)||editVerb.test(clean)||/^(?:lo|la)\s+(?:vorrei|preferisco)\b/.test(s)||/^sfondo\b/.test(clean))&&!/\b(?:programma|software|testo|messaggio|parol[ea]|frase|salvataggio|volume|voce)\b/.test(clean)){
@@ -95,11 +102,12 @@ function request(input,previous=null,adjacent=false,declared=''){
  if(art.isImageRequest(s)||directDrawing.test(s)||newAsk.test(s)||implicitDrawing.test(s)||nominalDrawing.test(s)||(declared&&art.isImageRequest(declared)&&artwork.test(s)))return {mode:'new',prompt:declared||s};
  return null;
 }
-function build(plan,previous,variant,grade){
+function build(plan,previous,variant,grade,latest=previous){
  const s=plan.mode==='new'?art.parse(plan.prompt,null,variant):plan.mode==='edit'?plan.scene:previous?.scene;
  if(!s)return null;
  const {note:_skip,...shape}=s;
- const composition=plan.mode==='repeat'?((previous?.composition??0)%3)+1:plan.mode==='edit'?previous?.composition??0:0;
+ const sameScene=latest&&JSON.stringify(latest.scene)===JSON.stringify(shape);
+ const composition=['repeat','improve'].includes(plan.mode)?(((sameScene?latest?.composition:previous?.composition)??0)+1)%4:plan.mode==='edit'?previous?.composition??0:0;
  const stableVariant=plan.mode==='edit'?previous?.variant??variant:variant;
  const data={v:1,scene:JSON.parse(JSON.stringify(shape)),variant:stableVariant,grade,composition};
  return valid(data)?data:null;
@@ -108,8 +116,14 @@ function describe(s){
  return [s.subjects.map(x=>[x.name,x.hue,x.place].filter(Boolean).join(' ')).join(', '),s.background,
    s.accessories.length?'con '+s.accessories.join(', '):'',s.time==='notte'?'di notte':''].filter(Boolean).join(' · ');
 }
-const caption=(data,mode)=>data.scene.known?mode==='edit'?'Ho toccato il minimo indispensabile.':effects[grades.indexOf(data.grade)]:
- 'Quel soggetto mi è sfuggito: ho disegnato qualcos’altro.';
+function caption(data,mode,recent=[]){
+ const pool=!data.scene.known?unknownCaptions:revisionCaptions[mode]??effects[grades.indexOf(data.grade)];
+ const seen=Array.isArray(recent)?recent:[recent];
+ const start=(data.variant+(data.composition??0))%pool.length;
+ for(let i=0;i<pool.length;i++){const text=pool[(start+i)%pool.length];if(!seen.includes(text))return text;}
+ for(let i=0;i<pool.length;i++){const text=pool[(start+i)%pool.length];if(text!==seen.at(-1))return text;}
+ return pool[start];
+}
 let enlarged=null;const pending=new Map();
 const lazy=typeof host.IntersectionObserver==='function'
   ?new host.IntersectionObserver(rows=>{for(const r of rows)if(r.isIntersecting){

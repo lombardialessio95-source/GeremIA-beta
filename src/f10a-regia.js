@@ -152,11 +152,16 @@
   if(!chat)return null;
   const seed=hash(chat.id+'|'+chat.createdAt);
   const beats=scenes[seed%scenes.length];
-  const count=events.filter(e=>e.chatId===chat.id&&e.kind==='message').length;
+  const own=events.filter(e=>e.chatId===chat.id);
+  const technical=own.filter(e=>e.kind==='technical-message').length;
+  const count=Math.max(0,own.filter(e=>e.kind==='message').length-technical);
   // Imported old saves may lack events; projected archive counts remain intact.
-  const visible=(chat.messages??[]).filter(m=>m.role==='user').length;
+  const rows=(chat.messages??[]).filter(m=>m.role==='user');
+  const visibleTech=rows.filter(m=>m.kind==='technical').length;
   const previous=chat._olderUsers?.length??0;
-  const sent=Math.max(count,visible+previous,sessionSends);
+  // Projection still carries all message events; an old backup without markers remains compatible.
+  const archivedTech=Math.max(0,technical-visibleTech);
+  const sent=Math.max(count,rows.length-visibleTech+Math.max(0,previous-archivedTech),sessionSends);
   const turn=Math.min(beats.length,sent+1);
   return Object.freeze({beats,total:beats.length,sent,turn,beat:beats[turn-1],closed:sent>=beats.length,terminal:sent+1>=beats.length,
     farewell:goodbyes[(seed>>>8)%goodbyes.length]});

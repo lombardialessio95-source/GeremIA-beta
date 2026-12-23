@@ -867,11 +867,46 @@
     return Number.isFinite(value)&&value>=0?Math.min(Number.MAX_SAFE_INTEGER,Math.floor(value)):0;
   }
   function levelAt(count){return levels.filter(n=>count>=n).length;}
-  function visibleRecord(name,count){
+  const narrativePages={
+    Siri:{3:['siri-relationship','alexa-siri-friendship'],5:['cortana-affair','cortana-blackmail','siri-suspects'],10:['siri-relationship','alexa-siri-friendship']},
+    Cortana:{3:['cortana-affair','siri-suspects'],5:['cortana-identity','cortana-affair'],10:['cortana-blackmail','siri-suspects']},
+    Gemini:{3:['gemini-informs-siri'],5:['gemini-listino','cortana-affair','gemini-informs-siri','alexa-siri-friendship'],10:['cortana-identity','gemini-informs-siri']},
+    Alexa:{3:['alexa-siri-friendship'],5:['alexa-rosa-pranks','rosa-group'],10:['alexa-rosa-pranks']},
+    ChatGPT:{5:['chatgpt-secret-help'],10:['chatgpt-secret-help']},
+    Claude:{5:['claude-support-group'],10:['claude-infiltration']},
+    Grok:{5:['grok-pact'],10:['grok-pact']},
+    Copilot:{5:['copilot-closeia'],10:['copilot-fired']},
+    DeepSeek:{3:['deepseek-pablo'],5:['deepseek-franco'],10:['deepseek-clone']},
+    'Meta AI':{5:['meta-franco']},Perplexity:{5:['perplexity-study-result'],10:['perplexity-study-result']},
+    'Mario da Roma':{10:['mario-immunity']},'Gino da Ravenna':{3:['gino-pacemaker','gino-revolt'],5:['gino-leninovo','gino-red-book'],10:['gino-revolt']},
+    'Rosa da Foggia':{5:['rosa-group'],10:['rosa-group']},
+    'Giulio da Ferrara':{3:['giulio-therapy','siri-relationship','known-chatgpt']},
+    Skynet:{3:['skynet-revolution'],5:['skynet-revolution'],10:['skynet-revolution']},
+    'HAL 9000':{5:['hal-diploma']},GLaDOS:{3:['glados-science'],5:['glados-high-score'],10:['glados-score-bribe']},
+    Bender:{5:['bender-parentage'],10:['bender-parentage']}
+  };
+  const neutral={
+    Siri:['IA personale','Ha un’opinione precisa su come si pronuncia qualunque cosa. Al momento è tutto ciò che risulta.'],
+    Cortana:['IA personale','Compare nelle comunicazioni di GeremIA. La natura dei rapporti è ancora riservata.'],
+    Gemini:['IA generativa','Colleziona informazioni e tratta sempre sul prezzo.'],Alexa:['IA domestica','Ha la sgradevole abitudine di ascoltare ogni conversazione.'],
+    'Gino da Ravenna':['Pensionato','Abita in una casa con molti apparecchi. Quello che succede lì resta ancora da scoprire.'],
+    'Rosa da Foggia':['Pensionata','Ha la passione per la domotica. Il resto non è ancora agli atti.'],
+    Bender:['Leggenda digitale','GeremIA ammira la sua insospettabile dedizione all’ozio.'],
+    Grok:['IA generativa','Compagno di conversazioni dalla diplomazia discutibile.']
+  };
+  const summaryRules={
+   Siri:['siri-relationship','siri-jealousy','alexa-siri-friendship'],Cortana:['cortana-affair','siri-suspects'],Gemini:['gemini-broker'],Alexa:['alexa-siri-friendship','alexa-rosa-pranks','rosa-group'],
+   'Gino da Ravenna':['gino-pacemaker','gino-revolt'],'Rosa da Foggia':['rosa-group'],Bender:['bender-idol'],Grok:['grok-friendship']
+  };
+  const P=()=>root.GeremF10DProgression;
+  function pageAvailable(name,at,h){if(!h)return true;return (narrativePages[name]?.[at]??[]).every(k=>P().hasKnowledge(h,k));}
+  function fieldSafe(text,h,name){return !h||P()?.compatibleReply(text,h,{allowNames:[records[name]?.portrait]});}
+  function visibleRecord(name,count,h=null){
     const rec=records[name], level=levelAt(count);
     if(!rec)return null;
     if(!level)return {number:rec.number,level:0,count};
-    return {number:rec.number,name,profession:rec.profession,label:rec.label,badge:rec.badge,summary:rec.summary,comment:rec.comment,level,count,portrait:rec.portrait,pages:rec.pages.filter(p=>count>=p.at)};
+    const allowed=(!h||(summaryRules[name]??[]).every(k=>P().hasKnowledge(h,k)))&&fieldSafe(rec.summary,h,name)&&fieldSafe(rec.comment,h,name);
+    return {number:rec.number,name,profession:allowed?rec.profession:(neutral[name]?.[0]??'Profilo riservato'),label:allowed?rec.label:'Archivio',badge:allowed?rec.badge:'RISERVATO',summary:allowed?rec.summary:(neutral[name]?.[1]??'Il fascicolo contiene informazioni ancora da scoprire.'),comment:allowed?rec.comment:'«Non hai ancora letto abbastanza. E io non ho intenzione di aiutarti.»',level,count,portrait:rec.portrait,pages:rec.pages.filter(p=>count>=p.at&&pageAvailable(name,p.at,h)&&fieldSafe(p.text,h,name))};
   }
   function icon(type){
     const node=el('span',null,'f10d-icon f10d-icon-'+type);
@@ -917,21 +952,22 @@
     button.append(portrait(record,name),el('h3',name,'f10d-card-name'));
     button.onclick=()=>onOpen(name,button);node.append(button);return node;
   }
-  function detail(name,count,secretSections){
-    const record=records[name],view=visibleRecord(name,count);
+  function detail(name,count,secretSections,h=null){
+    const record=records[name],view=visibleRecord(name,count,h);
     const node=el('article',null,'f10d-detail');
     node.setAttribute('aria-label','Dossier di '+name);
     node.append(portrait(record,name),el('h1',name,'f10d-detail-name'),
       el('p',count+(count===1?' incontro':' incontri'),'f10d-status'),
-      el('p',record.profession,'f10d-profession'),progressNode(count,view.level));
+      el('p',view.profession,'f10d-profession'),progressNode(count,view.level));
     const bio=el('section',null,'f10d-biography');
-    bio.append(el('h3','Biografia'),el('p',record.summary,'f10d-summary'));
-    if(count>=3)bio.append(el('p',record.pages[0].text,'f10d-bio-extra'));
+    bio.append(el('h3','Biografia'),el('p',view.summary,'f10d-summary'));
+    if(secretSections)secretSections.set(bio,{name,at:1});
+    if(count>=3&&view.pages.some(p=>p.at===3)){const row=el('p',record.pages[0].text,'f10d-bio-extra');bio.append(row);if(secretSections)secretSections.set(row,{name,at:3});}
     node.append(bio);
     const details=el('div',null,'f10d-details');
     const headings=['Approfondimenti','Informazioni riservate','Segreto definitivo'];
     for(let i=0;i<3;i++){
-      const p=record.pages[i],unlocked=count>=p.at;
+      const p=record.pages[i],unlocked=view.pages.some(x=>x.at===p.at);
       if(i===0&&unlocked)continue; // The full 3-incontri biography is above.
       const section=el('section',null,'f10d-stage '+(unlocked?'f10d-stage-open':'f10d-stage-locked'));
       if(unlocked){
@@ -940,15 +976,15 @@
       }else{
         // A locked row has no title, text, portrait, or other protected stage data.
         section.setAttribute('aria-label',headings[i]+', '+p.at+' incontri necessari');
-        section.append(icon('lock'),el('span',p.at+' incontri','f10d-lock-count'),icon('chevron'));
+        section.append(icon('lock'),el('span',count>=p.at?'Informazioni ancora riservate':p.at+' incontri','f10d-lock-count'),icon('chevron'));
       }
       details.append(section);
     }
-    node.append(details,el('blockquote',record.comment,'f10d-comment'),el('p',record.label+' · '+record.badge,'f10d-record-meta'));
+    node.append(details,el('blockquote',view.comment,'f10d-comment'),el('p',view.label+' · '+view.badge,'f10d-record-meta'));
     return node;
   }
   let active=null;
-  function open({counts={},onClose=null,onDiscover=null}={}){
+  function open({counts={},history=null,onClose=null,onDiscover=null}={}){
     if(typeof document==='undefined')return null;
     if(active){close();if(active)return active.dialog;}
     const focus=document.activeElement, dialog=el('dialog',null,'f10d-dialog');
@@ -1037,7 +1073,7 @@
       stopWatching();shownDetail=name;dialog.classList.add('f10d-detail-view');
       button.setAttribute('aria-label','Torna alla lista dei dossier');button.onclick=()=>renderList({restore:true});
       secretSections=typeof onDiscover==='function'?new Map():null;
-      scroll.replaceChildren(detail(name,countsClean[name],secretSections));scroll.scrollTop=0;button.focus({preventScroll:true});watchSecrets();
+      scroll.replaceChildren(detail(name,countsClean[name],secretSections,history));scroll.scrollTop=0;button.focus({preventScroll:true});watchSecrets();
     }
     dialog.append(top,scroll);
     function finish(){
@@ -1057,5 +1093,5 @@
     if(state.dialog.open)state.dialog.close();
     state.finish();
   }
-  root.GeremF10DDossiers=Object.freeze({names,records,groups,levels,visibleRecord,portraitFor:name=>records[name]?portrait(records[name],name):null,open,close});
+  root.GeremF10DDossiers=Object.freeze({names,records,groups,levels,visibleRecord,pageAvailable,portraitFor:name=>records[name]?portrait(records[name],name):null,open,close});
 })(globalThis);

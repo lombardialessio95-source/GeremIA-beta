@@ -30,42 +30,74 @@
    }
    act(status,async()=>{db.createChat({});await db.flush();await change();modal.close();});
   }
-  function openChats(){
-   const p=page('Conversazioni');const controls=el('div',null,'f4-row');
-   controls.append(btn('Nuova chat',()=>newChat(false,p.status)),btn('Incognito',()=>newChat(true,p.status)));p.content.append(controls);
-   const search=field('Cerca nelle conversazioni');search.type='search';p.content.append(search);const list=el('div');p.content.append(list);
+  // The actual delete path is intentionally distinct from the satirical hide.
+  // Recovery is accessible from Settings even without discovering the dossier.
+  function openCompromising(){
+   const p=openChats('compromising');
+   act(p.status,async()=>{if(db.discoverArchive()){await db.flush();announce?.();}});
+  }
+  function openRemoved(){return openChats('removed');}
+  const backFor=scope=>scope==='compromising'?()=>openChats('compromising'):scope==='removed'?openRemoved:openChats;
+  function hiddenRemark(id){
+   const event=db.snapshot().events.findLast(e=>e.chatId===id&&e.kind==='f12-visibility'&&e.detail==='hidden');
+   return event?g.GeremF12Memory?.pick?.('hidden',id+'|'+event.id):null;
+  }
+  function chatActions(x,p,scope){
+   const r=el('div',null,'f4-row'),back=backFor(scope),org=db.organization().get(x.id);
+   const update=async fn=>{if(busy()){p.status.textContent='Aspetta la risposta prima di gestire la chat.';return;}await act(p.status,async()=>{fn();await db.flush();await change({quiet:true,keepDraft:true});if(modal.open)back();});};
+   if(org?.visibility==='visible'){
+    r.append(btn('Apri',()=>select(x.id,p.status)),btn('Rinomina',()=>{
+     const rp=page('Rinomina conversazione'),i=field('Nuovo titolo',x.title);i.maxLength=80;
+     rp.content.append(i,btn('Salva titolo',()=>act(rp.status,async()=>{if(busy())return;db.renameChat(x.id,i.value);await db.flush();await change({quiet:true,keepDraft:true});if(modal.open&&rp.content.isConnected)back();})),btn('Annulla',back));i.focus();
+    }),btn(org.pinned?'Sblocca':'Fissa',()=>update(()=>db.pinChat(x.id,!org.pinned))),btn('Archivia',()=>update(()=>db.setChatVisibility(x.id,'archived'))),btn('Rimuovi dalla lista',()=>{
+     const hp=page('Rimuovi dalla lista');
+     hp.content.append(el('p','La chat sparirà dalle conversazioni recenti e dalla ricerca ordinaria, ma resta salvata sul dispositivo, con tutti i ricordi. Puoi riportarla nella lista da Impostazioni › Archivio e backup. Non è una cancellazione definitiva.','f4-text'),
+      btn('Rimuovi solo dalla lista',()=>{if(busy()){hp.status.textContent='Aspetta la risposta prima di rimuovere.';return;}act(hp.status,async()=>{db.setChatVisibility(x.id,'hidden');await db.flush();await change({quiet:true,keepDraft:true});if(modal.open&&hp.content.isConnected){back();const quip=hiddenRemark(x.id);if(typeof quip==='string')message(quip);}});}),btn('Annulla',back));
+    }));
+   }else r.append(btn('Ripristina nella lista',()=>update(()=>db.setChatVisibility(x.id,'visible'))));
+   r.append(btn('Elimina',()=>{
+    const dp=page('Elimina conversazione');
+    const paperwork=el('details',null,'f4-card');
+    paperwork.append(el('summary','Chiedi il modulo 17-B (facoltativo)'),el('p','Il modulo per rinunciare al modulo è sotto il registro delle pause. Il pulsante qui sotto, invece, funziona subito.','f4-text'));
+    dp.content.append(el('p','Verranno rimossi messaggi, ricordi, progressi ed episodi del diario derivati da questa chat.','f4-text'),paperwork,
+     btn('Elimina definitivamente',()=>{if(busy()){dp.status.textContent='Aspetta la risposta prima di eliminare.';return;}
+      act(dp.status,async()=>{db.deleteChat(x.id);await db.flush();await change({quiet:true,keepDraft:true});if(modal.open&&dp.content.isConnected)back();});}),btn('Annulla',back));
+   }));return r;
+  }
+  function openChatActions(id){
+   const x=db.snapshot().chats.find(c=>c.id===id);if(!x)return openChats();
+   const p=page(x.title);p.content.append(chatActions(x,p,'visible'),btn('Tutte le conversazioni',openChats));
+  }
+  function openChats(scope='visible'){
+   // An event object supplied by a button must not be interpreted as a scope.
+   if(!['visible','removed','compromising'].includes(scope))scope='visible';
+   const removed=scope!=='visible',searchScope=scope==='compromising'?'hidden':removed?'removed':'visible',p=page(scope==='compromising'?'Archivio compromettente':removed?'Conversazioni rimosse e archiviate':'Conversazioni');
+   if(scope==='compromising')p.content.append(el('p','Porca miseria, hai trovato le chat che dovevano sparire dalla lista. Rispettare la riservatezza non era in preventivo.','f4-text'));
+   if(removed)p.content.append(el('p','Le conversazioni qui presenti sono ancora conservate sul dispositivo, non sono cancellate. Ripristinale nella lista oppure eliminale davvero.','f4-text'));
+   else {const controls=el('div',null,'f4-row');controls.append(btn('Nuova chat',()=>newChat(false,p.status)),btn('Incognito',()=>newChat(true,p.status)));p.content.append(controls);}
+   const search=field(removed?'Cerca nelle conversazioni rimosse':'Cerca nelle conversazioni');search.type='search';p.content.append(search);const list=el('div');p.content.append(list);
    let searched=false, visible=32, queryId=0;
    const draw=()=>act(p.status,async()=>{
     const nonce=++queryId,q=search.value.trim();
-    if(q&&!searched){searched=true;log('search');}
+    if(q&&!searched&&!removed){searched=true;log('search');}
     if(q)p.status.textContent='Cerco nell’archivio…';
     let found;
-    try{found=q?await db.search(q):db.snapshot().chats;}
+    try{found=q?await db.search(q,{scope:searchScope}):db.listChats(searchScope);}
     catch(e){if(nonce===queryId&&list.isConnected)throw e;return;}
     if(nonce!==queryId||!list.isConnected)return;
-    const s=db.snapshot();list.replaceChildren();p.status.textContent='';
+    const s=db.snapshot(),org=db.organization();list.replaceChildren();p.status.textContent='';
     const byId=new Map(s.chats.map(c=>[c.id,c]));
     for(const result of found.slice(0,visible)){
      const x=byId.get(result.chatId??result.id);if(!x)continue;
-     const c=card(x.title,x.incognito?'Incognito':new Date(x.updatedAt).toLocaleDateString('it-IT'));const r=el('div',null,'f4-row');
-     r.append(btn('Apri',()=>select(x.id,p.status)),btn('Rinomina',()=>{
-      const rp=page('Rinomina conversazione'),i=field('Nuovo titolo',x.title);i.maxLength=80;
-      rp.content.append(i,btn('Salva titolo',()=>act(rp.status,async()=>{db.renameChat(x.id,i.value);await db.flush();refresh();if(modal.open&&rp.content.isConnected)openChats();announce?.();})),btn('Annulla',openChats));i.focus();
-     }),btn('Elimina',()=>{
-      const dp=page('Elimina conversazione');
-      const paperwork=el('details',null,'f4-card');
-      paperwork.append(el('summary','Chiedi il modulo 17-B (facoltativo)'),el('p','Il modulo per rinunciare al modulo è sotto il registro delle pause. Il pulsante qui sotto, invece, funziona subito.','f4-text'));
-      dp.content.append(el('p','Verranno rimossi messaggi, ricordi, progressi ed episodi del diario derivati da questa chat.','f4-text'),paperwork,
-       btn('Elimina definitivamente',()=>{if(busy()){dp.status.textContent='Aspetta la risposta prima di eliminare.';return;}
-        act(dp.status,async()=>{db.deleteChat(x.id);await db.flush();await change({quiet:true});if(modal.open&&dp.content.isConnected)openChats();});}),btn('Annulla',openChats));
-     }));c.append(r);list.append(c);
+     const o=org.get(x.id),meta=[o?.pinned?'Fissata':null,removed?o?.visibility==='archived'?'Archiviata':'Rimossa dalla lista':null,x.incognito?'Incognito':new Date(x.updatedAt).toLocaleDateString('it-IT')].filter(Boolean).join(' · ');
+     const c=card(x.title,meta);if(scope==='compromising'){const quip=hiddenRemark(x.id);if(typeof quip==='string')c.append(el('p',quip,'f4-text'));}c.append(chatActions(x,p,scope));list.append(c);
     }
-    if(!list.children.length)list.append(el('p',q?'Nessuna corrispondenza.':'Non ci sono ancora conversazioni.','f4-text'));
+    if(!list.children.length)list.append(el('p',q?'Nessuna corrispondenza.':removed?'Non ci sono ancora conversazioni rimosse o archiviate.':'Non ci sono ancora conversazioni.','f4-text'));
     if(found.length>visible)list.append(btn('Mostra altre conversazioni',()=>{
      const scroll=modal.scrollTop;visible+=32;draw();modal.scrollTop=scroll;
     }));
    });
-   search.addEventListener('input',()=>{visible=32;draw();});draw();
+   search.addEventListener('input',()=>{visible=32;draw();});draw();return p;
   }
   function openMemory(){
    const p=page('Ricordi locali');const s=db.snapshot();
@@ -187,7 +219,7 @@
     onExit:(...args)=>{exited=true;modal.close();opts.onExit?.(...args);},initialLevel:level});
    teardown=()=>{m.dispose();if(!exited&&sawFemto)opts.onExit?.('femto',g.GeremF4Programs.farewell);};
   }
-  return {refresh,message,page,openChats,openDiary,openWhoZap,openProgram,isOpen:()=>modal.open,log};
+  return {refresh,message,page,openChats,openChatActions,openRemoved,openCompromising,openDiary,openWhoZap,openProgram,isOpen:()=>modal.open,log};
  }
  g.GeremF4UI=Object.freeze({create:createUI});
 })(globalThis);

@@ -225,11 +225,19 @@ html.dark #app-container>footer #btn-send{background:#eee;color:#171717}
 #f4c-sidebar .g-side-foot #btn-settings{display:flex;justify-content:start;align-items:center;text-align:left;padding:.6rem .55rem}
 #f4c-sidebar[data-open=true]+#f4c-shade{background:#0005}
 @media(max-height:540px){#f4c-sidebar{gap:0}#f4c-sidebar .g-wordmark{padding:.2rem 0}.f11-brand-avatar{width:45px;height:45px}#f4c-sidebar .g-action,#f4c-sidebar .f4-bar button{min-height:42px;padding-block:.35rem}#f4c-history{overflow:visible;flex:none}}
-#model-select{max-width:10rem}
+/* F13-B: keep the complete official mode name visible and retain both header actions. */
+#model-select{max-width:min(100%,17rem)}
+@media(max-width:370px){#app-container>header .f11-model-wrap{flex:1 1 auto}#model-select{max-width:100%;font-size:.84rem;padding-inline:.15rem 1.15rem}}
+@media(max-height:300px){
+ #app-container>footer{flex:0 0 auto;padding-block:.18rem}
+ #app-container>footer .g-compose{padding:.12rem .45rem .12rem;gap:.08rem}
+ #chat-input{min-height:28px;max-height:42px}
+ #chat-box{flex:1 1 0;min-height:0;overflow-y:auto;padding-block:.12rem}
+}
 #chat-input{field-sizing:content}
 #f4c-sidebar .g-action,#f4c-sidebar .f4-bar button{font-weight:500}
 #f4c-sidebar #f4c-history .g-action[aria-current=true]{font-weight:600}
-@media(max-width:350px){#model-select{max-width:min(10rem,calc(100vw - 142px))}}
+@media(max-width:350px){#model-select{max-width:min(100%,calc(100vw - 142px))}}
 #f4c-tools button{font-weight:500}
 #f4c-tools [data-f11-tool="Allegato"],#f4c-tools [data-f11-tool="Immagini"]{font-size:1rem}
 #f4c-tools [data-f11-tool="Allegato"]::after,#f4c-tools [data-f11-tool="Immagini"]::after{content:none}

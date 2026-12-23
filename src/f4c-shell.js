@@ -35,15 +35,18 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aside.dataset.open==='true'){e.preventDefault();open(false);}});
   const refresh=()=>{
    const state=db.snapshot();
-   const chats=[...state.chats].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,40);
-   const key=JSON.stringify([state.activeId,chats.map(c=>[c.id,c.title,c.incognito])]);if(key===historyKey)return;historyKey=key;
+   const org=db.organization(), chats=db.listChats('visible').slice(0,40);
+   const key=JSON.stringify([state.activeId,chats.map(c=>[c.id,c.title,c.incognito,org.get(c.id)?.pinned])]);if(key===historyKey)return;historyKey=key;
    history.replaceChildren();
    for(const c of chats){
     const b=action((c.incognito?'◈ ':'')+c.title,async()=>{
      if(busy()){ui.message('Aspetta la risposta prima di cambiare chat.');open(false);return;}
      try{if(c.id!==db.snapshot().activeId){db.openChat(c.id);await db.flush();await change();}open(false,false);document.getElementById('chat-input').focus({preventScroll:true});}catch(e){ui.message(e.message);}
     });
-    b.title=c.title;b.setAttribute('aria-current',String(c.id===state.activeId));history.append(b);
+    b.title=c.title;b.dataset.pinned=String(Boolean(org.get(c.id)?.pinned));b.setAttribute('aria-current',String(c.id===state.activeId));
+    const row=node('div');row.className='f12-recent-row';
+    const more=node('button','⋯');more.type='button';more.className='f12-recent-more';more.setAttribute('aria-label','Opzioni conversazione '+c.title);
+    more.onclick=()=>{open(false,false);ui.openChatActions(c.id);};row.append(b,more);history.append(row);
    }
    if(!chats.length)history.append(node('p','Ancora niente in archivio.'));
   };
@@ -90,7 +93,7 @@
     warning.textContent=s.warn?'Spazio quasi esaurito. Esporta un backup prima di continuare.':s.volatile?'I dati spariscono alla chiusura: esporta il backup prima di uscire.':(!archive?'Archivio avanzato non disponibile in questa apertura. Usa una copia del file con un browser compatibile.':'');
    }
    if(archive){row.append(download,importButton,input);}
-   p.content.append(copy,details,meter,warning,row);paint();
+   const removed=action('Gestisci conversazioni rimosse o archiviate',()=>ui.openRemoved());p.content.append(copy,details,meter,warning,row,removed);paint();
    if(archive){const unsub=archive.subscribe(paint);p.dispose(unsub);}
   }
   function audioPage(){

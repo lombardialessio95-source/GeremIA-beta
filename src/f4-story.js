@@ -353,12 +353,24 @@
   const sceneMap = new Map(scenes.map(x=>[x[0],x]));
   // These screenshots are visible only through the dedicated Guido hook.
   // Register only for history/re-send; never insert them into random pools.
-  for(const row of (root.GeremF10CContent??[]).filter(x=>x.primary==='guido'&&Array.isArray(x.guidoMessages))){
-    sceneMap.set('f10d-guido-'+row.id,['f10d-guido-'+row.id,'Guido La Vespa','f10dguido',row.guidoMessages.map(m=>[m.speaker,m.text]),row.opener,-1]);
+  function registerRich(rows,map){
+    for(const row of rows.filter(x=>x.primary==='guido'&&Array.isArray(x.guidoMessages))){
+      map.set('f10d-guido-'+row.id,['f10d-guido-'+row.id,'Guido La Vespa','f10dguido',row.guidoMessages.map(m=>[m.speaker,m.text]),row.opener,-1]);
+    }
+    for(const row of rows.filter(x=>x.mode==='whozap'&&Array.isArray(x.messages))){
+      const shot=root.GeremF10DLore?.screenshot(row);
+      if(shot)map.set(shot.id,[shot.id,shot.group,'f10e-whozap',shot.messages.map(m=>[m.speaker,m.text]),row.opener,-1]);
+    }
   }
-  for(const row of (root.GeremF10CContent??[]).filter(x=>x.mode==='whozap'&&Array.isArray(x.messages))){
-    const shot=root.GeremF10DLore?.screenshot(row);
-    if(shot)sceneMap.set(shot.id,[shot.id,shot.group,'f10e-whozap',shot.messages.map(m=>[m.speaker,m.text]),row.opener,-1]);
+  const legacySceneMap=new Map();
+  registerRich(root.GeremF10CLegacyContent??[],legacySceneMap);
+  registerRich(root.GeremF10CContent??[],sceneMap);
+  function sceneRow(event,events=[]){
+    if(legacySceneMap.has(event.detail)){
+      const id=event.detail.replace(/^f10(?:e-wz|d-guido)-/,''),start=root.GeremF10C?.entries(events,event.chatId).find(e=>e.stage==='start'&&e.id===id);
+      if(!start?.classification)return legacySceneMap.get(event.detail);
+    }
+    return sceneMap.get(event.detail)??legacySceneMap.get(event.detail);
   }
   const validEventKind = kind => {
     const key = normalize(kind).replace(/ /g,'');
@@ -447,11 +459,11 @@
           const name=world?.nameBySlug[event.detail];
           const prior=(eventsByChat.get(event.chatId)??[]).filter(e=>(!e.sourceChatId||liveChatIds.has(e.sourceChatId))&&e.at<=event.at);
           const source=[...prior].reverse().find(e=>e.kind==='whozap'&&world?.characterByWhoZap[e.detail]?.includes(event.detail));
-          if(source)group=sceneMap.get(source.detail)?.[1]??null;
+          if(source)group=sceneRow(source,events)?.[1]??null;
           const begin=root.GeremF10C?.entries(prior,event.chatId).find(e=>e.stage==='start');
-          const scene=begin&&root.GeremF10C?.find(begin.id);
+          const scene=begin&&(root.GeremF10C?.sceneForEntry?.(begin)??root.GeremF10C?.find?.(begin.id));
           // The quote comes from a validated built-in scene, never chat data.
-          if(name&&typeof scene?.opener==='string'&&scene.opener.includes(name))loreOpener=scene.opener.slice(0,400);
+          if(name&&typeof scene?.opener==='string'&&scene.opener.includes(name)&&(!scene.narrative||prior.some(e=>e.kind==='f12b-visible'&&e.detail===scene.id)))loreOpener=scene.opener.slice(0,400);
         }
         records.push({id:event.id,chatId:event.chatId,at:event.at,kind,group,loreOpener});
       }
@@ -596,7 +608,7 @@
         const named=lore.mentioned([s[1],s[4],...s[3].flat()].join(' '));
         // Retire old relationship material not authored against this canon.
         const stale=/\b(?:ex fidanzat[oa]|ex moglie|ex marito|sorella di|fratello di)\b/i.test(s[3].flat().join(' '));
-        return !stale&&named.every(k=>(history.counts?.[k]??0)>=1);
+        return !stale&&named.every(k=>(history.counts?.[k]??0)>=1)&&root.GeremF10DProgression.compatibleReply([s[1],s[4],...s[3].flat()].join(' '),history);
       };
       const bank=scenes.filter(s=>compatible(s)&&gate(s)), safeBank=bank.length?bank:scenes.filter(s=>gate(s)&&s[2]!=='plot'&&s[2]!=='machine'&&s[2]!=='closeia'&&s[2]!=='f10dguido'&&!/^f9[de]/.test(s[2]));
       let pool=safeBank.filter(s=>s[2]===chosenTag&&!used.has(s[0])&&s[0]!==lastId);
@@ -616,15 +628,15 @@
     }
     function restoreWhoZap(snapshot) {
       const chats=new Set((snapshot?.chats??[]).map(c=>c.id));
-      const event=[...(snapshot?.events??[])].reverse().find(e=>e.kind==='whozap'&&chats.has(e.chatId)&&(!e.sourceChatId||chats.has(e.sourceChatId))&&sceneMap.has(e.detail));
+      const event=[...(snapshot?.events??[])].reverse().find(e=>e.kind==='whozap'&&chats.has(e.chatId)&&(!e.sourceChatId||chats.has(e.sourceChatId))&&(sceneMap.has(e.detail)||legacySceneMap.has(e.detail)));
       if(!event)return null;
-      const row=sceneMap.get(event.detail),withdrawIndex=row[5]??row[3].length-1;
+      const row=sceneRow(event,snapshot.events),withdrawIndex=row[5]??row[3].length-1;
       return {id:row[0],sourceChatId:event.chatId,group:row[1],messages:row[3].map(([speaker,text],i)=>({speaker,text:i===withdrawIndex?'Messaggio eliminato':text})),excuse:row[4],withdrawIndex,withdrawn:withdrawIndex!==-1};
     }
     function whozapArchive(snapshot){
       const ids=new Set(snapshot.chats.map(c=>c.id));
-      return snapshot.events.filter(e=>e.kind==='whozap'&&ids.has(e.chatId)&&(!e.sourceChatId||ids.has(e.sourceChatId))&&sceneMap.has(e.detail)).slice(-40).reverse().map(e=>{
-        const row=sceneMap.get(e.detail);
+      return snapshot.events.filter(e=>e.kind==='whozap'&&ids.has(e.chatId)&&(!e.sourceChatId||ids.has(e.sourceChatId))&&(sceneMap.has(e.detail)||legacySceneMap.has(e.detail))).slice(-40).reverse().map(e=>{
+        const row=sceneRow(e,snapshot.events);
         return {id:e.id,at:e.at,group:row[1],lines:row[3].filter((_,ix)=>ix!==(row[5]??row[3].length-1)).map(([speaker,line])=>speaker+': '+line),withdrawn:row[5]!==-1};
       });
     }
