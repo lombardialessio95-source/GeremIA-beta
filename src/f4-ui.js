@@ -15,7 +15,7 @@
   modal.addEventListener('close',()=>{if(!modal.open){dispose();modal.replaceChildren();onClose();}});
   function message(t){banner.hidden=!t;banner.textContent=t||'';const live=modal.querySelector('.f4-status');if(modal.open&&live)live.textContent=t||'';}
   function refresh(){const s=db.snapshot(),chat=s.chats.find(x=>x.id===s.activeId);label.textContent=chat?chat.title+(chat.incognito?' · Incognito':''):'Nessuna conversazione';}
-  function page(title){dispose();modal.replaceChildren();const h=el('h2',title);h.id='f4-heading';const row=el('div',null,'f4-head');row.append(h,btn('Chiudi',()=>modal.close()));const content=el('section');const status=el('p',null,'f4-status');status.setAttribute('role','status');modal.append(row,status,content);if(!modal.open)modal.showModal();return {content,status,dispose:fn=>{teardown=fn;}};}
+  function page(title){dispose();modal.classList.remove('f11-collection','f11-trophy-page','f11-diary-page');modal.replaceChildren();const h=el('h2',title);h.id='f4-heading';const row=el('div',null,'f4-head');row.append(h,btn('Chiudi',()=>modal.close()));const content=el('section');const status=el('p',null,'f4-status');status.setAttribute('role','status');modal.append(row,status,content);if(!modal.open)modal.showModal();return {content,status,dispose:fn=>{teardown=fn;}};}
   async function act(status,fn){try{await fn();}catch(e){status.textContent=e?.message||'Operazione non riuscita.';}}
   function log(kind,detail){try{const id=db.snapshot().activeId;if(id){db.recordEvent(id,kind,detail);announce?.();}}catch(e){message(e.message);}}
   function select(id,status){
@@ -87,16 +87,56 @@
    const counts=db.memoryStats();
    if(s.memoryEnabled)p.content.append(card('Contabilità emotiva','Messaggi utili alla memoria: '+(counts.use??0)+' · Complimenti: '+(counts.compliment??0)+' · Insulti: '+(counts.insult??0)+' · Dislike: '+(counts.dislike??0)+' · Cambi di modello: '+(counts.model??0)+' · Like: '+(counts.like??0)+' · Ricordi: '+(counts.memory??0)+' · Ritorni dopo un’assenza: '+(counts.absence??0)+' · Dichiarazioni d’amore: '+(counts.love??0)+' · Dislike alle recensioni: '+(counts['review-dislike']??0)));
   }
-  function openTrophies(){
-   const p=page('Bacheca dei trofei');const scores=g.GeremF4Trophies.evaluate(db.snapshot()), count=scores.filter(x=>x.unlocked).length;
-   p.content.append(el('p',count+' / '+scores.length+' trofei disponibili ottenuti.','f4-text'));
-   for(const x of scores)p.content.append(card(x.unlocked?x.title:'🔒 Segreto',x.unlocked?[x.condition,x.comment].join('\n'):null));
+  // F11: presentation-only projections. Scores still originate in the
+  // historical evaluator and no state is mutated by browsing a medal.
+  const visual=()=>g.GeremF11Visual;
+  const asset=(name)=>visual()?.asset?.(name)??('./'+name.replace(/^\.\//,''));
+  function collectionHeader(mode){
+   modal.classList.add('f11-collection',mode);modal.scrollTop=0;const head=modal.querySelector('.f4-head'),close=head.querySelector('button');
+   close.classList.add('f11-collection-back');head.prepend(close);close.textContent='';
+   const arrow=el('span','←','f11-back-arrow');arrow.setAttribute('aria-hidden','true');close.append(arrow,el('span','Chiudi','f11-sr'));close.setAttribute('aria-label','Chiudi');
+  }
+  function image(src,alt,cls){const i=el('img',null,cls);i.src=src;i.alt=alt;i.decoding='async';i.draggable=false;return i;}
+  function openTrophies(initial='all'){
+   if(!['all','unlocked','locked'].includes(initial))initial='all';
+   const p=page('Trofei');collectionHeader('f11-trophy-page');
+   const scores=g.GeremF4Trophies.evaluate(db.snapshot()), count=scores.filter(x=>x.unlocked).length;
+   const hero=el('div',null,'f11-trophy-hero'),mascot=image(visual()?.avatar?.('GeremIA')??asset('assets/f11/geremia.webp'),'','f11-trophy-mascot');hero.append(mascot);
+   const summary=el('div',null,'f11-trophy-summary'),total=el('strong',count+' di '+scores.length,'f11-trophy-total');summary.append(total);
+   const percentage=scores.length?Math.min(100,count/scores.length*100):0;
+   const meter=el('div',null,'f11-trophy-meter'),fill=el('span');meter.setAttribute('role','progressbar');meter.setAttribute('aria-label','Trofei ottenuti');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax',String(scores.length));meter.setAttribute('aria-valuenow',String(count));fill.style.width=percentage+'%';meter.append(fill);summary.append(meter,el('span',count+' / '+scores.length+' trofei disponibili ottenuti.','f11-sr'));hero.append(summary);p.content.append(hero);
+   const tabs=el('div',null,'f11-trophy-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Filtra i trofei');
+   const grid=el('div',null,'f11-trophy-grid');grid.setAttribute('aria-label','Collezione dei trofei');p.content.append(tabs,grid);
+   let selected=initial;
+   const tabButtons=[['all','Tutti'],['unlocked','Ottenuti'],['locked','Segreti']].map(([key,title])=>{const b=btn(title,()=>{selected=key;draw();});b.classList.add('f11-trophy-tab');tabs.append(b);return {key,b};});
+   function detail(x){
+    const p2=page(x.title);collectionHeader('f11-trophy-page');
+    const c=el('section',null,'f11-trophy-detail');c.append(image(visual()?.medal?.(x.id)??asset('assets/f11/medals/'+x.id+'.svg'),'', 'f11-trophy-detail-image'),el('h3',x.title),el('p','Ottenuto il '+new Date(x.unlockedAt).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})+' · '+new Date(x.unlockedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),'f11-trophy-date'));
+    c.append(el('h4','Condizione'),el('p',x.condition,'f11-trophy-condition'),el('blockquote',x.comment,'f11-trophy-comment'));const back=btn('Torna ai trofei',()=>openTrophies(selected));back.classList.add('f11-trophy-detail-return');c.append(back);p2.content.append(c);
+    const top=modal.querySelector('.f11-collection-back');top.removeAttribute('aria-label');top.setAttribute('aria-label','Indietro');const replacement=top.cloneNode(true);replacement.querySelector('.f11-sr').textContent='Indietro';top.replaceWith(replacement);replacement.addEventListener('click',()=>openTrophies(selected));
+   }
+   function draw(){
+    tabButtons.forEach(({key,b})=>{b.setAttribute('aria-pressed',String(key===selected));});grid.replaceChildren();
+    const shown=scores.filter(x=>selected==='all'||(selected==='unlocked'?x.unlocked:!x.unlocked)).sort((a,b)=>Number(b.unlocked)-Number(a.unlocked));
+    if(!shown.length){grid.append(el('p',selected==='unlocked'?'Nessun trofeo ottenuto ancora.':'Non ci sono altri trofei segreti.','f11-trophy-empty'));return;}
+    for(const [index,x] of shown.entries()){
+     const c=el('article',null,'f11-trophy-card'+(x.unlocked?'':' f11-trophy-locked'));
+     if(x.unlocked){
+      const button=el('button',null,'f11-trophy-open');button.type='button';button.setAttribute('aria-label','Apri trofeo '+x.title);button.addEventListener('click',()=>detail(x));
+      button.append(image(visual()?.medal?.(x.id)??asset('assets/f11/medals/'+x.id+'.svg'),'','f11-trophy-medal'),el('h3',x.title));c.append(button);
+     }else{
+      // Deliberately never render the real locked medal or its title/condition.
+      // The neutral silhouettes are based on position, not secret identity.
+      c.append(image(asset('assets/f11/locked-trophy-'+(index%3)+'.svg'),'Trofeo segreto','f11-trophy-silhouette'),el('h3','🔒 Segreto','f11-sr'));
+     }grid.append(c);
+    }
+   }draw();
   }
   function openDiary(){
-   const p=page('Diario segreto');const s=db.snapshot(),days=story.days(s);
-   p.content.append(el('p','Il mio quaderno. La traccia sopra ogni appunto viene dall’archivio; quello che scrivo sotto è il mio punto di vista.','f4-text'));
-   const select=el('select',null,'f4-field');select.setAttribute('aria-label','Data del diario');
-   const entries=el('section');p.content.append(select,entries);
+   const p=page('Diario segreto');collectionHeader('f11-diary-page');const s=db.snapshot(),days=story.days(s);
+   const cover=image(asset('assets/f11/diary-cover.svg'),'Diario chiuso in pelle con una stellina dorata e lucchetto','f11-diary-cover');p.content.append(cover,el('p','Il mio quaderno. La traccia sopra ogni appunto viene dall’archivio; quello che scrivo sotto è il mio punto di vista.','f11-diary-intro'));
+   const select=el('select',null,'f4-field f11-diary-date-select');select.setAttribute('aria-label','Data del diario');
+   const entries=el('section',null,'f11-diary-entries'),chooser=el('div',null,'f11-diary-date-bar');const dateTitle=el('h3',null,'f11-diary-date-title');chooser.append(dateTitle,select);p.content.append(chooser,entries);
    const completed=Boolean(s.progress?.storyUnlocked||s.progress?.consciousness);
    // Group by numeric date components, not text parsed as an ISO date.
    // Invalid imported diary timestamps must never break the whole modal.
@@ -107,9 +147,10 @@
     const date=new Date(0);date.setFullYear(x.year,x.month-1,x.day);date.setHours(12,0,0,0);
     if(!Number.isFinite(date.getTime())||date.getFullYear()!==x.year||date.getMonth()!==x.month-1||date.getDate()!==x.day)continue;
     const monthLabel=months[x.month-1]+' '+x.year;
-    list.push([x.key,x.day+' '+monthLabel,x.year+'-'+x.month,monthLabel]);
+    const today=new Date(),yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);const same=d=>d.getFullYear()===x.year&&d.getMonth()+1===x.month&&d.getDate()===x.day;
+    list.push([x.key,x.day+' '+monthLabel,x.year+'-'+x.month,monthLabel,same(today)?'Oggi':same(yesterday)?'Ieri':x.day+' '+monthLabel]);
    }
-   if(completed)list.unshift(['0317','Data sconosciuta · 03:17']);
+   if(completed)list.unshift(['0317','Data sconosciuta · 03:17',null,null,'03:17']);
    let previousMonth=null, group=null;
    for(const [k,t,month,monthLabel] of list){
     const o=el('option',t);o.value=k;
@@ -123,14 +164,14 @@
    if(!list.length)select.disabled=true;
    let live;
    function draw(){
-    clearTimeout(live);entries.replaceChildren();const date=select.value;
+    clearTimeout(live);entries.replaceChildren();const date=select.value;dateTitle.textContent=list.find(x=>x[0]===date)?.[4]??'Pagina bianca';
     const items=date==='0317'?[story.secretPage({completed})].filter(Boolean):story.entries(db.snapshot(),date);
 
     if(!items.length)entries.append(el('p','Pagina bianca. È l’episodio più produttivo.','f4-text'));
-    for(const e of items){const c=card(e.title,null);if(e.trace)c.append(el('p','Traccia: '+e.trace,'f4-text'));const details=el('details');details.append(el('summary','Leggi questa nota'),el('p',e.text,'f4-text'));details.addEventListener('toggle',()=>{if(details.open){story.openEntry(e);if(date==='0317'){try{if(db.readPlotPage(db.snapshot().activeId))announce?.();else p.status.textContent='La pagina rimane. Il timbro dell’archivio richiede un nuovo passaggio della storia.';}catch(err){message(err.message);}return;}try{const ids=new Map((db.snapshot().progress?.openedDiary??[]).map(x=>[typeof x==='string'?x:x.id,x]));if(!ids.has(e.id))ids.set(e.id,Number.isInteger(e.variant)?{id:e.id,variant:e.variant}:e.id);db.setProgress('openedDiary',[...ids.values()].slice(-250));}catch(err){message(err.message);}}});c.append(details);entries.append(c);}
-    live=setTimeout(()=>{if(modal.open&&entries.isConnected&&select.value===date){const n=story.liveNote(db.snapshot(),date==='0317'?null:date);if(n)entries.append(el('p',n,'f4-text f4-note'));}},1100);
+    for(const [i,e] of items.entries()){const c=el('article',null,'f11-diary-entry');const t=el('time',date==='0317'?'03:17':Number.isFinite(e.at)?new Date(e.at).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'—','f11-diary-time');if(Number.isFinite(e.at))t.dateTime=new Date(e.at).toISOString();const note=el('div',null,'f11-diary-body');note.append(el('h3',e.title));if(e.trace)note.append(el('p','Traccia: '+e.trace,'f11-diary-trace'));const details=el('details',null,'f11-diary-note');details.append(el('summary','Leggi questa nota'),el('p',e.text,'f4-text'));details.addEventListener('toggle',()=>{if(details.open){story.openEntry(e);if(date==='0317'){try{if(db.readPlotPage(db.snapshot().activeId))announce?.();else p.status.textContent='La pagina rimane. Il timbro dell’archivio richiede un nuovo passaggio della storia.';}catch(err){message(err.message);}return;}try{const ids=new Map((db.snapshot().progress?.openedDiary??[]).map(x=>[typeof x==='string'?x:x.id,x]));if(!ids.has(e.id))ids.set(e.id,Number.isInteger(e.variant)?{id:e.id,variant:e.variant}:e.id);db.setProgress('openedDiary',[...ids.values()].slice(-250));}catch(err){message(err.message);}}});note.append(details);c.append(t,note);if(i%3===0){const doodle=image(asset('assets/f11/diary-doodle-'+(Math.floor(i/3)%3)+'.svg'),'','f11-diary-doodle');note.append(doodle);}entries.append(c);}
+    live=setTimeout(()=>{if(modal.open&&entries.isConnected&&select.value===date){const n=story.liveNote(db.snapshot(),date==='0317'?null:date);if(n)entries.append(el('p',n,'f4-text f4-note f11-diary-live'));}},1100);
    }
-   select.addEventListener('change',draw);log('diary-open');draw();
+   select.addEventListener('change',draw);p.dispose(()=>clearTimeout(live));log('diary-open');draw();
   }
   function openWhoZap(){
     const p=page('WhoZap · Frammenti intercettati');

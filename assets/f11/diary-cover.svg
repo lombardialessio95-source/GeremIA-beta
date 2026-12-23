@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="320" viewBox="0 0 460 320" role="img"><title>Il diario segreto di GeremIA rilegato in pelle</title><defs>
+<linearGradient id="leather" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b26637"/><stop offset=".13" stop-color="#854529"/><stop offset=".52" stop-color="#543022"/><stop offset=".8" stop-color="#66351f"/><stop offset="1" stop-color="#3f1e15"/></linearGradient>
+<linearGradient id="spine" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#3c1b14"/><stop offset=".26" stop-color="#b97139"/><stop offset=".62" stop-color="#6c3823"/><stop offset="1" stop-color="#3a1c17"/></linearGradient>
+<linearGradient id="page" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffe0"/><stop offset=".27" stop-color="#f3d9a2"/><stop offset=".6" stop-color="#b48c56"/><stop offset=".75" stop-color="#f5dba4"/><stop offset="1" stop-color="#c09b6d"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffbad"/><stop offset=".21" stop-color="#ffdf62"/><stop offset=".46" stop-color="#b06e16"/><stop offset=".64" stop-color="#ffdf67"/><stop offset="1" stop-color="#8d4a0d"/></linearGradient>
+<linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#932024"/><stop offset=".48" stop-color="#d83d34"/><stop offset="1" stop-color="#731519"/></linearGradient>
+<pattern id="grain" width="35" height="31" patternUnits="userSpaceOnUse"><path d="M1 4q6-5 11 1m5 7q8-10 15-2M6 22q4-8 12-4m-1 12q10-6 15-2" stroke="#e9a363" opacity=".15" stroke-width=".8" fill="none"/><path d="M8 7l4 4 5-2m8 6q-4 4 5 7m-23 4 5-3" stroke="#150f0d" opacity=".22" stroke-width="1" fill="none"/><circle cx="23" cy="4" r=".8" fill="#29150f" opacity=".25"/><circle cx="2" cy="17" r=".6" fill="#ffc68b" opacity=".25"/></pattern>
+<filter id="shade" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="2" dy="10" stdDeviation="8" flood-color="#573324" flood-opacity=".36"/></filter>
+<filter id="emboss"><feDropShadow dx="0.8" dy="1.7" stdDeviation="1" flood-color="#240904" flood-opacity=".8"/></filter></defs>
+<ellipse cx="229" cy="285" rx="129" ry="13" fill="#7a5c46" opacity=".16"/><g transform="translate(81 10) rotate(-5 151 148)" filter="url(#shade)">
+<rect x="26" y="22" width="249" height="244" rx="18" fill="#512819" stroke="#321a10" stroke-width="4"/>
+<path d="M32 225Q32 218 46 218L272 218V255Q272 262 261 263H44Q32 260 32 247Z" fill="url(#page)" stroke="#9e6d3b" stroke-width="1.5"/>
+<g stroke="#8e6335" opacity=".47" stroke-width="1"><path d="M43 227h226M44 231h226M44 236h226M44 240h225M44 244h226M44 248h226M44 252h225M44 256h222"/></g>
+<path d="M61 243L82 243L80 298L69 286L55 296Z" fill="url(#ribbon)" stroke="#6e161b" stroke-width="1.3"/>
+<path d="M20 26Q25 12 40 11H258Q275 12 278 26V230Q274 243 260 244H39Q22 242 20 231Z" fill="url(#leather)" stroke="#32160e" stroke-width="3"/>
+<path d="M20 26Q25 12 40 11H258Q275 12 278 26V230Q274 243 260 244H39Q22 242 20 231Z" fill="url(#grain)"/>
+<path d="M14 28Q14 15 31 12Q42 11 50 18V240Q30 239 22 230Q14 226 14 216Z" fill="url(#spine)" stroke="#652f18" stroke-width="2"/>
+<path d="M29 19V222" stroke="#e7a46a" stroke-opacity=".55" stroke-width="2.3" fill="none"/>
+<path d="M61 23H254Q264 23 264 34V218Q264 232 252 232H61Z" fill="none" stroke="#2c130b" stroke-width="1.6"/><path d="M65 28H251Q258 29 258 36V218Q258 226 250 227H65Z" fill="none" stroke="#d78a51" stroke-width="1.7" stroke-dasharray="3 4"/>
+<!-- Embossed bored star, hand drawn in gold tooling -->
+<g filter="url(#emboss)"><path d="M150 52Q158 43 165 56L179 78Q183 85 191 86L220 90Q232 93 222 103L201 125Q196 131 197 138L200 162Q202 174 190 172L166 159Q159 156 152 160L128 172Q116 176 118 163L122 139Q123 132 118 126L95 106Q85 95 98 91L126 85Q134 83 138 75Z" fill="#7c482a" fill-opacity=".45" stroke="url(#gold)" stroke-width="3.4" stroke-linejoin="round"/><path d="M125 122q13 5 22-4m22 0q11 7 22-3M146 145q15-9 29 0" fill="none" stroke="url(#gold)" stroke-width="4.1" stroke-linecap="round"/><path d="M124 119l1 7m55-9l1 7" stroke="#c7973d" stroke-width="1.5" stroke-linecap="round"/></g>
+<!-- Closure strap and clasp -->
+<path d="M238 128H284Q298 131 298 146V173Q298 187 283 189H239Q223 189 222 174V144Q223 131 238 128Z" fill="url(#leather)" stroke="#44200e" stroke-width="2.7"/>
+<path d="M239 134H282Q290 135 291 145V173Q291 181 282 183H239Q229 182 229 173V145Q230 135 239 134Z" fill="url(#grain)" stroke="#d38b4e" stroke-width="1.4" stroke-dasharray="3 3"/>
+<g filter="url(#emboss)"><path d="M245 154V141A15 15 0 0 1 275 141V154" fill="none" stroke="#78420f" stroke-width="12" stroke-linecap="round"/><path d="M245 154V141A15 15 0 0 1 275 141V154" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/><rect x="235" y="151" width="47" height="41" rx="6" fill="url(#gold)" stroke="#6d380b" stroke-width="2"/><rect x="239" y="155" width="39" height="33" rx="3" fill="none" stroke="#ffeb86" stroke-width="1.1" opacity=".9"/><path d="M260 164a4.5 4.5 0 0 0-3 8l-3 10h12l-3-10a4.5 4.5 0 0 0-3-8Z" fill="#5a270b"/></g>
+</g></svg>

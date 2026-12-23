@@ -1,6 +1,14 @@
-.f6g-live-trophy{position:fixed;z-index:500;left:50%;top:max(0.65rem,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(28rem,calc(100vw - 1.5rem));box-sizing:border-box;display:flex;align-items:center;gap:.45rem;padding:.45rem .45rem .45rem .8rem;background:#1f2937;color:#fff;border-radius:.75rem;box-shadow:0 6px 26px #0005;font-size:.86rem;line-height:1.35;pointer-events:none}
+/* F11 · unobtrusive trophy toast and local tool windows. */
+.f6g-live-trophy{position:fixed;z-index:500;left:50%;top:max(.65rem,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(28rem,calc(100vw - 1.5rem));box-sizing:border-box;display:flex;align-items:center;gap:.55rem;padding:.45rem .45rem .45rem .9rem;background:#202124;color:#fff;border-radius:1rem;box-shadow:0 4px 18px #0004;font-size:.9rem;line-height:1.4;pointer-events:none}
 .f6g-live-trophy span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.f6g-live-trophy button{border:0;background:#ffffff22;color:#fff;border-radius:.45rem;min-height:44px;min-width:44px;pointer-events:auto;font:inherit;font-size:1.15rem}
+.f6g-live-trophy button{border:0;background:#ffffff20;color:#fff;border-radius:.7rem;min-height:44px;min-width:44px;pointer-events:auto;font:inherit;font-size:1.15rem;flex-shrink:0}
+.f6g-live-trophy button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .f4c-tool-dialog{width:min(35rem,calc(100vw - 1rem));max-height:calc(100vh - 1rem);max-height:calc(100dvh - 1rem);box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
 .f4c-tool-dialog form,.f4c-tool-dialog .f4-field{min-width:0;max-width:100%;box-sizing:border-box}
 .f4c-tool-dialog article{overflow-wrap:anywhere}
+.f4c-tool-dialog form{display:grid;gap:.75rem;margin:.75rem 0;align-items:start}
+.f4c-tool-dialog form .f4-text{margin:0;display:grid;gap:.5rem}
+.f4c-tool-dialog form .f4-btn{justify-self:end;max-width:100%}
+.f4c-tool-dialog input[type=file]{padding:.55rem;white-space:normal}
+.f4c-tool-dialog input[type=file]::file-selector-button{border:0;padding:.6rem .8rem;border-radius:.5rem;background:var(--g-bg,#f2f4f6);font:inherit;color:var(--g-ink,#202124);cursor:pointer;margin-inline-end:.65rem}
+@media(max-width:390px){.f4c-tool-dialog form .f4-btn{width:100%;justify-self:stretch}}

@@ -126,7 +126,7 @@
   let state=blank(),serial=0;
   const salt=Math.floor(rng()*0x100000000);
   function hash(s){let h=(2166136261^salt)>>>0;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h;}
-  function plan(message,{mood='scocciato',replay=false}={}){
+  function plan(message,{mood='scocciato',replay=false,mainSceneExternal=false}={}){
    if(noMoods)mood='neutral';
    const raw=trim(message),s=normalize(raw),tone=normalize(mood?.id??mood?.name??mood);
    const p=legacy.plan(raw,{mood,replay});
@@ -334,7 +334,7 @@
    if(!spoken&&isCorrection)spoken=editorial('correction');
    if(!spoken&&explicitShift)spoken=editorial('switch');
    let sceneResult=null, f9dGrounded=false;
-   if(g.GeremF9DGagRuntime&&(status||social&&previous?.scene)&&!contextualDetail){
+   if(!mainSceneExternal&&g.GeremF9DGagRuntime&&(status||social&&previous?.scene)&&!contextualDetail){
     sceneResult=g.GeremF9DGagRuntime.choose({raw,s,key,lot:activeLot,prior:old.active===key?previous?.scene:null,count,previousCount,action,explicitShift,isCorrection,isRepair,ambiguous,social,safe:Boolean(practicalSafety||critical.test(s)),replay,tone,pick,hash,at,baseText:spoken});
     if(sceneResult?.text){spoken=sceneResult.text;gag=sceneResult.gag;detailed=false;f9dGrounded=true;}
     else if(status&&!ambiguous){
@@ -354,7 +354,7 @@
    const sceneAcknowledgement=Boolean(social&&previous?.escape&&/^(?:si|certo|ok|va bene|esatto|vai|pure|prova)$/i.test(s));
    const assessment=escapeRuntime?.assess({s,key,confidence,specific:recognizedAnswer,contextDependent,anchoredAspect,ambiguous,mode,isRepair,isCorrection,social:social&&!sceneAcknowledgement,protectedRequest:escGuard,exhausted,legacyConfidence:p.confidence,legacyTopic:p.topic,explicitShift,answeredBefore,sceneText:f9dGrounded,replay,priorPlayful:Boolean(old.active===key&&previous?.escape&&!previous.escape.closed&&['disobey','lose-game'].includes(previous.escape.id))});
    let escapeResult=null;
-   if(escapeRuntime&&assessment&&(status||sceneAcknowledgement)&&!f9dGrounded&&!recognizedAnswer&&!(previous?.escapeAt&&at-previous.escapeAt<8&&!previous?.escape)){
+   if(!mainSceneExternal&&escapeRuntime&&assessment&&(status||sceneAcknowledgement)&&!f9dGrounded&&!recognizedAnswer&&!(previous?.escapeAt&&at-previous.escapeAt<8&&!previous?.escape)){
      escapeResult=escapeRuntime.choose({raw,s,key,prior:old.active===key?previous?.escape:null,assessment,action,count,at,tone,hash,pick,protectedRequest:escGuard,explicitShift,ambiguous,isRepair,isCorrection,social:social&&!sceneAcknowledgement,replay});
      if(escapeResult?.text){spoken=escapeResult.text;gag=escapeResult.gag;detailed=false;}
    }

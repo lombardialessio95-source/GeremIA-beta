@@ -1,12 +1,37 @@
-.g-wz{display:block;width:min(72vw,330px);max-width:100%}
-.g-wz-title,.g-wz-reply{display:block;margin:.35rem 0;font-weight:650}
-.g-wz-title{font-size:.77rem;letter-spacing:.03em}
-.g-wz-reply{font-size:.88rem;font-weight:400}
-.g-wz-image{display:block;padding:0;width:100%;border:0;border-radius:1rem;overflow:hidden;background:#142b36;cursor:zoom-in}
-.g-wz-image:focus-visible,.g-wz-button:focus-visible{outline:2px solid #00a38b;outline-offset:3px}
-.g-wz-preview,.g-wz-full{display:block;width:100%;height:auto}
-.g-wz-dialog{width:min(94vw,480px);max-height:92dvh;overflow:auto;background:#132533;color:#f1faf9;border:1px solid #4f6576;border-radius:1rem;padding:0}
-.g-wz-dialog::backdrop{background:#091324db}
-.g-wz-controls{display:flex;gap:.75rem;justify-content:space-between;position:sticky;top:0;background:#142b36;padding:.7rem;z-index:1}
-.g-wz-button{display:inline-block;background:#28534e;color:#fff;border:0;border-radius:.5rem;padding:.55rem .8rem;text-decoration:none}
-.g-wz-transcript{padding:.75rem 1rem}
+/* F11: local capture of a fictional private messenger, with no external UI assets. */
+.g-wz{display:block;width:min(78vw,360px);max-width:100%;margin:.15rem 0;color:var(--g-text,#273b39)}
+.g-wz-title,.g-wz-reply{display:block;margin:.45rem 0}
+.g-wz-title{font-size:.76rem;letter-spacing:.015em;font-weight:650;color:#48746a}
+.g-wz-reply{font-size:.88rem;font-weight:400;line-height:1.45}
+.g-wz-image{display:block;padding:0;width:100%;border:1px solid #cfe5df;border-radius:1rem;overflow:hidden;background:#eaf6f3;cursor:zoom-in;box-shadow:0 3px 14px #2b62591c;min-width:0}
+.g-wz-image[aria-busy=true]{min-height:8rem;background:linear-gradient(145deg,#e4f4ef,#f5fcf9);cursor:progress;position:relative}
+.g-wz-image[aria-busy=true]::after{content:"WhoZap · caricamento";position:absolute;inset:0;display:grid;place-items:center;font-size:.78rem;color:#416d63}
+.g-wz-image:focus-visible,.g-wz-button:focus-visible{outline:2px solid #168a71;outline-offset:3px}
+.g-wz-preview,.g-wz-full{display:block;width:100%;height:auto;object-fit:contain}
+.g-wz-preview:not([src]){visibility:hidden}
+.g-wz-dialog{box-sizing:border-box;width:min(94vw,480px);max-width:calc(100vw - 20px);max-height:92dvh;overflow:auto;background:#f7fcfa;color:#253c39;border:1px solid #cde2dc;border-radius:18px;padding:0;box-shadow:0 18px 70px #112c2450}
+.g-wz-dialog::backdrop{background:#10241f9e;backdrop-filter:blur(3px)}
+.g-wz-controls{display:flex;gap:.75rem;justify-content:space-between;align-items:center;position:sticky;top:0;background:#f5fbf8;padding:.8rem;border-bottom:1px solid #d6e8e2;z-index:1}
+.g-wz-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#dcefe8;color:#185a49;border:1px solid #c5e1d7;border-radius:11px;padding:.5rem .85rem;font-size:.84rem;font-weight:680;line-height:1.2;text-decoration:none;cursor:pointer}
+.g-wz-controls a.g-wz-button{background:#178066;color:white;border-color:#178066}
+.g-wz-transcript{padding:1rem 1.15rem;font-size:.84rem;line-height:1.5;overflow-wrap:anywhere}
+.g-wz-transcript summary{cursor:pointer;font-weight:680;color:#276957}
+.g-wz-transcript p{margin:.65rem 0}
+.dark .g-wz-title{color:#a7d7c8}
+.dark .g-wz-image{border-color:#41655c;background:#233b3b;box-shadow:none}
+.dark .g-wz-image[aria-busy=true]{background:#2b423e}
+.dark .g-wz-image[aria-busy=true]::after{color:#add0c4}
+.dark .g-wz-dialog{background:#213934;color:#edf9f5;border-color:#42675d}
+.dark .g-wz-controls{background:#26433b;border-color:#3c5a51}
+.dark .g-wz-button{background:#32574a;color:#cdefe3;border-color:#527e6e}
+.dark .g-wz-controls a.g-wz-button{background:#76d6b3;color:#193e31;border-color:#76d6b3}
+.dark .g-wz-transcript summary{color:#a9dfca}
+@media(max-width:390px){.g-wz{width:min(77vw,340px)}.g-wz-dialog{max-height:95dvh}.g-wz-controls{padding:.6rem}}
+@media(prefers-reduced-motion:reduce){.g-wz *{transition:none!important}}
+.g-wz-image[hidden]{display:none}
+.g-wz-fallback{display:grid;gap:.45rem;padding:.7rem;border-radius:.9rem;background:#eaf6f3;border:1px solid #d3e6e0;overflow-wrap:anywhere;font-size:.81rem}
+.g-wz-fallback-info{font-size:.72rem;color:#486f64}
+.g-wz-fallback-line{display:block;background:white;padding:.5rem;border-radius:.65rem}
+.dark .g-wz-fallback{background:#233b3b;border-color:#41655c}
+.dark .g-wz-fallback-info{color:#b0d7ca}
+.dark .g-wz-fallback-line{background:#2c4943;color:#e5f5ee}

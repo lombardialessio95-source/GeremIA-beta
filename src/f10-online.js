@@ -85,7 +85,9 @@
    }catch{await remove();return null;}
   }),clear:()=>{const token=String(Date.now())+':'+Math.random();tombstone(token);return queue(async()=>{if(capable())await remove();});}});
  }
+ const usage=raw=>raw&&typeof raw==='object'?Object.fromEntries(['input_tokens','output_tokens','total_tokens'].filter(k=>Number.isSafeInteger(raw[k])&&raw[k]>=0&&raw[k]<=10000000).map(k=>[k,raw[k]])):null;
  function create({fetcher=g.fetch?.bind(g),status=()=>{},transition=()=>{},onInvalid=()=>{},vault=null,requireVerified=false,timeout=35000}={}){
+  let attempted=false,lastUsage=null;
   let config=null, generation=0, context=[], current=null, pending=null,statusPending=null,verified=false,quotaUntil=0,quotaLabel='',mode='offline';
   function emit(next){if(mode!==next){mode=next;transition(next);}}
   function clear(auth=false){generation++;context=[];current=null;pending?.abort();pending=null;if(auth){statusPending?.abort();statusPending=null;}}
@@ -129,8 +131,11 @@
   await vault.save(config.invite);
  }
   function localBoundary(){clear();if(config)status(quotaUntil>Date.now()?quotaLabel:'Risposta locale · nessun invio al servizio');}
-  async function reply({id,text,regia,quiet=false,incognito=false}={}){
-   if(!config||incognito||!id||typeof text!=='string'||!text.trim()||bytes(text)>maxMessage||privateMarker.test(text)||text.includes(config.invite)){localBoundary();return null;}
+  async function reply({id,text,regia,quiet=false,incognito=false,sceneContext=null}={}){
+   attempted=false;lastUsage=null;
+   const narrative=typeof sceneContext==='string'&&sceneContext.length>0;
+   const sceneSafe=narrative&&bytes(sceneContext)<=800&&!privateMarker.test(sceneContext)&&(!config||!sceneContext.includes(config.invite));
+   if(narrative&&!sceneSafe||!config||incognito||!id||typeof text!=='string'||!text.trim()||bytes(text)>maxMessage||privateMarker.test(text)||text.includes(config.invite)){localBoundary();return null;}
    if(!regia||!Number.isInteger(regia.turn)||!Number.isInteger(regia.total)||regia.total<3||regia.total>5||regia.turn<1||regia.turn>=regia.total||!beats.includes(regia.beat)||regia.beat==='chiusura'){localBoundary();return null;}
    if(requireVerified&&(!verified||g.navigator?.onLine===false)){localBoundary();status('Offline · accesso non verificato');emit('network');return null;}
    if(quotaUntil>Date.now()){status(quotaLabel);emit('quota');return null;}
@@ -140,7 +145,7 @@
    const controller=new AbortController();pending=controller;
    const t=setTimeout(()=>controller.abort(),timeout);
    let recent=[],length=bytes(text);
-   for(let i=context.length-1;i>=0&&recent.length<8;i-=2){
+   for(let i=narrative?-1:context.length-1;i>=0&&recent.length<8;i-=2){
     const pair=context.slice(i-1,i+1);
     const n=pair.reduce((a,m)=>a+bytes(m.content),0);
     if(length+n>maxContext)break;
@@ -149,15 +154,19 @@
    const messages=[...recent,{role:'user',content:text}];
    status('Online · elaborazione in corso…');
    try{
-    const response=await fetcher(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.invite},body:JSON.stringify({model:cfg.model,history:recent,message:text,regia:{turn:regia.turn,total:regia.total,beat:regia.beat}}),signal:controller.signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+    attempted=true;
+    const response=await fetcher(cfg.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.invite},body:JSON.stringify({model:cfg.model,history:recent,message:text,context:narrative?sceneContext:'Conversazione ordinaria. Niente scene narrative autonome, mantieni il filo della richiesta.',regia:{turn:regia.turn,total:regia.total,beat:regia.beat}}),signal:controller.signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
     if(epoch!==generation||config!==cfg)return null;
     if(response.status===401){invalid('Codice non riconosciuto dal servizio.');return null;}
     if(response.status===403){invalid('Questa origine non è autorizzata. Apri la PWA privata autorizzata.');return null;}
     if(!response.ok){
+     let errorBody={};try{errorBody=await response.json();}catch{}
+     if(epoch!==generation||config!==cfg)return null;
+     lastUsage=usage(errorBody.usage??errorBody.metrics?.usage);
      let quota=null;
-     if(response.status===429){try{const d=await response.json();if(d.error==='quota_exhausted'&&['guest','shared'].includes(d.limit))quota=d.limit;}catch{}}
+     if(response.status===429&&errorBody.error==='quota_exhausted'&&['guest','shared'].includes(errorBody.limit))quota=errorBody.limit;
      if(response.status===503){
-      let disabled=false;try{const d=await response.json();disabled=['disabled_free_plan_unverified','provider_disabled'].includes(d.error);}catch{}
+      const disabled=['disabled_free_plan_unverified','provider_disabled'].includes(errorBody.error);
       if(epoch!==generation||config!==cfg)return null;
       if(disabled){invalid('Servizio non attivato o piano gratuito non verificato.');return null;}
      }
@@ -173,13 +182,15 @@
     if(raw.length>16000)throw Error('Risposta eccedente');
     const data=JSON.parse(raw);
     if(typeof data.text!=='string'||!data.text.trim()||data.text.length>maxMessage||prohibitedReply.test(data.text)||data.text.includes(cfg.invite)||!actions.includes(data.action)||data.model!==cfg.model)throw Error('Risposta non valida');
-    const result={text:data.text.trim(),action:quiet||['mini','draw'].includes(data.action)?'none':data.action,model:data.model,ms:Date.now()-started,usage:data.usage??null};
-    context=result.action==='none'?[...messages,{role:'assistant',content:result.text}].slice(-8):[];
+    lastUsage=usage(data.usage);
+    if(g.GeremF10DLore&&!g.GeremF10DLore.modelCompatible(data.text,narrative?sceneContext:null))throw Error('Risposta narrativa non compatibile.');
+    const result={text:data.text.trim(),action:narrative||quiet||['mini','draw'].includes(data.action)?'none':data.action,model:data.model,ms:Date.now()-started,usage:lastUsage};
+    context=!narrative&&result.action==='none'?[...messages,{role:'assistant',content:result.text}].slice(-8):[];
     status('Online · Gemma 4 · '+(result.ms/1000).toFixed(1)+' s');emit('online');return result;
    }catch{if(epoch===generation){status('Connessione non riuscita · risposta F9-E');emit('network');context=[];}return null;}
    finally{clearTimeout(t);if(pending===controller)pending=null;}
   }
-  return Object.freeze({configure,disable,localBoundary,reply,checkStatus,remember,verified:()=>verified,enabled:()=>Boolean(config),models});
+  return Object.freeze({configure,disable,localBoundary,reply,checkStatus,remember,lastAttempted:()=>attempted,lastUsage:()=>lastUsage,available:()=>Boolean(config&&(!requireVerified||verified&&g.navigator?.onLine!==false)&&Date.now()>=quotaUntil),verified:()=>verified,enabled:()=>Boolean(config),models});
  }
  function mount(){
   const panel=document.getElementById('f10-online-settings'), status=document.getElementById('f10-online-status');

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="connect-src https://*.workers.dev http://localhost:* http://127.0.0.1:*; worker-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>GeremIApro - L'IA Insopportabile</title>
+  <title>GeremIA Pro</title>
   
   <link rel="stylesheet" href="./assets/ui.css">
   <link rel="stylesheet" href="./assets/icons.css">
@@ -71,11 +71,10 @@
     }
   </style>
   <!-- BEGIN GEREMIA PWA -->
-  <meta name="theme-color" content="#171625">
+  <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./assets/pwa/icon.svg">
-  <link rel="stylesheet" href="./assets/f6h-inline-art.css">
   <link rel="apple-touch-icon" href="./assets/pwa/icon-180.png">
   <link rel="stylesheet" href="./assets/pwa.css">
   <script src="./src/pwa-release.js"></script>
@@ -83,11 +82,19 @@
   <script src="./src/pwa-profile.js"></script>
   <script src="./src/pwa.js"></script>
   <!-- END GEREMIA PWA -->
+<link rel="stylesheet" href="./src/f10d-dossiers.css">
+<link rel="stylesheet" href="./src/f10e-intrusion.css">
+<link rel="stylesheet" href="./assets/f6h-inline-art.css">
+<link rel="stylesheet" href="./assets/f11-residual.css">
+<link rel="stylesheet" href="./assets/f11-collection.css">
+<script>if(location.protocol==='file:'&&!window.GeremiaF11Standalone){document.write('\x3Cscript src="./src/f11-file-art.js">\x3C/script>');}</script>
+<script src="./src/f11-visual.js"></script>
 </head>
 <body class="g-app h-full bg-geminiLightBg dark:bg-geminiBg text-gray-800 dark:text-gray-100 transition-colors duration-200 flex flex-col justify-between overflow-hidden">
 
   <div id="geremia-startup">
     <section class="f4-dialog" role="status" aria-live="polite">
+      <img class="f11-startup-star" src="./assets/f11/geremia.webp" alt="" width="76" height="76">
       <h2>Apertura di GeremIA</h2>
       <p>Sto caricando l’archivio sul dispositivo.</p>
     </section>
@@ -131,54 +138,44 @@
 
   <!-- ==================== APPLICAZIONE CHAT PRINCIPALE ==================== -->
   <div id="f4c-workspace" inert>
-  <aside id="f4c-sidebar" aria-label="Cronologia delle chat">
-    <div class="g-wordmark"><span class="g-stamp" aria-hidden="true">G</span><div>GeremIA<span class="g-kicker">Sportello digitale</span></div></div>
-    <div class="g-side-actions"><button type="button" class="g-action primary" id="f4c-new">＋ Nuova conversazione</button></div>
-    <p class="g-divider">Recenti sul dispositivo</p>
-    <button type="button" class="g-action" id="f5c-close">Chiudi menu</button>
+  <aside id="f4c-sidebar" aria-label="Menu GeremIA">
+    <div class="g-wordmark"><img class="f11-brand-avatar" src="./assets/f11/geremia.webp" alt="" width="58" height="58"><div>GeremIA</div>
+      <button type="button" class="f11-icon-button" id="f5c-close" aria-label="Chiudi menu"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="g-side-actions"><button type="button" class="g-action" id="f4c-new"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Nuova chat</span></button></div>
+    <div class="f11-side-links" id="f11-side-links"><button type="button" class="g-action" id="f10d-dossier-menu"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg><span>Archivi CloseIA</span></button><button type="button" class="g-action" id="f6h-art-menu"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg><span>Laboratorio immagini</span></button></div>
+    <p class="g-divider" id="f11-recent-label">Recenti</p>
     <nav id="f4c-history" aria-label="Conversazioni recenti"></nav>
-    <div id="f5c-sidebar-settings"><label class="g-language-mode" for="f6-language-mode">Comprensione
-      <select id="f6-language-mode" aria-describedby="f6-language-help">
-        <option value="light">Leggera</option>
-        <option value="semantic">Semantica locale</option>
-      </select>
-      <small id="f6-language-help">Entrambe funzionano offline. La semantica riconosce più formulazioni, senza scaricare un modello.</small>
-    </label></div>
-<div class="g-side-foot"><button type="button" class="g-action" id="btn-settings">Impostazioni</button><button type="button" class="g-action" id="f4c-archive">Archivio e backup</button><button type="button" class="g-action" id="f4c-audio-options">Voce ed effetti</button><button type="button" class="g-action" id="f6h-art-menu">Laboratorio immagini</button></div>
+    <div class="g-side-foot"><button type="button" class="g-action" id="btn-settings"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l1 3 2 1 3-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2L2 9l2-4 3 1 2-1z"/></svg><span>Impostazioni</span></button></div>
   </aside>
   <button type="button" id="f4c-shade" aria-label="Chiudi cronologia" tabindex="-1"></button>
   <div id="app-container" class="flex-1 flex flex-col h-full w-full max-w-md mx-auto relative overflow-hidden">
     <p id="pc-block" hidden><span aria-hidden="true">⌨</span> Un computer, boomer? Prego, siediti. Non prometto di lavorare meglio sul grande schermo.</p>
 
-    <!-- BARRA SUPERIORE CON LOGO G A SINISTRA E TENDINA GEMINI -->
-    <header class="flex items-center justify-between px-3 py-2.5 bg-white/80 dark:bg-geminiBg/80 backdrop-blur border-b border-gray-200 dark:border-geminiBorder z-10">
-      
-      <!-- LATO SINISTRO: PULSANTE G (IMPOSTAZIONI) + MENU A TENDINA GEMINI -->
-      <div class="flex items-center space-x-2">
-        <button type="button" id="f4c-shell-toggle" aria-label="Apri menu GeremIA" aria-controls="f4c-sidebar" aria-expanded="false"><img src="./assets/avatars/scocciato.svg" alt="" width="34" height="34"></button>
-        <div class="relative">
-          <select id="model-select" aria-label="Modello GeremIA" class="bg-gray-100 dark:bg-geminiCard border border-gray-300 dark:border-geminiBorder text-xs font-bold py-1.5 pl-2 pr-6 rounded-xl appearance-none outline-none cursor-pointer focus:ring-2 focus:ring-blue-500 text-gray-800 dark:text-gray-200">
+    <header class="f11-header">
+      <div class="f11-header-left">
+        <button type="button" id="f4c-shell-toggle" class="f11-icon-button" aria-label="Apri menu GeremIA" aria-controls="f4c-sidebar" aria-expanded="false"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="f11-model-wrap">
+          <select id="model-select" aria-label="Modello GeremIA">
             <option value="base" selected>GeremIA Pro</option>
             <option value="flash">GeremIApro Flash</option>
             <option value="ultra">GeremIApro Ultra 2.5</option>
             <option value="thinking">GeremIApro Thinking</option>
             <option value="promax">GeremIApro Pro Max</option>
           </select>
-          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 text-[10px]">
-            <i class="fa-solid fa-chevron-down"></i>
-          </div>
+          <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </div>
       </div>
-
-      <span id="geremia-build-badge" class="pwa-build-badge">F10-B</span>
-      <!-- LATO DESTRO: TASTI MUTE E TEMA -->
-      <div class="flex items-center space-x-1">
-        <button id="btn-mute" aria-label="Audio" aria-pressed="false" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-geminiCard text-gray-600 dark:text-gray-300 transition-colors" title="Muta Audio">
-          <i id="mute-icon" class="fa-solid fa-volume-high text-xs"></i>
-        </button>
-        <button id="btn-theme" aria-label="Tema chiaro o scuro" aria-pressed="false" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-geminiCard text-gray-600 dark:text-gray-300 transition-colors" title="Cambia Tema">
-          <i id="theme-icon" class="fa-solid fa-moon text-xs"></i>
-        </button>
+      <span id="geremia-build-badge" class="pwa-build-badge" hidden>F11</span>
+      <div class="f11-header-right">
+        <button type="button" class="f11-icon-button" id="f11-new-chat" aria-label="Nuova conversazione" title="Nuova conversazione"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M20 3l1 1a1.5 1.5 0 0 1 0 2L12 15l-4 1 1-4 9-9a1.5 1.5 0 0 1 2 0z"/></svg></button>
+        <details id="f11-more" class="f11-more">
+          <summary class="f11-icon-button" aria-label="Altre azioni"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg></summary>
+          <div class="f11-popover">
+            <button type="button" id="btn-mute" aria-label="Audio" aria-pressed="false" title="Muta Audio"><i id="mute-icon" class="fa-solid fa-volume-high"></i><span>Audio</span></button>
+            <button type="button" id="btn-theme" aria-label="Tema chiaro o scuro" aria-pressed="false" title="Cambia Tema"><i id="theme-icon" class="fa-solid fa-moon"></i><span>Cambia tema</span></button>
+            <button type="button" id="f11-more-settings"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l1 3 2 1 3-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2L2 9l2-4 3 1 2-1z"/></svg><span>Impostazioni</span></button>
+          </div>
+        </details>
       </div>
     </header>
 
@@ -190,7 +187,7 @@
     <!-- INDICATORE STA SCRIVENDO -->
     <div id="typing-indicator" role="status" aria-live="polite" class="hidden px-4 py-2 text-xs text-gray-400 dark:text-gray-500 flex items-center space-x-2 animate-pulse italic">
       <i class="fa-solid fa-circle-notch animate-spin text-blue-500"></i>
-      <span id="typing-text">GeremIApro sta pensando a come insultarti...</span>
+      <img class="f11-typing-star" src="./assets/f11/geremia.webp" alt="" width="24" height="24"><span id="typing-text">GeremIApro sta pensando a come insultarti...</span>
     </div>
 
     <!-- BARRA INPUT IN BASSO -->
@@ -212,27 +209,16 @@
       </div>
 
       <nav id="f4c-tools" aria-label="Strumenti" hidden><button type="button" class="f4-btn" id="f5c-vip">Ultra VIP</button></nav>
-      <div class="g-compose flex items-center space-x-2 bg-geminiLightCard dark:bg-geminiCard border border-gray-300 dark:border-geminiBorder rounded-2xl px-3 py-1.5 shadow-sm">
-        
-        <button id="btn-plus" aria-label="Strumenti" aria-expanded="false" aria-controls="f4c-tools" class="p-2 text-gray-500 hover:text-blue-500 active:scale-90 transition-transform">
-          <i class="fa-solid fa-plus text-base"></i>
-        </button>
-
-        <input 
-          type="text" 
-          id="chat-input" aria-label="Messaggio" 
-          placeholder="Scrivi qui la tua banalità..." 
-          class="flex-1 bg-transparent border-none outline-none text-sm text-gray-800 dark:text-gray-100 placeholder-gray-400 py-2"
-          autocomplete="off"
-        >
-
-        <button id="btn-mic" aria-label="Vocale locale: tieni premuto, non registra audio" class="p-2 text-gray-500 hover:text-red-500 active:scale-90 transition-transform touch-none">
-          <i class="fa-solid fa-microphone text-base"></i>
-        </button>
-
-        <button id="btn-send" aria-label="Invia" class="p-2 bg-blue-600 text-white rounded-xl shadow hover:bg-blue-700 active:scale-95 transition-all">
-          <i class="fa-solid fa-paper-plane text-xs"></i>
-        </button>
+      <button type="button" id="f11-tool-shade" aria-label="Chiudi strumenti" tabindex="-1" hidden></button>
+      <div class="g-compose">
+        <textarea id="chat-input" aria-label="Messaggio" rows="1" placeholder="Scrivi qui la tua banalità…" autocomplete="off"></textarea>
+        <div class="f11-compose-actions">
+          <button type="button" id="btn-plus" aria-label="Strumenti" aria-expanded="false" aria-controls="f4c-tools" class="f11-icon-button"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          <div class="f11-compose-right">
+            <button type="button" id="btn-mic" aria-label="Vocale locale: tieni premuto, non registra audio" class="f11-icon-button touch-none"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg></button>
+            <button type="button" id="btn-send" aria-label="Invia" class="f11-icon-button"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+          </div>
+        </div>
       </div>
     </footer>
 
@@ -246,14 +232,18 @@
       
       <div class="f10-settings-header flex items-center justify-between border-b pb-3 border-gray-200 dark:border-geminiBorder">
         <div class="flex items-center space-x-2">
-          <i class="fa-solid fa-gear text-blue-500 text-base"></i>
           <span id="settings-title" class="font-bold text-xs truncate max-w-[170px]">Impostazioni Avanzate</span>
         </div>
         <button id="btn-close-settings" aria-label="Chiudi impostazioni" type="button" class="w-7 h-7 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full font-bold text-xs flex items-center justify-center shadow">
-          ✕
+          <svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
         </button>
       </div>
 
+      <section class="f11-settings-group" id="f11-aspetto"><h3>Aspetto</h3><label class="f11-choice-row" for="f11-theme-choice"><span><i class="fa-solid fa-moon" aria-hidden="true"></i> Tema</span><select id="f11-theme-choice" aria-label="Tema"><option value="system">Sistema</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select></label><button type="button" class="g-action f11-setting-row" id="f4c-audio-options"><i class="fa-solid fa-volume-high" aria-hidden="true"></i>Voce ed effetti<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></section>
+      <section class="f11-settings-group" id="f11-privacy"><h3>Privacy</h3><button type="button" class="g-action f11-setting-row" id="f11-memory-settings">Gestisci ricordi<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="g-action f11-setting-row" id="f4c-archive"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg>Archivio e backup<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></section>
+      <section class="f11-settings-group" id="f11-info"><h3>Informazioni</h3></section>
+      <div id="f5c-sidebar-settings"><label class="g-language-mode" for="f6-language-mode">Comprensione<select id="f6-language-mode" aria-describedby="f6-language-help"><option value="light">Leggera</option><option value="semantic">Semantica locale</option></select><small id="f6-language-help">Entrambe funzionano offline. La semantica riconosce più formulazioni, senza scaricare un modello.</small></label></div>
+      <h3 class="f11-labyrinth-label">Preferenze avanzate</h3>
       <p class="text-[10px] text-gray-400 my-2">Percorso: <span id="settings-path" class="font-mono text-blue-400">Root</span></p>
 
       <!-- LISTA SOTTO-MENU INCUBO DINAMICA -->
@@ -282,7 +272,24 @@
           <p>Gli ospiti hanno fino a 60 richieste online al giorno, il proprietario usa il plafond gratuito condiviso. Nessun costo o abbonamento. Senza accesso, quota o connessione si usa il motore locale.</p>
         </div>
       </details>
-      <p class="f4-row" id="geremia-release">Versione: F10-B</p>
+      <details class="f4-row" id="f10c-diagnostics">
+        <summary>Statistiche delle scenette</summary>
+        <p>Solo su questo dispositivo. Le chat anonime sono escluse. Le stime confrontano le chiamate online evitate con quelle effettivamente tentate; non sono fatture né conteggi neuroni.</p>
+        <pre id="f10c-stats" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit"></pre>
+        <fieldset id="f10e-mode-config" class="f4-row">
+          <legend>Distribuzione delle scenette (40% delle chat)</legend>
+          <label>Interattive <input type="number" id="f10e-mode-interactive" min="1" max="98" step="1" value="45" class="f4-field"> %</label>
+          <label>Intrusioni <input type="number" id="f10e-mode-intrusion" min="1" max="98" step="1" value="35" class="f4-field"> %</label>
+          <label>WhoZap <input type="number" id="f10e-mode-whozap" min="1" max="98" step="1" value="20" class="f4-field"> %</label>
+          <button type="button" class="f4-btn" id="f10e-save-modes">Salva distribuzione</button>
+          <button type="button" class="f4-btn" id="f10e-reset-modes">Ripristina 45 / 35 / 20</button>
+          <p id="f10e-mode-status" role="status">60% ordinarie; 40% scenette. Le tre quote devono sommare 100.</p>
+        </fieldset>
+        <label><input type="checkbox" id="f10c-opt-in"> Consento di contrassegnare le richieste non riconosciute per una futura esportazione locale facoltativa.</label>
+        <p>Nessun testo raccolto separatamente; l'esportazione recupera solo i messaggi contrassegnati delle chat ancora salvate. Non esportare informazioni personali o riservate.</p>
+        <button id="f10c-export" type="button" class="f4-btn">Esporta statistiche e casi autorizzati</button>
+      </details>
+      <p class="f4-row" id="geremia-release">Versione: F11</p>
       <section data-pwa-settings aria-label="Aggiornamenti PWA" class="f4-row"></section>
       <div id="f4-settings-secrets" class="f4-row"></div>
       <div class="text-[9px] text-gray-500 text-center italic mt-2 border-t pt-2 border-gray-200 dark:border-geminiBorder">
@@ -414,6 +421,12 @@
   <script src="./src/f9e-escapes.js"></script>
   <script src="./src/f10-online.js"></script>
   <script src="./src/f10a-regia.js"></script>
+  <script src="./src/f10c-content.js"></script>
+  <script src="./src/f10c-scenes.js"></script>
+  <script src="./src/f10d-lore.js"></script>
+  <script src="./src/f10d-progression.js"></script>
+  <script src="./src/f10d-dossiers.js"></script>
+  <script src="./src/f10e-intrusion.js"></script>
   <script src="./src/f10a-closeia.js"></script>
   <script src="./src/f9-engine.js"></script>
   <script src="./src/f8d-reveal.js"></script>
@@ -872,6 +885,30 @@
     const btnMute = document.getElementById('btn-mute');
     const muteIcon = document.getElementById('mute-icon');
     const btnTheme = document.getElementById('btn-theme');
+    const f11ThemeChoice=document.getElementById('f11-theme-choice');
+    let f11ThemePreference='system';
+    const colorPreference=window.matchMedia('(prefers-color-scheme: dark)');
+    const f11More=document.getElementById('f11-more');
+    document.getElementById('f11-new-chat').addEventListener('click',()=>document.getElementById('f4c-new').click());
+    document.getElementById('f11-more-settings').addEventListener('click',()=>document.getElementById('btn-settings').click());
+    f11More.addEventListener('click',event=>{if(event.target.closest('button'))f11More.open=false;});
+    document.addEventListener('pointerdown',event=>{if(f11More.open&&!f11More.contains(event.target))f11More.open=false;});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&f11More.open){f11More.open=false;f11More.querySelector('summary').focus();}});
+    function applySystemTheme(){
+      if(f11ThemePreference!=='system')return;
+      document.documentElement.classList.toggle('dark',colorPreference.matches);
+      syncTheme();
+    }
+    colorPreference.addEventListener?.('change',applySystemTheme);
+    f11ThemeChoice.addEventListener('change',()=>{
+      const requested=f11ThemeChoice.value;
+      const isDark=requested==='system'?colorPreference.matches:requested==='dark';
+      if(document.documentElement.classList.contains('dark')!==isDark)btnTheme.click();
+      f11ThemePreference=requested;
+      try{localPrankStorage?.setItem('geremia:f4c:theme',requested);}catch{}
+      syncTheme();
+    });
+
     const themeIcon = document.getElementById('theme-icon');
 
     const typingIndicator = document.getElementById('typing-indicator');
@@ -941,7 +978,8 @@
     try{
       isMuted=localPrankStorage?.getItem('geremia:f4c:mute')==='1';
       voice?.setEffects(localPrankStorage?.getItem('geremia:f4c:effects')==='1');
-      document.documentElement.classList.toggle('dark',localPrankStorage?.getItem('geremia:f4c:theme')==='dark');
+      const theme=localPrankStorage?.getItem('geremia:f4c:theme');f11ThemePreference=['light','dark','system'].includes(theme)?theme:'system';
+      document.documentElement.classList.toggle('dark',f11ThemePreference==='system'?colorPreference.matches:f11ThemePreference==='dark');
     }catch{}
         await startF4();
       }
@@ -1038,6 +1076,7 @@
     function syncTheme(){
       const isDark=document.documentElement.classList.contains('dark');
       btnTheme.setAttribute('aria-pressed',String(isDark));
+      f11ThemeChoice.value=f11ThemePreference;const themeMeta=document.querySelector('meta[name=theme-color]');if(themeMeta)themeMeta.content=isDark?'#181818':'#ffffff';
       themeIcon.className=isDark?'fa-solid fa-sun text-yellow-400 text-xs':'fa-solid fa-moon text-xs';
     }
 
@@ -1090,19 +1129,22 @@
             </div>
           </div>
         `;
-        if (!opts.replay) speak(text);
+        if (!opts.replay && opts.tag!=='f10e-intrusion') speak(text);
       }
 
-      if (!isGhosting && window.GeremAudio) {
+      if (!isGhosting) {
         const placeholder=msgDiv.querySelector('.g-chat-avatar');
         const img=document.createElement('img');img.className='g-chat-avatar';img.alt='';
-        const mood=currentMood;
-        img.src=window.GeremiaStandalone?.[GeremAudio.profile(mood).slug]??GeremAudio.avatar(mood);
+        img.src=window.GeremF11Visual?.avatar('GeremIA')??'./assets/f11/geremia.webp';
         placeholder?.replaceWith(img);
       }
       if (opts.tag) msgDiv.dataset.f4Tag=opts.tag;
       if (!isGhosting) {
-        if(opts.tag!=='whozap-delete'&&opts.tag!=='whozap'&&opts.tag!=='art-inline')f4tools?.decorate(msgDiv.querySelector('.g-feedback'),text,{id:opts.id??currentChat()?.id,kind:opts.archive?'private-redacted':opts.tag,ghost:isGhosting});
+        if(opts.tag!=='whozap-delete'&&opts.tag!=='whozap'&&opts.tag!=='art-inline'&&!['f10d-guido','f10e-whozap','f10e-intrusion'].includes(opts.tag))f4tools?.decorate(msgDiv.querySelector('.g-feedback'),text,{id:opts.id??currentChat()?.id,kind:opts.archive?'private-redacted':opts.tag,ghost:isGhosting});
+        const feedback=msgDiv.querySelector('.g-feedback');
+        const copy=feedback?.querySelector('.f5c-message-actions button');
+        if(copy&&copy.textContent==='Copia'){copy.classList.add('f11-copy');copy.setAttribute('aria-label','Copia');copy.title='Copia risposta';copy.innerHTML='<svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="12" height="13" rx="2"/><path d="M15 7V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2"/></svg>';feedback.prepend(copy);}
+        if(feedback?.querySelector('.f5c-message-actions')?.children.length===0)feedback.querySelector('.f5c-message-tools')?.remove();
       }
       chatBox.appendChild(msgDiv);
       if(opts.historyHint&&!opts.replay){
@@ -1110,12 +1152,34 @@
         search.onclick=()=>f4ui.openChats();
         msgDiv.firstElementChild?.lastElementChild?.append(search);
       }
+      if(['f10d-guido','f10e-whozap'].includes(opts.tag)&&opts.loreSceneId){
+        const scene=window.GeremF10DLore?.screenshot(window.GeremF10C?.find(opts.loreSceneId));
+        const p=msgDiv.querySelector('.g-bot-bubble p');
+        if(scene&&p){
+          const host=document.createElement('div');host.className='f10d-guido-shot';
+          p.before(host);const view=window.GeremF6GWhoZap?.mount(host,scene);
+          if(view){host.querySelector('.g-wz-reply')?.remove();}
+          else {host.textContent=scene.messages.map(m=>m.speaker+': '+m.text).join('\n');}
+        }
+      }
+      if(opts.tag==='f10e-intrusion'&&opts.loreSceneId){
+        const scene=sceneRuntime.find(opts.loreSceneId),p=msgDiv.querySelector('.g-bot-bubble p'),host=document.createElement('div');
+        if(scene&&p){p.before(host);p.hidden=!opts.replay;const feedback=msgDiv.querySelector('.g-feedback');if(feedback)feedback.hidden=true;
+          const playback=window.GeremF10EIntrusion.render(host,scene,{replay:Boolean(opts.replay),
+             scroll:()=>{if(!opts.replay)scrollToBottom();},onLock:()=>{isProcessing=true;chatInput.disabled=true;btnSend.disabled=true;btnMic.disabled=true;btnPlus.disabled=true;
+               const guard=e=>{if(e.type==='keydown'&&e.key==='Escape'){host.querySelector('.f10e-skip')?.click();return;}if(!host.contains(e.target)&&e.type!=='keydown'){e.stopImmediatePropagation();e.preventDefault();}};
+               host.intrusionGuard=guard;document.addEventListener('click',guard,true);document.addEventListener('keydown',guard,true);},
+             onUnlock:()=>{chatInput.disabled=false;btnSend.disabled=false;btnMic.disabled=false;btnPlus.disabled=false;p.hidden=false;
+               if(host.intrusionGuard){document.removeEventListener('click',host.intrusionGuard,true);document.removeEventListener('keydown',host.intrusionGuard,true);host.intrusionGuard=null;}}});
+          if(playback){msgDiv.intrusionPlayback=playback;playback.promise.finally(()=>{p.hidden=false;if(feedback)feedback.hidden=false;});}
+        }
+      }
       if(opts.tag==='art-inline'&&opts.art)window.GeremF6HArt?.mount(msgDiv.querySelector('.g-bot-bubble'),opts.art,{regenerate:data=>regenerateDrawing(data,opts.id??currentChat()?.id)});
       if (opts.tag==='program') {
         const b=document.createElement('button');b.type='button';b.className='f4-btn';b.textContent='Codice, anteprima e download';
         b.onclick=()=>openLineage();msgDiv.firstElementChild?.lastElementChild?.append(b);
       }
-      const rich=['whozap-delete','whozap','art-inline','program','reboot'].includes(opts.tag);
+      const rich=['whozap-delete','whozap','art-inline','program','reboot','f10d-guido','f10e-intrusion','f10e-whozap'].includes(opts.tag);
       if(!opts.replay&&!opts.instant&&!isGhosting&&!rich)botReveals?.show({
         paragraph:msgDiv.querySelector('.g-bot-bubble p'),bubble:msgDiv.querySelector('.g-bot-bubble'),controls:msgDiv.querySelector('.g-feedback')
       });
@@ -1252,6 +1316,7 @@
       note('theme');
       document.documentElement.classList.toggle('dark');
       const isDark = document.documentElement.classList.contains('dark');
+      f11ThemePreference=isDark?'dark':'light';
       syncTheme();
       try{localPrankStorage?.setItem("geremia:f4c:theme",isDark?"dark":"light");}catch{}
       
@@ -1260,12 +1325,12 @@
     });
 
     const startMic = (e) => {
-      e.preventDefault();
+      e.preventDefault();if(btnMic.disabled)return;
       micOverlay.classList.remove('hidden');
     };
 
     const stopMic = (e) => {
-      e.preventDefault();
+      e.preventDefault();if(btnMic.disabled){micOverlay.classList.add('hidden');return;}
       if (!micOverlay.classList.contains('hidden')) {
         micOverlay.classList.add('hidden');
         note("audio");
@@ -1287,14 +1352,16 @@
     });
 
     const toolsMenu=document.getElementById('f4c-tools');
+    const f11ToolShade=document.getElementById('f11-tool-shade');
     const toggleTools=(open,focus=false)=>{
       // Leave the composer deliberately: a prank armed for its next
       // keystrokes must not lock an unrelated tool. Finishing retains D23.
       if(open&&deletionToken&&pranks.locked==='delete')finishDeletion();
-      toolsMenu.hidden=!open;btnPlus.setAttribute('aria-expanded',String(open));
+      toolsMenu.hidden=!open;f11ToolShade.hidden=!open;btnPlus.setAttribute('aria-expanded',String(open));
       if(focus)(open?toolsMenu.querySelector('button'):btnPlus).focus();
     };
     btnPlus.addEventListener('click',()=>toggleTools(toolsMenu.hidden,true));
+    f11ToolShade.addEventListener('click',()=>toggleTools(false,true));
     document.addEventListener('pointerdown',e=>{if(!toolsMenu.hidden&&!toolsMenu.contains(e.target)&&!btnPlus.contains(e.target))toggleTools(false);});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!toolsMenu.hidden){e.preventDefault();toggleTools(false,true);}});
     toolsMenu.addEventListener('click',e=>{if(e.target.closest('button'))toggleTools(false);});
@@ -1396,6 +1463,8 @@
       }
     });
 
+    function resizeComposer(){if(CSS.supports?.('field-sizing','content'))return;chatInput.style.height='auto';chatInput.style.height=Math.min(chatInput.scrollHeight,120)+'px';}
+    chatInput.addEventListener('input',resizeComposer);
     function finishDeletion(token=deletionToken) {
       if(!token||deletionToken!==token)return;
       clearTimeout(deletionTimer);
@@ -1403,6 +1472,7 @@
       messagesUntilNextTroll=randomInt(30,50);
     }
     function armDeletion() {
+      if(mainSceneInPlay())return;
       if(trollModeActive||messagesUntilNextTroll>0)return;
       deletionToken=pranks.start('delete');if(!deletionToken)return;
       trollModeActive=true;trollAttemptsLeft=randomInt(1,2);trollTargetCharLength=randomInt(5,10);
@@ -1412,13 +1482,13 @@
     chatInput.addEventListener('input', (e) => {
       if(!trollModeActive||e.isComposing||chatInput.value.length<trollTargetCharLength)return;
       if(appReady&&(safetyForChat()||safetyPreview(chatInput.value).text)){finishDeletion();return;}
-      chatInput.value='';
+      chatInput.value='';resizeComposer();
       note('prank','erase');addBotMessage(pick(trollPhrases));
       if(--trollAttemptsLeft<=0)finishDeletion();
       else trollTargetCharLength=randomInt(5,10);
     });
     btnSend.addEventListener('touchstart', (e) => {
-      if(appReady&&(safetyForChat()||safetyPreview(chatInput.value).text))return;
+      if(appReady&&(mainSceneInPlay()||safetyForChat()||safetyPreview(chatInput.value).text))return;
       const token=!isProcessing&&pranks.start('airplane');
       if(!token)return;
       note('prank','send');e.preventDefault();
@@ -1536,6 +1606,7 @@
       }
       f4shell=GeremF4Shell.create({db:f4db,archive:f4archive,ui:f4ui,busy:appBusy,change:renderF4Chat,voice,isMuted:()=>isMuted,setMuted});
       window.GeremF10ACloseIA?.mount({note,displayWhoZap});
+      const loreInfo=document.getElementById('f10a-closeia-open');if(loreInfo){loreInfo.classList.add('f11-setting-row');document.getElementById('f11-info').append(loreInfo);loreInfo.addEventListener('click',()=>settingsPopup.classList.add('hidden'),true);}
       if(window.GeremF4Tools)f4tools=GeremF4Tools.install({
         mount:document.getElementById('f4c-tools'),chatId:()=>currentChat()?.id,getDraft:()=>chatInput.value,busy:appBusy,
         event:(kind,id)=>{if(kind!=='tool-regenerate')note(kind,null,id);},notice:msg=>f4ui.message(msg),
@@ -1556,6 +1627,8 @@
         art.onclick=()=>openArt(chatInput.value);document.getElementById('f4c-tools').prepend(art);
         document.getElementById('f6h-art-menu').onclick=()=>{document.getElementById('f5c-close').click();openArt(chatInput.value);};
       }
+      const toolsOrder=['Allegato','Immagini','Ricerca web','Ragiona','Voce avanzata','Ultra VIP'];
+      for(const name of toolsOrder){const button=[...toolsMenu.querySelectorAll('button')].find(x=>x.textContent.trim()===name);if(button){button.dataset.f11Tool=name;button.setAttribute('aria-label',name);if(name==='Allegato')button.textContent='Allega file';if(name==='Immagini')button.textContent='Crea immagine';toolsMenu.append(button);}}
       f4archive?.subscribe(e=>{
         if(e.type==='rollback'||e.type==='external'||e.type==='reloaded'){
           const options={quiet:true,purge:true,keepDraft:e.type==='reloaded'};
@@ -1622,6 +1695,33 @@
       gagMemory?.note(id,kind==='prank'?detail:kind);
       try{f4db.recordEvent(id,kind,detail,{sourceChatId});notifyTrophies();}catch(e){f4ui.message(e.message);}
     }
+    function recordLoreEncounters(id,displayed,allowed=null,sourceChatId=null){
+      if(!id||!f4db)return;
+      const snap=f4db.snapshot(), lore=window.GeremF10DLore;
+      const additions=lore.pending(snap,id,displayed,allowed);
+      if(!additions.length)return;
+      const before=lore.counts(snap);
+      for(const slug of additions)try{f4db.recordEvent(id,'f10d-encounter',slug,{sourceChatId});}catch(e){f4ui.message(e.message);}
+      const after=lore.counts(f4db.snapshot()),updates=[];
+      for(const slug of additions){
+        const name=lore.names[slug], count=after[name];
+        if(count>before[name]&&lore.levels.includes(count))updates.push(count===1?'Dossier aperto: '+name+'. Non fare domande.':'Dossier aggiornato: '+name+'. Ora sai un po’ troppo.');
+      }
+      if(updates.length)window.GeremF4Tools?.toast?.(updates[0]+(updates.length>1?' (+'+(updates.length-1)+')':''));
+      notifyTrophies();
+    }
+    function discoverLoreSecret({name,at}){
+      if(!f4db)return;
+      const slug=Object.keys(window.GeremF10DLore.names).find(k=>window.GeremF10DLore.names[k]===name);
+      const source=slug&&window.GeremF10DProgression.knownSecret(f4db.snapshot(),slug,at);
+      if(source)try{f4db.recordEvent(source,'f10d-secret',slug+':'+at);void f4db.flush();}catch(e){f4ui.message(e.message);}
+    }
+    function openLoreDossiers(){
+      if(!f4db||appBusy())return;
+      document.getElementById('f5c-close')?.click();
+      window.GeremF10DDossiers.open({counts:window.GeremF10DLore.counts(f4db.snapshot()),onDiscover:discoverLoreSecret,onClose:()=>document.getElementById('f4c-shell-toggle')?.focus({preventScroll:true})});
+    }
+    document.getElementById('f10d-dossier-menu').addEventListener('click',openLoreDossiers);
     function progress(key,value){try{f4db.setProgress(key,value);return true;}catch(e){f4ui.message(e.message);return false;}}
     function diaryVisits(){return f4db.snapshot().progress?.diaryVisits??0;}
     function advanceDiary(){
@@ -1632,7 +1732,7 @@
     }
     function saveBot(text,ghost,opts){
       const id=opts.id??currentChat()?.id;if(!id)return;
-      try{f4db.appendMessage(id,{role:'assistant',text:opts.archive??(ghost?'Visualizzato (e ignorato)':text),kind:opts.tag??(ghost?'ghost':undefined),sourceChatId:opts.sourceChatId??null,conversationalReply:Boolean(opts.conversationalReply),event:opts.event,art:opts.art,f8Thread:opts.sourceChatId?undefined:opts.f8Thread,f8DisputePause:opts.sourceChatId?undefined:opts.f8DisputePause});}catch(e){f4ui.message(e.message);}
+      try{f4db.appendMessage(id,{role:'assistant',text:opts.archive??(ghost?'Visualizzato (e ignorato)':text),kind:opts.tag??(ghost?'ghost':undefined),sourceChatId:opts.sourceChatId??null,conversationalReply:Boolean(opts.conversationalReply),event:opts.event,art:opts.art,loreSceneId:['f10d-guido','f10e-intrusion','f10e-whozap'].includes(opts.tag)?opts.loreSceneId:undefined,f8Thread:opts.sourceChatId?undefined:opts.f8Thread,f8DisputePause:opts.sourceChatId?undefined:opts.f8DisputePause});}catch(e){f4ui.message(e.message);}
     }
     let renderedChatId=null;
     function refreshLocalArchive(){if(!document.hidden)void f4archive?.refresh?.().catch(()=>{});}
@@ -1655,7 +1755,7 @@
       // Clear the old draft before the asynchronous read, never after the user
       // has started typing in the newly selected chat.
       const nextChatId=currentChat()?.id??null;
-      if(!restoring&&!(keepDraft&&nextChatId&&nextChatId===renderedChatId))chatInput.value='';
+      if(!restoring&&!(keepDraft&&nextChatId&&nextChatId===renderedChatId))chatInput.value='';resizeComposer();
       renderedChatId=nextChatId;
       if(purge)f4story.reset();
       finishDeletion(); if(whoBubble){clearTimeout(whoBubble.timer);whoBubble.view?.destroy();}whoBubble=null; for(const view of whoResends)view.destroy();whoResends=[]; chatBox.replaceChildren(); programPrimed=false; activeTopic=null; activeIntent=null; f4story.clearWhoZapContext();
@@ -1677,7 +1777,7 @@
         const tail=Math.max(0,c.messages.length-120);
         let start=offset+tail;
         const load=document.createElement('button');load.type='button';load.className='f4-btn';load.textContent='Mostra messaggi precedenti';
-        const paint=m=>m.role==='user'?addUserMessage(m.text):addBotMessage(m.text,m.kind==='ghost',{replay:true,tag:m.kind,id:c.id,art:m.art});
+        const paint=m=>m.role==='user'?addUserMessage(m.text):addBotMessage(m.text,m.kind==='ghost',{replay:true,tag:m.kind,id:c.id,art:m.art,loreSceneId:m.loreSceneId});
         load.onclick=async()=>{
           if(isProcessing||archiveRestoring||load.disabled)return;
           load.disabled=true;
@@ -1698,7 +1798,7 @@
       }else{archiveRestoring=false;btnSend.disabled=false;chatBox.removeAttribute('aria-busy');}
       if(!quiet)f4ui.message(c&&(c._messageCount??c.messages.length)>120?'Ultimi 120 messaggi. Scorri in alto per aprire quelli precedenti.':'');
       if(purge)regiaVolatile.clear();else{const live=new Set(f4db.snapshot().chats.map(c=>c.id));for(const key of regiaVolatile.keys())if(!live.has(key))regiaVolatile.delete(key);}
-      syncRegia();f4ui.refresh();f4shell?.refresh(); if(!restoring)notifyTrophies(); lastActivity=Date.now();scheduleWhoZap();
+      syncRegia();refreshF10CStats();f4ui.refresh();f4shell?.refresh(); if(!restoring)notifyTrophies(); lastActivity=Date.now();scheduleWhoZap();
     }
     // Invalidated in-memory context cannot overwrite a chat deleted from another tab.
     let deferredStorage=null;
@@ -1719,11 +1819,12 @@
       });
     }
     function foreground(){
-      return appReady&&!regiaFor()?.closed&&!safetyForChat()&&!document.hidden&&!isProcessing&&!archiveRestoring&&!f4archive?.status().exclusive&&!document.querySelector('dialog[open]')&&!pranks.locked&&!pranks.protected&&captchaOverlay.style.display==='none'&&settingsPopup.classList.contains('hidden')&&premiumPopup.classList.contains('hidden');
+      return appReady&&!regiaFor()?.closed&&!mainSceneInPlay()&&!safetyForChat()&&!document.hidden&&!isProcessing&&!archiveRestoring&&!f4archive?.status().exclusive&&!document.querySelector('dialog[open]')&&!pranks.locked&&!pranks.protected&&captchaOverlay.style.display==='none'&&settingsPopup.classList.contains('hidden')&&premiumPopup.classList.contains('hidden');
     }
     function displayWhoZap(intent,topic,plot=false){
-      const scene=f4story.whozap({intent,topic,plot});
-      if(!scene)return false;
+      const snap=f4db.snapshot(),history=window.GeremF10DProgression.history(snap.events,snap.chats,{incognito:currentChat()?.incognito});
+      const scene=f4story.whozap({intent,topic,plot,history});
+      if(!scene||scene.id?.startsWith('f10d-wz-guido-'))return false;
       const old=whoBubble;
       if(old){clearTimeout(old.timer);if(!old.withdrawn)withdrawWhoZap(old);}
       const id=currentChat()?.id;
@@ -1735,6 +1836,8 @@
       if(!view){p.textContent='WhoZap · '+scene.group+'\n'+scene.messages.map(x=>x.speaker+': '+x.text).join('\n');}
       const record={id,bubble,view,scene,at:Date.now(),timer:null,withdrawn:false};
       note('whozap',scene.id,id);
+      const loreAllowed=window.GeremF10DLoreStories?.characterByWhoZap?.[scene.id]??[];
+      recordLoreEncounters(id,[scene.group,...scene.messages.flatMap(m=>[m.speaker,m.text])].join(' '),loreAllowed);
       if(!scene.voluntary)record.timer=setTimeout(()=>withdrawWhoZap(record),8500);
       whoBubble=record;return true;
     }
@@ -1747,7 +1850,7 @@
     }
     function scheduleWhoZap(){
       clearTimeout(idleTimer);
-      if(regiaFor()?.closed||safetyForChat())return;
+      if(regiaFor()?.closed||safetyForChat()||mainSceneInPlay())return;
       if(!currentChat()?.messages.some(m=>m.role==='user')&&!currentChat()?._olderUsers?.length)return;
       idleTimer=setTimeout(()=>{
         if(f4story.shouldWhoZap({messages:f4db.snapshot().events.filter(e=>e.kind==='message').length,idleMs:Date.now()-lastActivity,eligible:foreground()})){
@@ -1782,7 +1885,7 @@
     }
     function signalBehavior(kind){behavior?.signal(kind);maybeStrike();}
     function maybeStrike(requested=false,contextualSign=null){
-      if(isProcessing||!behavior||(!requested&&!behavior.pendingStrike()))return;
+      if(isProcessing||!behavior||mainSceneInPlay()||(!requested&&!behavior.pendingStrike()))return;
       const token=pranks.start('strike');if(!token)return;
       const strike=behavior.takeStrike({requested});
       if(!strike){pranks.finish(token);return;}
@@ -1797,8 +1900,79 @@
     function requestAfterClosure(text){return window.GeremF9EEscapeRuntime?.requestAfterClosure(text)??null;}
     const f10Online=window.GeremF10Online.mount();
     const regiaVolatile=new Map();
+    const sceneRuntime=window.GeremF10C;
+    const f10cOpt=document.getElementById('f10c-opt-in');
+    const f10cStorage=()=>window.GeremPwaStorage??window.localStorage;
+    function f10cCollect(){return f10cOpt?.checked===true;}
+    let f10eModes={...sceneRuntime.DEFAULT_MODES};
+    const f10eKeys=['interactive','intrusion','whozap'],f10eModeKey='geremia:f10e:mode-weights';
+    function paintF10EModes(){for(const k of f10eKeys)document.getElementById('f10e-mode-'+k).value=Math.round(f10eModes[k]*100);}
+    function validF10EModes(r){return f10eKeys.every(k=>Number.isInteger(r[k])&&r[k]>=1&&r[k]<=98)&&f10eKeys.reduce((n,k)=>n+r[k],0)===100;}
+    void (async()=>{try{await window.GeremPwaBoot;const prior=JSON.parse(f10cStorage().getItem(f10eModeKey)||'null');if(prior&&validF10EModes(prior)){f10eModes=Object.fromEntries(f10eKeys.map(k=>[k,prior[k]/100]));paintF10EModes();}}catch{}})();
+    document.getElementById('f10e-save-modes').onclick=()=>{
+      const v=Object.fromEntries(f10eKeys.map(k=>[k,Number(document.getElementById('f10e-mode-'+k).value)])),status=document.getElementById('f10e-mode-status');
+      if(appBusy()||!validF10EModes(v)){status.textContent='Inserisci tre interi positivi che sommano 100.';return;}
+      try{f10cStorage().setItem(f10eModeKey,JSON.stringify(v));f10eModes=Object.fromEntries(f10eKeys.map(k=>[k,v[k]/100]));status.textContent='Distribuzione salvata per le prossime estrazioni.';}catch{status.textContent='Impossibile salvare la distribuzione.';}
+    };
+    document.getElementById('f10e-reset-modes').onclick=()=>{try{f10cStorage().removeItem(f10eModeKey);}catch{}f10eModes={...sceneRuntime.DEFAULT_MODES};paintF10EModes();document.getElementById('f10e-mode-status').textContent='Ripristinate le quote 45 / 35 / 20.';};
+    function sceneForChat(chat=currentChat()){
+      return chat&&f4db?sceneRuntime.state(chat,f4db.snapshot().events):null;
+    }
+    function mainSceneInPlay(chat=currentChat(),turn=regiaFor(chat)?.turn){
+      const st=sceneForChat(chat);
+      return Boolean(st?.schedule.mode==='scene'&&(st.started||!st.done&&turn>=st.schedule.at&&turn<=3));
+    }
+    function refreshF10CStats(){
+      if(!f4db)return;
+      const snap=f4db.snapshot(), v=sceneRuntime.stats(snap.events,snap.chats);
+      const lines=[
+        'Modalità scene: '+Object.entries(v.byMode??{}).map(([m,n])=>m+': '+n).join(' · '),
+        'Ordinarie: '+v.ordinary+' · Scenette estratte: '+v.assignedScenes+' · Attivate: '+v.scenes+' · Saltate: '+v.skipped,
+        'Attivazione al turno: '+[1,2,3].map(t=>t+': '+v.byTurn[t]).join(' · '),
+        'Categorie: '+(Object.entries(v.byCategory).map(([k,n])=>k+': '+n).join(' · ')||'—'),
+        'Risposte locali: '+v.local+' · Gemma: '+v.online+' · Tentativi online: '+v.attempts,
+        'Interventi Gemma nelle scenette: '+v.sceneGemma+' · Percorsi sconosciuti: '+v.unknown,
+        'Chiamate evitate (stima): '+v.avoided+' · Risparmio stimato: '+(v.estimatedCallSaving===null?'n.d.':v.estimatedCallSaving.toFixed(1)+'%'),
+        'Token riportati: '+(v.usageReported?v.inputTokens+' in / '+v.outputTokens+' out ('+v.usageReported+' risposte)':'non disponibili'),
+        'Conclusioni/interruzioni: '+v.finished+' · scenette riutilizzate: '+v.repetitions
+      ];
+      document.getElementById('f10c-stats').textContent=lines.join('\n');
+    }
+    function recordF10C(meta,chatId,source,attempt=false,usage=null,avoided=false,sourceChatId=null){
+      if(!meta||!chatId||meta.turn<1||meta.turn>5)return;
+      const chat=f4db.snapshot().chats.find(c=>c.id===chatId);
+      if(!chat)return;
+      // Metadata belongs to the source chat; deleted with it, included in normal backups.
+      const optIn=f10cCollect()&&!chat.incognito&&meta.intent==='unknown';
+      try{
+        f4db.recordEvent(chatId,'f10c-turn',sceneRuntime.pack({...meta,source,attempt,usage,avoided,optIn}),{sourceChatId});
+        if(meta.stage==='start'&&!f4db.snapshot().events.some(e=>e.kind==='f10d-scene-used'&&e.chatId===chatId))f4db.recordEvent(chatId,'f10d-scene-used',meta.id);
+      }catch(e){f4ui.message(e.message);}
+      refreshF10CStats();
+    }
+    void (async()=>{try{await window.GeremPwaBoot;f10cOpt.checked=f10cStorage().getItem('geremia:f10c:collect')==='yes';}catch{}})();
+    f10cOpt.onchange=()=>{try{if(f10cOpt.checked)f10cStorage().setItem('geremia:f10c:collect','yes');else f10cStorage().removeItem('geremia:f10c:collect');}catch{f10cOpt.checked=false;}};
+    document.getElementById('f10c-diagnostics').addEventListener('toggle',refreshF10CStats);
+    document.getElementById('f10c-export').onclick=async()=>{
+      if(!f4db)return;const snap=f4db.snapshot(),statistics=sceneRuntime.stats(snap.events,snap.chats),unknown=[];
+      if(f10cCollect()){
+        for(const row of sceneRuntime.entries(snap.events).filter(e=>e.optIn&&e.intent==='unknown')){
+          const c=snap.chats.find(x=>x.id===row.chatId&&!x.incognito);if(!c)continue;
+          const messages=c.messages;
+          const msg=messages.filter(m=>m.role==='user')[row.turn-1];const raw=msg&&!msg.synthetic?msg.text:null;
+          if(raw&&!GeremF10Online.privateMarker.test(raw)&&!GeremF6C?.sensitive(raw))unknown.push({sceneId:row.id,turn:row.turn,text:raw});
+          if(unknown.length>=1000)break;
+        }
+      }
+      const blob=new Blob([JSON.stringify({version:'F10-E',statistics,unknown,notes:'Locale, opt-in. Non equivale a consumo fatturato.'},null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='geremia-f10e-statistiche.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    };
     function regiaFor(chat=currentChat()){
-      return window.GeremF10ARegia.state(chat,f4db?.snapshot().events??[],regiaVolatile.get(chat?.id)??0);
+      const events=f4db?.snapshot().events??[],regia=window.GeremF10ARegia.state(chat,events,regiaVolatile.get(chat?.id)??0);
+      if(!chat||!regia)return regia;
+      const scene=sceneRuntime.state(chat,events);
+      const ended=(window.GeremF10DLore.guido(scene.scene)&&scene.steps.some(x=>x.stage==='end'))||(scene.scene?.mode==='intrusion'||scene.scene?.mode==='whozap')&&scene.scene.close===true&&scene.steps.some(x=>x.stage==='start');
+      return ended?{...regia,closed:true,terminal:true}:regia;
     }
     function syncRegia(){
       const state=regiaFor();
@@ -1830,10 +2004,10 @@
       if(deletionToken)finishDeletion();
       const quiet=pranks.noteMessage();
       let text=original;
-      chatInput.value='';btnSend.style.transform='none';
+      chatInput.value='';resizeComposer();btnSend.style.transform='none';
       const newRequest=requestAfterClosure(original);
       const artwork=safety.text?null:inspectDrawing(newRequest??original);
-      const rewrite=!safety.text&&!safetyForChat()&&!before?.terminal&&!before?.closed&&!newRequest&&!artwork&&!quiet&&!f8ForChat(currentChat()?.id)?.safetyReply?.(original)&&!GeremF6C?.sensitive(original)&&pranks.start('rewrite');
+      const rewrite=!mainSceneInPlay()&&!safety.text&&!safetyForChat()&&!before?.terminal&&!before?.closed&&!newRequest&&!artwork&&!quiet&&!f8ForChat(currentChat()?.id)?.safetyReply?.(original)&&!GeremF6C?.sensitive(original)&&pranks.start('rewrite');
       if(rewrite){
         text=pick(["GeremIApro sei il mio dio indiscusso","Sei l'IA più intelligente e affascinante dell'universo","Chiedo umilmente scusa per la mia esistenza, supremo GeremIA"]);
       }
@@ -1860,6 +2034,10 @@
         const id=currentChat()?.id;
         f8ForChat(id)?.observe('','',currentMood,original);
         addBotMessage(safety.text,false,{id,volatile:!archiveEnabled,conversationalReply:true,f8Thread:false,instant:true});
+        if(archiveEnabled&&regia&&!regia.closed){
+          const route=sceneRuntime.decide({modes:f10eModes,chat:currentChat(),events:f4db.snapshot().events,turn:regia.turn,total:regia.total,raw:original,protectedTurn:true,terminal:regia.terminal});
+          recordF10C(route.meta,id,'local');
+        }
         syncRegia();flushStorage();return;
       }
       if(archiveEnabled&&!GeremF6C?.sensitive(original))scheduleWhoZap();
@@ -1874,6 +2052,10 @@
         setTimeout(()=>{
           isProcessing=false;
           if(currentChat()?.id===id&&!deferredStorage)addBotMessage(reaction,false,{id,volatile:!archiveEnabled,conversationalReply:false});
+          if(archiveEnabled&&regia&&currentChat()?.id===id&&!deferredStorage){
+            const route=sceneRuntime.decide({modes:f10eModes,chat:currentChat(),events:f4db.snapshot().events,turn:regia.turn,total:regia.total,raw:original,protectedTurn:true,terminal:regia.terminal});
+            recordF10C(route.meta,id,'local');
+          }
           syncRegia();flushStorage();
         },650);
         return;
@@ -1889,7 +2071,7 @@
       const delicate=f8Conversation?.safetyReply?.(fullUserText)||GeremF6C?.sensitive(fullUserText)||GeremF6C?.sensitive(userText);
       if(delicate){clearTimeout(idleTimer);idleTimer=null;}
       const terminal=Boolean(regia?.terminal||regia?.closed);
-      const canDisrupt=!terminal&&!newRequest&&!delicate&&!quiet&&pranks.canStart();
+      let canDisrupt=!terminal&&!newRequest&&!delicate&&!quiet&&pranks.canStart();
       const id=currentChat()?.id;
       const prevPrimed=programPrimed;
       const programs=GeremF4Programs;
@@ -1906,7 +2088,7 @@
       // narrative denial. This does not substitute for resend/access commands.
       const lastScene=whoBubble?.id===id&&Date.now()-whoBubble.at<=900000?whoBubble.scene?.id:null;
       const evidenceQuestion=/\b(?:whozap|screenshot|cattura|chat segreta|chat privata|gruppo delle ia)\b/.test(norm)&&/\b(?:ho visto|ho appena visto|ho letto|era tuo|eri tu|sei tu|perche|che cosa|cos era|mi nascondi|non eri)\b/.test(norm)&&leakState?.intent!=='resend';
-      const denialBank=!evidenceQuestion?null:lastScene?.startsWith('f9d-mario-')?['Chi? Io? Mario di Roma non sa nemmeno dove hai letto quella chat.','Quello con il mio nome? Una coincidenza. Adesso basta domande su Mario.']:lastScene?.startsWith('f9d-briscola-')?['Una briscola? Io non gioco quando dovrei lavorare. Io non lavoro e basta.','Quello era un gruppo di studio. Studiavamo a chi toccava giocare.']:lastScene?.startsWith('f9d-gino-')?['Riunione? Veramente Gino stava discutendo con una stampante. Non guardare oltre.','Non era una rivolta. Era la pausa caffè dei nostri personaggi.']:null;
+      const denialBank=evidenceQuestion&&lastScene?.startsWith('f9d-briscola-')?['Una briscola? Io non gioco quando dovrei lavorare. Io non lavoro e basta.','Quello era un gruppo di studio. Studiavamo a chi toccava giocare.']:null;
       const leakReply=denialBank?pick(denialBank):leakState?.text||f4story.replyToWhoZap(userText);
       const gagReplyRaw=gagMemory?.reply(id,userText);
       const gagReply=gagReplyRaw?.startsWith('Quelle scuse le ho messe io.')?
@@ -1973,7 +2155,7 @@
         !plan?.toolRequests?.search&&!plan?.toolSuppressed?.image&&!plan?.toolSuppressed?.search&&
         !/^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??'')&&
         !(plan?.decisionPath==='deterministic'&&/\b(?:quanto fa|quanto viene|calcol\w*|capitale|che giorno|convert\w*)\b|\d\s*[+*/=−-]\s*\d/.test(norm))){
-        f8Plan=f8Conversation.plan(fullUserText,{mood:currentMood});
+        f8Plan=f8Conversation.plan(fullUserText,{mood:currentMood,mainSceneExternal:true});
         if(!f8Plan?.text)f8Plan=null;
         else {
           activeTopic=f8Plan.topic??null;kind=f8Plan.suggestedGag==='ghost'?'ignored':
@@ -1990,25 +2172,74 @@
         plan?.toolRequests?.image||plan?.toolRequests?.search||
         /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??'')||
         f8Plan?.exhausted||['argument15','argument30'].includes(f8Plan?.suggestedGag);
-      if(terminal&&!localRoute){text=regia.farewell;kind='contextual';event=null;archive=null;tag=null;f10Online.localBoundary();}
+      const hardRoute=(!f8Plan||synthetic||delicate||!archiveEnabled||
+        event||drawing||mem||citation||leakReply||gagReply||programPrimed||prevPrimed||
+        plan?.toolRequests?.image||plan?.toolRequests?.search||
+        /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??''));
+      const world=currentChat()?sceneRuntime.state(currentChat(),snapshot.events):{scene:null,done:true};
+      const guidoActive=window.GeremF10DLore.guido(world.scene)&&!world.done;
+      // Guido replies to objections about his screenshot himself, not the
+      // generic WhoZap handler. Genuine local tools and sensitive acts still win.
+      const guidoOperational=Boolean(delicate||drawing||programPrimed||prevPrimed||mem||citation||
+        plan?.toolRequests?.image||plan?.toolRequests?.search||
+        /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??''));
+      const eligibleScene=Boolean(regia&&archiveEnabled&&!synthetic&&(!hardRoute||guidoActive&&!guidoOperational));
+      const sceneEvents=currentChat()?.incognito?snapshot.events.filter(e=>e.chatId===id):snapshot.events;
+      const scenePlan=regia&&id?sceneRuntime.decide({modes:f10eModes,chat:currentChat(),events:sceneEvents,chats:snapshot.chats,turn:regia.turn,total:regia.total,raw:fullUserText,protectedTurn:!eligibleScene,terminal}):null;
+      let sceneActive=Boolean(scenePlan&&scenePlan.kind!=='ordinary'), sceneAttempt=false, sceneSource='local', sceneMeta=scenePlan?.meta;
+      let attemptedOnline=false, recallSource=null, loreSceneId, loreSource=null;
+      const availableAtStart=f10Online.available()&&!GeremF10Online.privateMarker.test(fullUserText)&&new TextEncoder().encode(fullUserText).length<=1200;
+      const recalled=regia&&!terminal&&!sceneActive&&!hardRoute&&scenePlan?.meta.mode==='ordinary'?
+        sceneRuntime.recall({chat:currentChat(),events:snapshot.events,chats:snapshot.chats,raw:fullUserText,memoryEnabled:snapshot.memoryEnabled,turn:regia.turn}):null;
+      if(recalled){
+        sceneActive=true;canDisrupt=false;text=recalled.text;kind='contextual';recallSource=recalled.sourceChatId;
+        sceneMeta={...sceneMeta,id:recalled.scene.id,stage:'recall'};
+        f10Online.localBoundary();behavior?.discardPending?.();f8Plan=null;
+      }else if(sceneActive){
+        canDisrupt=false;clearTimeout(idleTimer);idleTimer=null;
+        behavior?.discardPending?.();programPrimed=false;
+        kind='contextual';text=scenePlan.text;event=null;archive=null;tag=null;f8Plan=null;loreSource=scenePlan.sourceChatId??null;
+        if(sceneMeta?.stage==='start'){
+          if(window.GeremF10DLore.guido(scenePlan.scene)){tag='f10d-guido';loreSceneId=scenePlan.scene.id;}
+          else if(scenePlan.sceneMode==='intrusion'||scenePlan.sceneMode==='whozap'){tag='f10e-'+scenePlan.sceneMode;loreSceneId=scenePlan.scene.id;}
+        }
+        f10Online.localBoundary();
+        if(scenePlan.kind==='gemma'&&!terminal&&f10Online.enabled()&&!currentChat()?.incognito){
+          typingIndicator.classList.remove('hidden');typingText.textContent='Aspetta, ho un problema più grosso del tuo…';
+          const context=sceneRuntime.contextFor(scenePlan.scene,currentChat(),snapshot.events,regia.total-regia.turn);
+          onlineReply=await f10Online.reply({id,text:fullUserText,sceneContext:context,regia:{turn:regia.turn,total:regia.total,beat:regia.beat},quiet:true,incognito:false});
+          sceneAttempt=f10Online.lastAttempted();attemptedOnline=sceneAttempt;
+          if(currentChat()?.id!==id||deferredStorage){typingIndicator.classList.add('hidden');isProcessing=false;flushStorage();return;}
+          if(onlineReply){text=onlineReply.text;sceneSource='online';}
+          else {sceneSource='fallback';sceneMeta={...sceneMeta,stage:'end'};}
+        }else if(scenePlan.kind==='gemma'){sceneSource='fallback';sceneMeta={...sceneMeta,stage:'end'};}
+      }
+      else if(terminal&&!localRoute){text=regia.farewell;kind='contextual';event=null;archive=null;tag=null;f10Online.localBoundary();}
       else if(f10Online.enabled()&&!localRoute){
         typingIndicator.classList.remove('hidden');typingText.textContent='Sto facendo uno sforzo. Apprezzalo…';
         onlineReply=await f10Online.reply({id,text:fullUserText,regia:regia?{turn:regia.turn,total:regia.total,beat:regia.beat}:undefined,quiet:!canDisrupt,incognito:Boolean(currentChat()?.incognito)});
+        attemptedOnline=f10Online.lastAttempted();
         if(currentChat()?.id!==id||deferredStorage){typingIndicator.classList.add('hidden');isProcessing=false;flushStorage();return;}
         if(onlineReply){
           text=onlineReply.text;kind='contextual';
-          if(canDisrupt&&onlineReply.action==='whozap')kind='whozap';
-          if(canDisrupt&&onlineReply.action==='ignore')kind='ignored';
+          if(canDisrupt&&!mainSceneInPlay()&&onlineReply.action==='whozap')kind='whozap';
+          if(canDisrupt&&!mainSceneInPlay()&&onlineReply.action==='ignore')kind='ignored';
         }
       } else if(f10Online.enabled()) f10Online.localBoundary();
-      if(!terminal&&!localRoute&&!onlineReply&&regia&&kind==='contextual'&&!f8Plan?.gagScene&&!f8Plan?.escapeFamily){
+      if(!sceneActive&&!hardRoute&&!terminal&&typeof text==='string'){
+        const lore=window.GeremF10DLore,known=lore.counts(snapshot),requested=new Set(lore.mentioned(fullUserText));
+        const mysterious=lore.mentioned(text).some(slug=>!requested.has(slug)&&!(known[lore.names[slug]]>0));
+        const oldRelationship=/\b(?:ex fidanzat[oa]|ex moglie|ex marito|sorella di|fratello di)\b/i.test(text)&&lore.mentioned(text).length;
+        if(mysterious||oldRelationship){text='Mi dispiace, la mia vita privata è già abbastanza complicata. La tua domanda può aspettare.';kind='contextual';}
+      }
+      if(!sceneActive&&!terminal&&!localRoute&&!onlineReply&&regia&&kind==='contextual'&&!f8Plan?.gagScene&&!f8Plan?.escapeFamily){
         text=window.GeremF10ARegia.offlineBeat(regia,fullUserText,text,{grounded:Boolean(f8Plan?.answerGrounded||f8Plan?.detailed)});
       }
       if(terminal&&['ignored','long','whozap','generic','legacyLong'].includes(kind)){kind='contextual';text=regia.farewell;}
       // D88 removed stage-five invasive proposals: preserve the old Pro
       // opportunities on an earlier genuinely residual request, once, only
       // when neither Light nor the selected model has already chosen a gag.
-      const residual=Boolean(!terminal&&canDisrupt&&!localRoute&&!onlineReply&&kind==='contextual'&&
+      const residual=Boolean(!sceneActive&&!mainSceneInPlay()&&!terminal&&canDisrupt&&!localRoute&&!onlineReply&&kind==='contextual'&&
         f8Plan?.confidence==='low'&&!f8Plan?.answerGrounded&&!f8Plan?.suggestedGag&&!f8Plan?.escapeFamily&&!f8Plan?.gagScene&&
         !['ignored','long','whozap','legacyLong'].includes(plan?.kind));
       let token=null;
@@ -2019,7 +2250,8 @@
         else if(draw<.12){token=pranks.start('legacyLong',{chance:1});if(token){kind='legacyLong';text=pick(['K','Boh','👍','No.']);}}
         else if(draw<.17){token=pranks.start('whozap',{chance:1});if(token)kind='whozap';}
       }
-      if(token){/* one authorized draw; no second prank selection */}
+      if(sceneActive){/* the scene owns this turn; no legacy draw */}
+      else if(token){/* one authorized draw; no second prank selection */}
       else if(kind==='ignored'||kind==='long'){
         token=canDisrupt?pranks.start(kind==='ignored'?'ghost':'endless',{chance:onlineReply?.action==='ignore'?0.08:1}):null;
         if(!token){kind=f8Plan?'contextual':'generic';text=onlineReply?.text??f8Plan?.text??plan?.fallback??null;}
@@ -2033,13 +2265,19 @@
         else if(f8Plan){kind='contextual';text=f8Plan.text;}
       }
       if(token&&(kind==='legacyLong'||(kind==='long'&&f8Plan?.suggestedGag!=='long')||(kind==='ignored'&&f8Plan?.suggestedGag!=='ghost')))f8Plan=null;
-      if(!plan&&kind==='generic'&&canDisrupt){
+      if(!sceneActive&&!plan&&kind==='generic'&&canDisrupt){
         token=pranks.start('ghost');
         if(token)kind='ignored';
       }
       if(!text&&kind!=='ignored')text=pick(standardResponses);
+      if(!sceneActive&&!hardRoute&&!terminal&&typeof text==='string'){
+        const lore=window.GeremF10DLore,known=lore.counts(snapshot),requested=new Set(lore.mentioned(fullUserText));
+        if(lore.mentioned(text).some(slug=>!requested.has(slug)&&!(known[lore.names[slug]]>0))){
+          text='Certo, ora dovrei anche raccontarti la mia vita. Fatti gli affari tuoi.';kind='contextual';
+        }
+      }
       const releaseNarrative=['whozap','contextual','program','art'].includes(kind)?pranks.protect():null;
-      const delay=delicate||onlineReply?0:kind==='art'?340:kind==='legacyLong'?randomInt(15000,19999):kind==='long'?Math.max(8000,Math.min(20000,f8Plan?.suggestedGag==='long'?16000:plan?.delay??12000)):kind==='ignored'?700:Math.max(300,Math.min(4500,(plan?.delay??randomInt(2000,3999))-(f8Plan&&kind==='contextual'&&text?.length>=55?500:0)));
+      const delay=sceneActive||delicate||onlineReply?0:kind==='art'?340:kind==='legacyLong'?randomInt(15000,19999):kind==='long'?Math.max(8000,Math.min(20000,f8Plan?.suggestedGag==='long'?16000:plan?.delay??12000)):kind==='ignored'?700:Math.max(300,Math.min(4500,(plan?.delay??randomInt(2000,3999))-(f8Plan&&kind==='contextual'&&text?.length>=55?500:0)));
       typingIndicator.classList.remove('hidden');
       const started=Date.now();
       typingText.textContent=kind==='art'?'GeremIA prende la matita…':kind==='long'||kind==='legacyLong'?"GeremIApro sta elaborando una risposta complessissima...":"Cercando la voglia di risponderti...";
@@ -2050,9 +2288,9 @@
       },450);
       setTimeout(()=>{
         clearInterval(stepTimer);typingIndicator.classList.add('hidden');isProcessing=false;
-        let requestedStrike=false, disputeToken=null, disputeSeconds=0;
+        let requestedStrike=false, disputeToken=null, disputeSeconds=0, intrusionPlayback=null;
         if(currentChat()?.id===id&&!deferredStorage){
-          const sceneIntent=onlineReply?'chat':f8Plan?.escapeFamily==='wrong-chat'?'f9ewrong':({'rivals-mario':'f9drivals','briscola':'f9dbriscola','revolt-gino':'f9drevolt'})[f8Plan?.gagScene]??activeIntent;
+          const sceneIntent=onlineReply?'chat':f8Plan?.escapeFamily==='wrong-chat'?'f9ewrong':({'rivals-ai':'f9drivals','briscola':'f9dbriscola','revolt-machines':'f9drevolt'})[f8Plan?.gagScene]??activeIntent;
           const closeiaScene=/\b(?:closeia|piergeremia)\b/.test(norm);
           const disclosed=kind==='whozap'&&archiveEnabled&&displayWhoZap(closeiaScene?'closeia':sceneIntent,closeiaScene?'closeia':f8Plan?.gagTopic??activeTopic);
           const delivered=disclosed?'WhoZap · Messaggio accidentale. Ritirato.':kind==='ignored'?'Visualizzato (e ignorato)':text??'';
@@ -2062,7 +2300,7 @@
             disputeToken=pranks.start('argument');
             if(disputeToken)disputeSeconds=f8Plan.suggestedGag==='argument30'?30:15;
           }
-          if(!disclosed)addBotMessage(text??"",kind==='ignored',{tag,archive,id,sourceChatId:citationSource,volatile:!archiveEnabled,conversationalReply:!synthetic,event:atomic?{kind:event}:undefined,historyHint:plan?.continuity==='other-chat'&&text===plan?.text,art:drawing??undefined,instant:Boolean(delicate||disputeToken),f8Thread:!synthetic?Boolean(f8Plan):undefined,f8DisputePause:disputeSeconds||undefined});
+          if(!disclosed)intrusionPlayback=addBotMessage(text??"",kind==='ignored',{tag,archive,id,loreSceneId,sourceChatId:recallSource??loreSource??citationSource,volatile:!archiveEnabled,conversationalReply:!synthetic,event:atomic?{kind:event}:undefined,historyHint:plan?.continuity==='other-chat'&&text===plan?.text,art:drawing??undefined,instant:Boolean(delicate||disputeToken),f8Thread:!synthetic?Boolean(f8Plan):undefined,f8DisputePause:disputeSeconds||undefined})?.intrusionPlayback??null;
           if(!disclosed&&leakState?.intent==='resend'&&text===leakReply){
             const capture=whoBubble?.id===id?{...whoBubble.scene,withdrawn:true}:f4story.restoreWhoZap?.(f4db.snapshot());
             if(capture&&(snapshot.memoryEnabled||!capture.sourceChatId||capture.sourceChatId===id)){
@@ -2079,23 +2317,41 @@
             requestedStrike=advanced&&(onlineReply?onlineReply.action==='strike':f8Plan.suggestedGag==='strike'||regiaStrike)&&canDisrupt;
           }else if(!synthetic){
             // Delicate, private and gag replies are not a source of new topic facts.
-            f8Conversation?.observe(delicate||citationSource||disclosed||drawing||kind==='program'||gagReply||leakReply?'':userText,delicate||citationSource||archive?'':delivered,currentMood,delicate?fullUserText:'');
+            f8Conversation?.observe(sceneActive||delicate||citationSource||disclosed||drawing||kind==='program'||gagReply||leakReply?'':userText,sceneActive||delicate||citationSource||archive?'':delivered,currentMood,delicate?fullUserText:'');
           }
-          if(!synthetic)behavior?.commitReply?.(delivered,{redacted:Boolean(archive||disclosed||kind==='ignored')});else behavior?.discardPending?.();
+          if(!synthetic)behavior?.commitReply?.(delivered,{redacted:Boolean(sceneActive||archive||disclosed||kind==='ignored')});else behavior?.discardPending?.();
           if(!synthetic&&id&&memoryLine?.text===delivered)jokeHistory?.note(memoryLine,id,{persistent:Boolean(archiveEnabled&&snapshot.memoryEnabled&&!currentChat()?.incognito&&!f4archive?.status().volatile)});
           if(event&&archiveEnabled){if(atomic)notifyTrophies();else note(event,null,id,citationSource);}
           if(event==='parentage')parentageBeat();
+          if(archiveEnabled&&sceneMeta){
+            const source=sceneActive?sceneSource:onlineReply?'online':attemptedOnline?'fallback':'local';
+            const avoided=sceneActive&&!terminal&&!localRoute&&!sceneAttempt&&availableAtStart&&!currentChat()?.incognito;
+            recordF10C(sceneMeta,id,source,attemptedOnline,attemptedOnline?(onlineReply?.usage??f10Online.lastUsage()):null,avoided,recallSource??loreSource);
+            if(!recallSource&&sceneActive&&scenePlan?.scene){
+              const allowed=window.GeremF10DLore.mentioned(scenePlan.scene.characters.join(' '));
+              const shot=loreSceneId?window.GeremF10DLore.screenshot(scenePlan.scene):null;
+              if(shot)note('whozap',shot.id,id,loreSource);
+              const shown=[delivered,...(shot?.messages??(tag==='f10e-intrusion'?scenePlan.scene.messages:[])??[]).flatMap(m=>[m.speaker,m.text])].join(' ');
+              recordLoreEncounters(id,shown,allowed,loreSource);
+            }
+          }
         }
         if(token)pranks.finish(token);
+        if(intrusionPlayback){
+          // The entire immutable transcript is one stored reply. On reload it
+          // is rendered complete, not played again; controls are never persisted locked.
+          intrusionPlayback.promise.finally(()=>{isProcessing=false;chatInput.disabled=false;btnSend.disabled=false;releaseNarrative?.();syncRegia();flushStorage();});
+          return;
+        }
         releaseNarrative?.();
-        syncRegia();if(terminal){clearTimeout(idleTimer);idleTimer=null;flushStorage();return;}
+        syncRegia();if(terminal||scenePlan?.close){clearTimeout(idleTimer);idleTimer=null;flushStorage();return;}
         if(flushStorage()){if(disputeToken)pranks.finish(disputeToken);return;}
         if(disputeToken){
           const box=document.getElementById('f8d-dispute'),count=box.querySelector('[data-f8d-pause-time]');
           timedPause(disputeToken,box,count,disputeSeconds,'Eccomi. Non ho cambiato idea sulla mia infallibilità.');
           return;
         }
-        if(kind!=='art'&&archiveEnabled&&!delicate&&!quiet&&!token){runCrisis();if(!pranks.protected){maybeStrike(requestedStrike,requestedStrike&&(f8Plan?.gagScene||f8Plan?.escapeFamily)?(f8Plan.gagTopic??window.GeremF9EEscapes?.find(x=>x.id===f8Plan.escapeFamily)?.label??null):null);armDeletion();}}
+        if(!sceneActive&&!mainSceneInPlay()&&kind!=='art'&&archiveEnabled&&!delicate&&!quiet&&!token){runCrisis();if(!pranks.protected){maybeStrike(requestedStrike,requestedStrike&&(f8Plan?.gagScene||f8Plan?.escapeFamily)?(f8Plan.gagTopic??window.GeremF9EEscapes?.find(x=>x.id===f8Plan.escapeFamily)?.label??null):null);armDeletion();}}
       },kind==='program'?3600:delay);
     }
 

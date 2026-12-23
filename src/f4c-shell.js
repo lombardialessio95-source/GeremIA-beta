@@ -6,6 +6,22 @@
   const history=document.getElementById('f4c-history'), app=document.getElementById('app-container');
   const node=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
   const action=(text,fn)=>{const b=node('button',text);b.type='button';b.className='g-action';b.addEventListener('click',fn);return b;};
+  // The actual F4 navigation controls remain the source of their original actions.
+  const nav=aside.querySelector('.f4-bar'),links=document.getElementById('f11-side-links');
+  const recent=document.getElementById('f11-recent-label');
+  if(nav&&links&&recent){
+   links.before(nav);
+   const actions=[...nav.querySelectorAll('button')];
+   for(const b of actions){b.dataset.f11Nav=b.textContent.trim();b.setAttribute('aria-label',b.textContent.trim());}
+   const memory=actions.find(b=>b.textContent.trim()==='Ricordi'),anonymous=actions.find(b=>b.textContent.trim()==='Modalità anonima');
+   if(memory)document.getElementById('f11-memory-settings').onclick=()=>{document.getElementById('settings-popup').classList.add('hidden');memory.click();};
+   if(anonymous){
+    anonymous.id='f11-incognito';anonymous.classList.add('f11-setting-row');
+    const privacy=document.getElementById('f11-privacy');
+    privacy.querySelector('h3').after(anonymous);
+    anonymous.addEventListener('click',()=>document.getElementById('settings-popup').classList.add('hidden'),true);
+   }
+  }
   let historyKey='';
   const open=(enabled,focus=true)=>{
    enabled=Boolean(enabled);

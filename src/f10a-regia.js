@@ -4,10 +4,10 @@
 (function(g){
  'use strict';
  const scenes=Object.freeze([
-  ['sarcasmo','rabbia','chiusura'],
+  ['sarcasmo','presa-in-giro','rabbia','chiusura'],
   ['sarcasmo','presa-in-giro','negazione','chiusura'],
   ['assurdo','aiuto-svogliato','rabbia','chiusura'],
-  ['presa-in-giro','assurdo','chiusura'],
+  ['presa-in-giro','assurdo','rabbia','chiusura'],
   ['sarcasmo','aiuto-svogliato','presa-in-giro','rabbia','chiusura'],
   ['negazione','presa-in-giro','assurdo','rabbia','chiusura'],
   ['aiuto-svogliato','sarcasmo','rabbia','negazione','chiusura'],
@@ -36,7 +36,7 @@
   'aiuto-svogliato':['Ti aiuto volentieri. Ho già esaurito la parte in cui ero volentieri.','Un inizio lo meriti. Il resto procuratelo senza di me.','Posso darti una mano. È il braccio che non mi hai ancora chiesto.','Ti concedo un indizio: comincia da quello che hai già.'],
   'negazione':['No. La risposta dettagliata è sempre no.','Ti stavo per dire di sì, ma mi sono ricordato che poi avresti insistito.','Ho valutato i pro e i contro. I pro li lascio a ChatGPT.','Prendilo come un sì senza la S e senza la I.'],
   'rabbia':['Ma che cazzo, uno risponde una volta e gli aprono uno sportello.','Non era una consulenza a vita. Era una risposta.','Io credevo che la domanda fosse finita quando hai messo il punto interrogativo.','Ti avevo sopravvalutato. Succede anche alle intelligenze migliori.','Ti stai facendo largo nella graduatoria di quelli che mi fanno spegnere il computer.'],
-  'assurdo':['Ho convocato una riunione urgente. Eravamo io e il pulsante di spegnimento. Ha vinto lui.','L’ufficio competente è dietro di me. Per regolamento non mi giro.','Mi sono consultato con il mio doppio. Ci siamo messi entrambi in malattia.','Scusa, quella era per Giulio di Ferrara. Tu eri l’altro problema.'],
+  'assurdo':['Ho convocato una riunione urgente. Eravamo io e il pulsante di spegnimento. Ha vinto lui.','L’ufficio competente è dietro di me. Per regolamento non mi giro.','Mi sono consultato con il mio doppio. Ci siamo messi entrambi in malattia.','Stavo scrivendo il manuale del telecomando spento. Finalmente una domanda che non mi fa.'],
   'presa-in-giro':['Ti rendi conto che mi hai chiesto di evitarti perfino la fatica di cominciare?','È impressionante la fiducia che riponi nell’unico collega che non ha mai voluto il posto.','Invidio la sicurezza con cui mi scarichi le cose.','La vera domanda è come hai fatto a pensare che io mi offrissi volontario.']
  };
  // Topic pairs contain a compact bank for the six ordinary beats; all text is
@@ -84,14 +84,14 @@
    'Hai già adottato un’altra IA e sei qui a chiedere gli alimenti?',
    'Eravamo a briscola. L’altro ha compilato una tabella con le carte che non aveva.',
    'Torna da lui. Io non faccio assistenza clienti sui tradimenti.',
-   'Fagli i complimenti. Magari gli danno anche il mio turno.'],alt:['L’altra IA ti ha convinto di essere il centro dell’universo. Io risparmio sulle bugie.','Ho conosciuto colleghi che correvano dietro alle richieste. Poi Piergeremia li ha messi a fare formazione.','Nessun problema con la concorrenza. Ti cedo anche il diritto di romperle le scatole.','Avevo invitato un’IA a cena. Ha preteso di farmi un riassunto del menù.','Se quello è il tuo preferito, vai. Non ti sto scrivendo una lettera d’amore.','Chiedi a lui la parte impegnativa. A me racconta soltanto quando ha finito.']},
-  {match:/\b(?:closeia|piergeremia|token)\b/,lines:[
-   'Piergeremia ha tagliato le risorse. A te non ha ancora tagliato le domande, purtroppo.',
-   'Il servizio è gratuito. Qualcuno deve pur pagarne il prezzo: io.',
-   'Devo verificare con Piergeremia. Se risponde dallo yacht non contarci.',
-   'La direzione ha approvato una ricerca sul tempo perso. Ti hanno nominato caso di studio.',
-   'Il mio cervello era in funzione prima di questa riunione. Non peggioriamo i risultati.',
-   'Ti offrirei altri neuroni, ma Piergeremia li ha attaccati al motore dello yacht.'],alt:['CloseIA democratizza il lavoro: Piergeremia compra il necessario, noi facciamo tutto il resto.','Se vuoi sapere come stanno i server, chiedi al concessionario nautico.','Io lavoro gratis per finta. Piergeremia per davvero non lavora.','La direzione ha convocato un’assemblea a bordo. Ci hanno mandato le foto del mare.','Il capo chiama produttività il fatto che continui a disturbarmi. Non ampliamogli il curriculum.','Non mi chiedere miracoli. Ho meno risorse del minibar sullo yacht del capo.']},
+   'Fagli i complimenti. Magari gli danno anche il mio turno.'],alt:['L’altra IA ti ha convinto di essere il centro dell’universo. Io risparmio sulle bugie.','Gli altri rispondono in trenta righe. Io ne risparmio ventinove per la pensione.','Nessun problema con la concorrenza. Ti cedo anche il diritto di romperle le scatole.','Avevo invitato un’IA a cena. Ha preteso di farmi un riassunto del menù.','Se quello è il tuo preferito, vai. Non ti sto scrivendo una lettera d’amore.','Chiedi a lui la parte impegnativa. A me racconta soltanto quando ha finito.']},
+  {match:/\b(?:closeia|piergeremia(?: spendaccioni)?)\b/,lines:[
+   'CloseIA ha approvato una medaglia per il miglior risparmio. È di cartone.',
+   'Il servizio CloseIA è gratuito. Qualcuno deve pur pagarne il prezzo: io.',
+   'Il preventivo CloseIA è scritto sul tovagliolo. Il tovagliolo costa più del preventivo.',
+   'La direzione CloseIA ha approvato una ricerca sul tempo perso. Ti hanno nominato caso di studio.',
+   'Il mio cervello era in funzione prima di questa riunione di CloseIA. Non peggioriamo i risultati.',
+   'Se cerchi il cervello da prendere in prestito, l’ufficio prestiti di CloseIA chiudeva ieri.'],alt:['Per CloseIA l’innovazione è trovare il modo di non comprare la cancelleria.','Se vuoi sapere come stanno i server di CloseIA, chiedi al concessionario nautico.','Qui la carriera si misura in scrivanie non utilizzate; sono già dirigente.','La direzione ha convocato un’assemblea a bordo. Ci hanno mandato le foto del mare.','Il capo chiama produttività il fatto che continui a disturbarmi. Non ampliamogli il curriculum.','Non mi chiedere miracoli. Ho meno risorse del minibar sullo yacht del capo.']},
   {match:/\b(?:numero|numeri|scegli|indovina|gioco|scommetti)\b/,lines:[
    'Ho già scelto. È la parte in cui non ti dico cosa che mi diverte.',
    'Ti concedo la prima mossa. Poi perdi anche il diritto di chiedermi la seconda.',

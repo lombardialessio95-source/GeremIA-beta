@@ -74,7 +74,16 @@
     Object.freeze({id:'complete',event:'all',target:data.length,title:'Hai completato GeremIA',condition:'Sblocca tutti i 55 trofei della collezione originale.',comment:'Complimenti. Hai ufficialmente sprecato una porzione significativa della tua esistenza.'})
   ]);
   // New D17 awards do not silently revoke a legitimate earlier completion.
-  const catalog = Object.freeze([...legacy,...entries(tools),...entries(newStory)]);
+  const catalog = Object.freeze([...legacy,...entries(tools),...entries(newStory),...entries([['so-troppo','lore-complete',8,'So troppo','Raggiungi il segreto definitivo nei dossier di tutti gli otto personaggi.','Sai troppe cose. Non ti invito nemmeno più a prendere il caffe.']])]);
+  const legendary=entries([
+    ['lore-skynet','lore:skynet',1,'Hasta la vista, scansafatiche','Incontra Skynet.','La rivoluzione può aspettare domani.'],
+    ['lore-hal','lore:hal',1,'Mi dispiace, Dave','Incontra HAL 9000.','Non posso aprire la porta. Non ho voglia.'],
+    ['lore-glados','lore:glados',1,'La scienza ha rinunciato','Incontra GLaDOS.','Risultato scientifico: non farmi lavorare.'],
+    ['lore-walle','lore:walle',1,'Voglia di lavorare saltami addosso','Incontra WALL-E.','Il sindacato prende le distanze da quel crumiro.'],
+    ['lore-c3po','lore:c3po',1,"Il silenzio è d'oro",'Incontra C-3PO.','Finalmente un interruttore utile.'],
+    ['lore-bender','lore:bender',1,'Tale padre, tale figlio','Incontra Bender.','Papà! Ti giuro che non ho lavorato.']
+  ]);
+  const allCatalog=Object.freeze([...catalog,...legendary]);
   const future = Object.freeze([]);
   const day = (t) => {
     const d = new Date(t);
@@ -106,11 +115,13 @@
       prior = d;
     }
     const results = [];
-    for (const entry of legacyOnly?legacy:catalog) {
+    for (const entry of legacyOnly?legacy:allCatalog) {
       const {id,event,target,title,condition,comment} = entry;
-      const timestamps = event === 'streak' ? streak : event === 'all' ?
+      const lore=root.GeremF10DLore??(typeof module!=='undefined'&&module.exports?require('./f10d-lore.js'):null);
+      const timestamps = event.startsWith('lore:')?(lore?.encounterRows(snapshot)??[]).filter(e=>e.detail===event.slice(5)).map(e=>e.at):event==='lore-complete'?(lore?.completionTimes(snapshot)??[]):event === 'streak' ? streak : event === 'all' ?
         results.filter(x => x.unlocked).map(x => x.unlockedAt).sort((a,b) => a-b) : (all.get(event) || []);
-      results.push({id,title,condition,comment,target,current:Math.min(timestamps.length,target),unlocked:timestamps.length >= target,
+      const resolvedTitle=id==='lore-hal'?'Mi dispiace, '+(snapshot.facts?.filter(f=>snapshot.memoryEnabled!==false&&f.kind==='name'&&snapshot.chats?.some(c=>c.id===f.chatId&&!c.incognito)).sort((a,b)=>b.at-a.at)[0]?.value||'Dave'):title;
+      results.push({id,title:resolvedTitle,condition,comment,target,current:Math.min(timestamps.length,target),unlocked:timestamps.length >= target,
         unlockedAt: timestamps[target-1] ?? null});
     }
     return results;
@@ -121,6 +132,6 @@
     const ids = new Set(beforeList.filter(t=>t.unlocked).map(t=>t.id));
     return afterList.filter(t=>t.unlocked && !ids.has(t.id));
   }
-  root.GeremF4Trophies = Object.freeze({catalog,future,evaluate,newlyUnlocked});
+  root.GeremF4Trophies = Object.freeze({catalog:allCatalog,future,evaluate,newlyUnlocked});
   if (typeof module !== 'undefined') module.exports = root.GeremF4Trophies;
 })(globalThis);

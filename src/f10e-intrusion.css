@@ -1,0 +1,39 @@
+/* F11 intrusion: conversational layout, not a game panel. Existing DOM/ARIA hooks kept. */
+.f10e-intrusion{box-sizing:border-box;width:min(100%,36rem);max-width:100%;background:#fafcfb;border:1px solid #e1e9e5;border-radius:17px;padding:.75rem;overflow:hidden;box-shadow:0 2px 10px #273a3210;color:#263e37}
+.f10e-intrusion-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#40584f;font-size:.85rem;min-height:36px}
+.f10e-intrusion-title{display:flex;align-items:center;gap:.45rem;min-width:0}
+.f10e-intrusion-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e2f1e8;color:#358068;font-weight:800;font-size:1.06rem}
+.f10e-skip{border:1px solid #d2e6dd;background:#f0f8f4;color:#245e4b;border-radius:10px;padding:.4rem .8rem;font-size:.78rem;font-weight:650;min-height:40px;cursor:pointer;flex:none}
+.f10e-skip:focus-visible{outline:2px solid #168a71;outline-offset:3px}
+.f10e-skip[hidden],.f10e-intrusion-progress[hidden]{display:none}
+.f10e-intrusion-progress{display:block;appearance:none;width:100%;height:4px;margin:.45rem 0 0;border:0;border-radius:4px;overflow:hidden;background:#e0ede7;accent-color:#58a991}
+.f10e-intrusion-progress::-webkit-progress-bar{background:#e0ede7}
+.f10e-intrusion-progress::-webkit-progress-value{background:#58a991;border-radius:4px}
+.f10e-intrusion-progress::-moz-progress-bar{background:#58a991;border-radius:4px}
+.f10e-thread{display:grid;gap:.58rem;margin-top:.7rem;max-width:100%;min-width:0}
+.f10e-intrusion-line{display:flex;align-items:flex-start;gap:.55rem;min-width:0}
+.f10e-intrusion-avatar{display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;border-radius:50%;font-size:10px!important;font-weight:800;color:#fff;overflow:hidden;border:1px solid #0000000e;box-sizing:border-box}
+.f10e-intrusion-avatar img,.f10e-intrusion-avatar .f10d-portrait{width:100%;height:100%;display:block;min-width:0;max-width:none;padding:0;border:0;border-radius:0;object-fit:cover}
+.f10e-intrusion-avatar .f10d-portrait svg{display:block;width:100%;height:100%;object-fit:cover}
+.f10e-intrusion-line>div{background:white;border:1px solid #e0e9e4;padding:.52rem .68rem;border-radius:4px 13px 13px 13px;display:grid;min-width:0;gap:3px;overflow-wrap:anywhere;line-height:1.4;max-width:92%;box-sizing:border-box}
+.f10e-intrusion-line[data-speaker=GeremIA]>div{background:#e6f4ea;border-color:#d6e7dc}
+.f10e-intrusion-line strong{font-size:.76rem;color:var(--character-color,#365a4d);font-weight:680}
+.f10e-intrusion-line span{font-size:.86rem}
+.f10e-intrusion-time{margin-top:.1rem;color:#72837a;font-size:.65rem;text-align:right}
+.f10e-intrusion-note,.f10e-status{text-align:center;font-size:.73rem;color:#5a7267;margin:.15rem 0;line-height:1.45}
+.f10e-intrusion-note{justify-self:center;max-width:100%;overflow-wrap:anywhere;background:#ebf3ee;border-radius:20px;padding:.2rem .65rem}
+.f10e-status{margin-top:.6rem;padding-top:.45rem;border-top:1px solid #e5ece8}
+.dark .f10e-intrusion{background:#202d28;border-color:#3a5147;color:#e3f0e9;box-shadow:none}
+.dark .f10e-intrusion-top{color:#d4e5dc}
+.dark .f10e-intrusion-mark{background:#365b4b;color:#9be0c3}
+.dark .f10e-skip{background:#2a4338;color:#b1e2ca;border-color:#466b5a}
+.dark .f10e-intrusion-progress,.dark .f10e-intrusion-progress::-webkit-progress-bar{background:#344a40}
+.dark .f10e-intrusion-line>div{background:#2d3e35;border-color:#41584d}
+.dark .f10e-intrusion-line[data-speaker=GeremIA]>div{background:#31503c;border-color:#456a50}
+.dark .f10e-intrusion-line strong{color:var(--character-dark,#c1d9cb)}
+.dark .f10e-intrusion-time{color:#a5bbb0}
+.dark .f10e-intrusion-note{color:#c3d9ce;background:#30473c}
+.dark .f10e-status{color:#b6cbbf;border-top-color:#3b4e43}
+#f10e-mode-config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}#f10e-mode-config legend,#f10e-mode-config p{grid-column:1/-1}#f10e-mode-config label{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;font-size:.72rem}#f10e-mode-config input{width:3.3rem;min-width:0;padding:.3rem}
+@media(max-width:390px){.f10e-intrusion{padding:.6rem}.f10e-intrusion-avatar{flex-basis:30px;width:30px;height:30px}.f10e-intrusion-line{gap:.4rem}}
+@media(prefers-reduced-motion:reduce){.f10e-intrusion *{scroll-behavior:auto!important;transition:none!important}}

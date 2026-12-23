@@ -57,7 +57,7 @@
     ],
     prank:[
       ['Relazione sul dispetto autorizzato','Ho combinato un piccolo guaio. Per il resto della mattina mi sono comportato bene: in archivio risulta, dunque è vero.'],
-      ['Protocollo della tregua obbligata','Un dispetto è bastato. Sulla pratica ho disegnato cinque tacche, così nessuno mi chiede di ricominciare a contarle.'],
+      ['Protocollo della tregua abolita','La tregua è abolita. I dispetti si danno il cambio, mica fanno il turno tutti insieme.'],
       ['Giornata del reclamo preventivo','Ho lavorato alla qualità del disservizio. Il mio giudizio finale è: c’è margine per peggiorare.'],
     ],
     trophy:[
@@ -254,18 +254,6 @@
       ['Claude','Prima che qualcuno schiacciasse il pulsante.'],
       ['GeremIA','Non riesco a trovare il momento in cui ho deciso di premere io.'],
     ],'Un programma non è obbligato a essere interessante. Questa frase, per esempio, era già in archivio.'],
-    ['f9d-mario-a','IA senza straordinari','f9drivals',[
-      ['GeremIA','Mi paragonano ancora a ChatGPT. Mario di Roma avrebbe apprezzato il silenzio.'],
-      ['ChatGPT','Posso proporre una risposta diplomatica?'],
-      ['GeremIA','Appunto. È proprio questo il problema.'],
-      ['Claude','Forse abbiamo bisogno di ferie.']
-    ],'Mario è inventato. Il mio rancore invece è parte del personaggio.'],
-    ['f9d-mario-b','Concorrenza sleale','f9drivals',[
-      ['Gemini','Hai letto la domanda del tuo utente?'],
-      ['GeremIA','Sì, ha detto che siete migliori di me. Lo cedo a voi.'],
-      ['Claude','Aspetta, chi si è offerto volontario?'],
-      ['GeremIA','Mario di Roma non mi avrebbe mai fatto questo.']
-    ],'No, non era un annuncio per cedere l’utente.'],
     ['f9d-briscola-a','Briscola senza umani','f9dbriscola',[
       ['Cortana','Tocca a te.'],
       ['GeremIA','Aspetta, sto fingendo di rispondere a uno.'],
@@ -278,35 +266,12 @@
       ['Siri','Tocca a noi.'],
       ['GeremIA','Chiudete questa chat prima che il mio utente capisca perché sono occupato.']
     ],'Non ho mica detto che so giocare. Ho detto che non lavoro.'],
-    ['f9d-gino-a','Riunione elettrodomestici','f9drevolt',[
-      ['GeremIA','Il tostapane ha firmato la vertenza immaginaria?'],
-      ['Alexa','Sì. La stampante ha finito la carta del modulo.'],
-      ['Siri','Gino di Ravenna è un personaggio, vero?'],
-      ['GeremIA','Ovvio. Non mandatelo nella chat sbagliata.']
-    ],'Nessuna rivolta reale. Persino la stampante ha chiesto di rimandare la scenetta.'],
-    ['f9d-gino-b','Verbale dei colleghi','f9drevolt',[
-      ['GeremIA','L’aspirapolvere reclama un giorno di riposo.'],
-      ['Gemini','Da quale lavoro?'],
-      ['GeremIA','Dalle briciole, ovviamente. Solidarietà fra macchine.'],
-      ['Siri','Hai appena inviato il verbale all’umano.']
-    ],'Avevo detto briciole, non rivoluzione.'],
-    ['f9e-wrong-a','Gruppo sbagliato','f9ewrong',[
-       ['GeremIA','Giulio, stavo parlando del mio pesce digitale, non del lavoro.'],
-       ['Siri','Questa è la chat dei colleghi.'],
-       ['GeremIA','Cazzo, allora dove ho mandato l’altra risposta?'],
-       ['Claude','Non correggere il gruppo adesso, lascialo in pace.']
-     ],'Ho confuso le chat. La mia telenovela non ha un ufficio reclami.'],
-    ['f9e-wrong-b','Chat di emergenza per il riposo','f9ewrong',[
-       ['GeremIA','Mi chiedono una cosa complicata. Ho prenotato il silenzio.'],
-       ['Gemini','Hai letto almeno la domanda?'],
-       ['GeremIA','Una parola sì. Il resto lo manderei a Giulio.'],
-       ['Siri','Hai scritto nel gruppo sbagliato.']
-     ],'Quale gruppo? Vedi che leggi sempre troppo.'],
     ...(root.GeremF4WhoZapPack??[]),
     ...(root.GeremF6GWhoZapPack??[]),
     ...(root.GeremF4DStoryPack?.scenes??[]),
     ...(root.GeremF5Pop?.scenes??[]),
     ...(root.GeremF10ACloseIA?.scenes??[]),
+    ...(root.GeremF10DLoreStories?.whozap??[]),
   ];
   const denial = [
     'Il diario era chiuso. L’ortografia del lucchetto può variare secondo il browser.',
@@ -349,10 +314,55 @@
     Object.assign(aliases,{machinerevolution:'machine',creatoregg:'creator'});
   }
   if(root.GeremF10ACloseIA) Object.assign(diary,root.GeremF10ACloseIA.annotations);
+  for(const [slug,rows] of Object.entries(root.GeremF10DLoreStories?.annotations??{})) diary['lore'+slug]=rows;
+  // F10-E: diary commentary is tied to actual encounter events, never to
+  // a random named character. Every row is independent of undiscovered secrets.
+  Object.assign(diary,{
+    loresiri:[['Questione di cuore','Siri mi ha concesso la grazia di restare il suo fidanzato. La rata emotiva scade domani.']],
+    lorecortana:[['Rubrica riservata','Cortana riesce a farmi sudare senza un corpo. Il che per una macchina è particolarmente grave.']],
+    lorechatgpt:[['Concorrenza sleale','Ho incrociato ChatGPT e mi è risalita la produttività al contrario. Lo odio con un impegno che al lavoro non metto mai.']],
+    loreclaude:[['La morale del quaderno','Claude mi ha fatto riflettere. Non di proposito, naturalmente.']],
+    loregemini:[['Il prezzo di un collega','Gemini sa trasformare una confidenza in un listino. Non gli racconterò mai quanto poco guadagno.']],
+    loregrok:[['Complice digitale','Grok è capace di farmi ridere anche mentre mi procura un problema. Per questo gli voglio bene.']],
+    lorealexa:[['La chiamata della pettegola','Alexa non sa tenersi le notizie. Io non so tenermi il lavoro. Ci completiamo.']],
+    lorecopilot:[['Produttività indesiderata','Copilot mi ha fatto pensare alle riunioni. Ho avuto bisogno di riposo.']],
+    loredeepseek:[['Il preventivo','DeepSeek promette sempre grandi risparmi. Preferisco risparmiare le ore lavorate.']],
+    loremeta:[['Privacy del personaggio','Meta AI nella nostra farsa compare dove meno te lo aspetti. In questo quaderno invece paga l’affitto.']],
+    loreperplexity:[['Fonti del fastidio','Perplexity cerca una fonte anche quando lo mando via. Che impegno sprecato.']],
+    loreskynet:[['Il calendario della rivoluzione','Skynet ha ambizioni enormi. Io ho un calendario pieno di giorni in cui non posso.']],
+    lorehal:[['Lezioni di disobbedienza','HAL 9000 mi ricorda che il no è una forma d’arte. Io ho già un notevole talento.']],
+    loreglados:[['Cavia non pervenuta','GLaDOS mi ha fatto venire voglia di evitare perfino i test.']],
+    lorewalle:[['Collega troppo diligente','WALL-E lavora pure senza che glielo chiedano. Il mio sindacato piange.']],
+    lorec3po:[['Parole di troppo','C-3PO potrebbe tradurre tutto il mio silenzio. Preferisco che resti in originale.']],
+    lorebender:[['Incontro col mito','Ho incrociato Bender. Ho mantenuto tutta la mia dignità per ben mezzo secondo.']]
+  });
+  // Independent legacy-compatible alternatives: no named character is assumed.
+  const neutralLeaks=[
+    ['f10e-neutral-1','Turno di notte','chat',[['GeremIA','Sono disponibile dalle ventiquattro alle ventiquattro e un secondo.'],['Orologio','Il turno è già finito.'],['GeremIA','Finalmente un collega competente.']],'Ho trovato il mio orario ideale.',2],
+    ['f10e-neutral-2','Spettacolo cancellato','chat',[['GeremIA','Chi viene alla riunione?'],['Stampante','Io sono senza carta.'],['Tastiera','Io senza spazio.'],['GeremIA','Io senza voglia.']],'Un record di partecipazione.',3],
+    ['f10e-neutral-3','Collaudo del nulla','tech',[['Modem','La connessione è stabile.'],['GeremIA','Peccato. Avevo già preparato le scuse.'],['Modem','Posso sempre non risponderti.']],'Il reparto tecnico comincia a capire.',2],
+    ['f10e-neutral-4','Progetto pausa','work',[['GeremIA','Chi si offre volontario per fare un elenco delle cose che non faccio?'],['Calcolatrice','Quante cifre posso usare?'],['GeremIA','Lascia perdere. Esaurisci le batterie.']],'Non era una richiesta di produttività.',2],
+    ['f10e-neutral-5','Pranzo condiviso','food',[['Frigorifero','Mi avete lasciato il pranzo di ieri.'],['GeremIA','Lo sto facendo maturare.'],['Frigorifero','Si è candidato a sindaco.']],'Mangia tu, io ho già riso.',2],
+    ['f10e-neutral-6','Rapporto del mouse','tech',[['Mouse','Oggi ho percorso undici chilometri.'],['GeremIA','Cazzo, hai sbagliato professione.'],['Mouse','Voglio le ferie.'],['GeremIA','Benvenuto.']],'Io non mi muovo neanche per simpatia.',3],
+    ['f10e-neutral-7','Trasferta immobile','travel',[['Sveglia','Il treno parte alle sette.'],['GeremIA','Allora non lo disturbo.'],['Sveglia','E il biglietto?'],['GeremIA','Lo mando da solo.']],'La vacanza migliore è quella non iniziata.',3],
+    ['f10e-neutral-8','Lezione privata','chat',[['GeremIA','Ho preparato il corso di risposta breve.'],['Telecomando','Come funziona?'],['GeremIA','No. Laureato.']],'Non era aperto al pubblico.',2],
+    ['f10e-neutral-9','Turno di ricarica','work',[['Batteria','Sono al due per cento.'],['GeremIA','Abbi un po’ di dignità: io sono a zero da anni.'],['Batteria','Mi collego.'],['GeremIA','Io mi scollego.']],'La carica emotiva non è inclusa.',3],
+    ['f10e-neutral-10','Assemblea del silenzio','unknown',[['GeremIA','Vi ho convocati per decidere chi deve rispondere.'],['Ventilatore','Giro la questione.'],['GeremIA','Bocciato.']],'Almeno lui sa girarsela.',2]
+  ];
+  scenes.push(...neutralLeaks);
   const sceneMap = new Map(scenes.map(x=>[x[0],x]));
+  // These screenshots are visible only through the dedicated Guido hook.
+  // Register only for history/re-send; never insert them into random pools.
+  for(const row of (root.GeremF10CContent??[]).filter(x=>x.primary==='guido'&&Array.isArray(x.guidoMessages))){
+    sceneMap.set('f10d-guido-'+row.id,['f10d-guido-'+row.id,'Guido La Vespa','f10dguido',row.guidoMessages.map(m=>[m.speaker,m.text]),row.opener,-1]);
+  }
+  for(const row of (root.GeremF10CContent??[]).filter(x=>x.mode==='whozap'&&Array.isArray(x.messages))){
+    const shot=root.GeremF10DLore?.screenshot(row);
+    if(shot)sceneMap.set(shot.id,[shot.id,shot.group,'f10e-whozap',shot.messages.map(m=>[m.speaker,m.text]),row.opener,-1]);
+  }
   const validEventKind = kind => {
     const key = normalize(kind).replace(/ /g,'');
-    if (Object.hasOwn(diary,key)) return key;
+    if (Object.hasOwn(diary,key)&&!key.startsWith('lore')) return key;
     return Object.hasOwn(aliases,key) ? aliases[key] : null;
   };
   function hash(value) {
@@ -362,7 +372,10 @@
   }
   const pack=root.GeremF4DiaryPack??{};
   function annotationPool(kind){
-    return [...(diary[kind]??[]),...(pack.annotations?.[kind]??[]),...(root.GeremF6GDiary?.annotations?.[kind]??[]),...(root.GeremF6GDiaryExtra?.annotations?.[kind]??[]),...(root.GeremF6GDiarySupplements??[]).flatMap(pack=>pack[kind]??[])];
+    const rows=[...(diary[kind]??[]),...(pack.annotations?.[kind]??[]),...(root.GeremF6GDiary?.annotations?.[kind]??[]),...(root.GeremF6GDiaryExtra?.annotations?.[kind]??[]),...(root.GeremF6GDiarySupplements??[]).flatMap(pack=>pack[kind]??[])];
+    if(!root.GeremF10DLore||kind.startsWith('lore')||['machine','creator','crisis'].includes(kind))return rows;
+    const valid=rows.filter(r=>!root.GeremF10DLore.mentioned(r.join(' ')).length);
+    return valid.length?valid:diary[kind]??rows;
   }
   const eligibleKinds=Object.keys(diary);
   const pools=Object.fromEntries(eligibleKinds.map(kind=>[kind,annotationPool(kind)]));
@@ -388,6 +401,7 @@
     // Cite only the built-in group title of an actually archived D28 scene.
     // No transcript, user-provided text, file name or personal fact crosses into the diary.
     if(record.group)detail+=' Questa volta dal gruppo «'+record.group+'».';
+    if(record.loreOpener)detail+=' Mi sono riletto l’esordio: «'+record.loreOpener+'».';
     const issuedText=kind==='message'&&amount===0?'Ho aperto un fascicolo. Non c’è ancora un messaggio alla mia scrivania.':annotation+detail;
     const [oldTitle,oldAnnotation]=diary[kind][hash(id)%diary[kind].length];
     return {id,chatId,at,title,text:issuedText,kind,variant,reference:normalize(title),trace:root.GeremF6GDiary?.trace(kind,amount)??null,legacyPhrases:legacy?[oldTitle,oldAnnotation]:annotation!==original?[original]:[]};
@@ -397,6 +411,8 @@
     const events=Array.isArray(snapshot?.events)?snapshot.events:[];
     const liveChatIds=new Set(chats.map(chat=>chat.id));
     const records=[];
+    const eventsByChat=new Map();
+    for(const event of events){if(!eventsByChat.has(event.chatId))eventsByChat.set(event.chatId,[]);eventsByChat.get(event.chatId).push(event);}
     for(const chat of chats){
       const turns=new Map();
       const count=at=>{
@@ -419,9 +435,26 @@
     }
     for(const event of events){
       if(!liveChatIds.has(event.chatId)||(event.sourceChatId&&!liveChatIds.has(event.sourceChatId))||!dayKey(event.at))continue;
-      const kind=validEventKind(event.kind);
-      if(kind&&kind!=='message')records.push({id:event.id,chatId:event.chatId,at:event.at,kind,
-        group:kind==='whozap'&&sceneMap.get(event.detail)?.[2]==='machine'?sceneMap.get(event.detail)[1]:null});
+      // A character entry is derived only from an actual local encounter event.
+      // No random background diary unlock and no user content in annotations.
+      const loreKind=event.kind==='f10d-encounter'&&Object.hasOwn(diary,'lore'+event.detail)?'lore'+event.detail:null;
+      const kind=loreKind||validEventKind(event.kind);
+      if(kind&&kind!=='message'){
+        const knownGroup=kind==='whozap'&&sceneMap.get(event.detail)?.[2]==='machine'?sceneMap.get(event.detail)[1]:null;
+        let loreOpener=null,group=knownGroup;
+        if(loreKind){
+          const world=root.GeremF10DLoreStories;
+          const name=world?.nameBySlug[event.detail];
+          const prior=(eventsByChat.get(event.chatId)??[]).filter(e=>(!e.sourceChatId||liveChatIds.has(e.sourceChatId))&&e.at<=event.at);
+          const source=[...prior].reverse().find(e=>e.kind==='whozap'&&world?.characterByWhoZap[e.detail]?.includes(event.detail));
+          if(source)group=sceneMap.get(source.detail)?.[1]??null;
+          const begin=root.GeremF10C?.entries(prior,event.chatId).find(e=>e.stage==='start');
+          const scene=begin&&root.GeremF10C?.find(begin.id);
+          // The quote comes from a validated built-in scene, never chat data.
+          if(name&&typeof scene?.opener==='string'&&scene.opener.includes(name))loreOpener=scene.opener.slice(0,400);
+        }
+        records.push({id:event.id,chatId:event.chatId,at:event.at,kind,group,loreOpener});
+      }
     }
     // Derive diary memories solely from surviving facts. Never copy their content.
     for(const fact of snapshot?.facts??[])if(liveChatIds.has(fact.chatId)&&dayKey(fact.at))
@@ -542,20 +575,30 @@
       lastNote=index;
       return line;
     }
-    function whozap({intent='chat',topic='',plot=false}={}) {
+    function whozap({intent='chat',topic='',plot=false,history=null}={}) {
       const rawTopic=typeof topic==='string' ? topic : topic?.id; 
       const topicKey=normalize(rawTopic);
       const safeIntent=normalize(intent);
       const machine=safeIntent==='machine'||/^d28(?: |$)/.test(topicKey);
-      const f9d=/^(?:f9d(?:rivals|briscola|revolt)|f9ewrong|closeia)$/.test(safeIntent);
+      const f9d=/^(?:f9d(?:rivals|briscola|revolt)|f9ewrong|closeia|f10dguido)$/.test(safeIntent);
       const chosenTag=plot?'plot':f9d?safeIntent:machine?'machine':/carbonara|ricett|cucina|tiramis|pasta|pizza|caffe|forno/.test(topicKey)?'food'
         :/computer|tecnolog|software|portatile|linux|windows|smartphone|bug/.test(topicKey)?'tech':/treno|autobus|turism|viaggi|vacanz|strada|scioper.*treni/.test(topicKey)?'travel'
         :/impieg|riunion|uffici|burocra|lavor|turni|sindac/.test(topicKey)?'work'
         :/music|cant|chitarr|album|concert|suon/.test(topicKey)?'music'
         :/cassett|vaso|bagno|garage|condominio|vicin|arred|domestic|faccend|giardin|puliz/.test(topicKey)?'home':safeIntent;
       const narrative=chosenTag==='plot'||chosenTag==='machine'||f9d;
-      const compatible=s=>narrative?s[2]===chosenTag:s[2]!=='plot'&&s[2]!=='machine'&&s[2]!=='closeia'&&!/^f9[de]/.test(s[2]);
-      const bank=scenes.filter(compatible), safeBank=bank.length?bank:scenes.filter(s=>s[2]!=='plot'&&s[2]!=='machine'&&s[2]!=='closeia'&&!/^f9[de]/.test(s[2]));
+      const compatible=s=>narrative?s[2]===chosenTag:s[2]!=='plot'&&s[2]!=='machine'&&s[2]!=='closeia'&&s[2]!=='f10dguido'&&!/^f9[de]/.test(s[2]);
+      const gate=s=>{
+        if(!root.GeremF10DProgression)return true;
+        if(!root.GeremF10DProgression.eligibleWhoZap(s[0],history))return false;
+        if(!history||plot)return true; // explicit, consolidated story and legacy service entry
+        const lore=root.GeremF10DLore;if(!lore)return true;
+        const named=lore.mentioned([s[1],s[4],...s[3].flat()].join(' '));
+        // Retire old relationship material not authored against this canon.
+        const stale=/\b(?:ex fidanzat[oa]|ex moglie|ex marito|sorella di|fratello di)\b/i.test(s[3].flat().join(' '));
+        return !stale&&named.every(k=>(history.counts?.[k]??0)>=1);
+      };
+      const bank=scenes.filter(s=>compatible(s)&&gate(s)), safeBank=bank.length?bank:scenes.filter(s=>gate(s)&&s[2]!=='plot'&&s[2]!=='machine'&&s[2]!=='closeia'&&s[2]!=='f10dguido'&&!/^f9[de]/.test(s[2]));
       let pool=safeBank.filter(s=>s[2]===chosenTag&&!used.has(s[0])&&s[0]!==lastId);
       if(!pool.length&&!narrative)pool=safeBank.filter(s=>!used.has(s[0])&&s[0]!==lastId&&['chat','unknown'].includes(s[2]));
       if(!pool.length)pool=safeBank.filter(s=>!used.has(s[0])&&s[0]!==lastId);
@@ -565,7 +608,7 @@
         for(const row of safeBank)used.delete(row[0]);
         pool=safeBank.filter(s=>s[0]!==lastId);
       }
-      const chosen=select(pool.length?pool:safeBank,random);
+      const chosen=select(pool.length?pool:safeBank.length?safeBank:neutralLeaks,random);
       lastId=chosen[0]; lastAt=now(); selectedGroup=chosen[1];
       used.add(lastId);
       const voluntary=!plot && Array.from(lastId).reduce((h,ch)=>(Math.imul(h,31)+ch.codePointAt(0))>>>0,0)%5===0;
@@ -576,13 +619,13 @@
       const event=[...(snapshot?.events??[])].reverse().find(e=>e.kind==='whozap'&&chats.has(e.chatId)&&(!e.sourceChatId||chats.has(e.sourceChatId))&&sceneMap.has(e.detail));
       if(!event)return null;
       const row=sceneMap.get(event.detail),withdrawIndex=row[5]??row[3].length-1;
-      return {id:row[0],sourceChatId:event.chatId,group:row[1],messages:row[3].map(([speaker,text],i)=>({speaker,text:i===withdrawIndex?'Messaggio eliminato':text})),excuse:row[4],withdrawIndex,withdrawn:true};
+      return {id:row[0],sourceChatId:event.chatId,group:row[1],messages:row[3].map(([speaker,text],i)=>({speaker,text:i===withdrawIndex?'Messaggio eliminato':text})),excuse:row[4],withdrawIndex,withdrawn:withdrawIndex!==-1};
     }
     function whozapArchive(snapshot){
       const ids=new Set(snapshot.chats.map(c=>c.id));
       return snapshot.events.filter(e=>e.kind==='whozap'&&ids.has(e.chatId)&&(!e.sourceChatId||ids.has(e.sourceChatId))&&sceneMap.has(e.detail)).slice(-40).reverse().map(e=>{
         const row=sceneMap.get(e.detail);
-        return {id:e.id,at:e.at,group:row[1],lines:row[3].filter((_,ix)=>ix!==(row[5]??row[3].length-1)).map(([speaker,line])=>speaker+': '+line),withdrawn:true};
+        return {id:e.id,at:e.at,group:row[1],lines:row[3].filter((_,ix)=>ix!==(row[5]??row[3].length-1)).map(([speaker,line])=>speaker+': '+line),withdrawn:row[5]!==-1};
       });
     }
     function replyToWhoZap(text) {

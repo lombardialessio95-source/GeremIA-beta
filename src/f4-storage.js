@@ -16,19 +16,25 @@
     'reply-search':[], 'reply-creative':[], 'reply-history':[], 'reply-location':[], 'incognito-consent':[],
     rename:[], search:[], restore:[], echo:[], memory:[],
     'tool-sketch':[], 'tool-attachment':[], 'tool-voice':[], 'tool-regenerate':[],
-    'machine-revolution':[], 'creator-egg':[], 'closeia-quota':[], 'closeia-online':[], 'closeia-lore':[],
+    'f10d-scene-used':[], 'f10d-secret':Object.keys(root.GeremF10DLore?.names??(typeof module!=='undefined'&&module.exports?require('./f10d-lore.js').names:{piergeremia:1,pablo:1,mario:1,franco:1,rosa:1,gino:1,giulio:1,guido:1})).flatMap(k=>[k+':5',k+':10']), 'f10d-encounter':Object.keys(root.GeremF10DLore?.names??(typeof module!=='undefined'&&module.exports?require('./f10d-lore.js').names:{piergeremia:1,pablo:1,mario:1,franco:1,rosa:1,gino:1,giulio:1,guido:1})), 'f10c-turn':[], 'machine-revolution':[], 'creator-egg':[], 'closeia-quota':[], 'closeia-online':[], 'closeia-lore':[],
     absence:[], use:[],
     prank:['verification','send','rewrite','erase','thinking','ignore','dislike','model','mute','overheat'],
     whozap:['ticket','agenda','station','menu','fax','manual','charge','stamp','letter', 'poet', 'trip', 'work', 'pan', 'pie', 'songs', 'minute', 'question', 'past', 'bug', 'model', 'laurel', 'unsaid', 'bauble', 'waste', 'typo', 'shadow', 'blueprint', 'chatgpt', 'siri', 'gemini', 'copilot', 'alexa', 'claude', 'grok', 'deepseek'],
     'whozap-delete':[],
     program:['mini','micro','nano','pico','femto']
   };
-  const WHOZAP_EXTRA_IDS=new Set([...(root.GeremF4WhoZapPack??[]),...(root.GeremF6GWhoZapPack??[]),...(root.GeremF4DStoryPack?.scenes??[]),...(root.GeremF10ACloseIA?.scenes??[])].map(row=>row[0]));
+  const WHOZAP_EXTRA_IDS=new Set([...(root.GeremF4WhoZapPack??[]),...(root.GeremF6GWhoZapPack??[]),...(root.GeremF4DStoryPack?.scenes??[]),...(root.GeremF10ACloseIA?.scenes??[]),...(root.GeremF10DLoreStories?.whozap??[])].map(row=>row[0]));
+  for(let i=351;i<=400;i++)WHOZAP_EXTRA_IDS.add('f10d-guido-d'+i);
+  for(let i=1;i<=10;i++)WHOZAP_EXTRA_IDS.add('f10e-neutral-'+i);
+  for(let i=1;i<=560;i++)WHOZAP_EXTRA_IDS.add('f10e-wz-e'+String(i).padStart(3,'0'));
+  for(const id of ['f9d-briscola-a','f9d-briscola-b','f9d-mario-a','f9d-mario-b','f9d-gino-a','f9d-gino-b','f9e-wrong-a','f9e-wrong-b','f10a-ram','f10a-yacht','f10a-produt','f10a-contratto'])WHOZAP_EXTRA_IDS.add(id);
   const InlineArt = ()=>root.GeremF6HArt || (typeof module!=='undefined' && module.exports ? require('./f6h-inline-art.js') : null);
-  const MESSAGE_KINDS = new Set(['message','ghost','program','reboot','whozap','whozap-delete','diary','system','review','regenerated','story-f4d','art-inline']);
+  const MESSAGE_KINDS = new Set(['message','ghost','program','reboot','whozap','whozap-delete','diary','system','review','regenerated','story-f4d','art-inline','f10d-guido','f10e-intrusion','f10e-whozap']);
   const eventDetailValid = (kind,detail) =>
     Object.prototype.hasOwnProperty.call(EVENT_DETAILS,kind) &&
-    (detail === null || EVENT_DETAILS[kind].includes(detail) || kind==='whozap'&&WHOZAP_EXTRA_IDS.has(detail) ||
+    (detail === null && !['f10d-encounter','f10d-secret','f10d-scene-used'].includes(kind) || EVENT_DETAILS[kind].includes(detail) || kind==='whozap'&&WHOZAP_EXTRA_IDS.has(detail) ||
+      kind==='f10d-scene-used'&&typeof detail==='string'&&/^[abcdeh]\d{3}$/.test(detail) ||
+      kind==='f10c-turn'&&typeof detail==='string'&&/^([1-5])\|(ordinary|scene)\|(none|[abcdeh]\d{3})\|(normal|start|step|end|stop|skip|recall)\|(none|curiosity|surprise|disbelief|amusement|accusation|report|complicity|explanation|indifference|contradiction|shift|repeat|provocation|refusal|unknown|protected)\|(local|online|fallback)\|[01]\|[01]\|\d{1,8}\|\d{1,8}\|[01]$/.test(detail) ||
       (['absence','settings','use'].includes(kind) && Number.isSafeInteger(detail) && detail>=0 && detail<=100000));
   const SAFE_PREFERENCES = new Set([
     'il caffe','il te','la pizza','la carbonara','il tiramisu','la pasta','il gelato','la cioccolata',
@@ -59,6 +65,7 @@
   const initial = () => ({version: VERSION, seq: 0, activeId: null, memoryEnabled: true, chats: [], facts: [], events: [], progress: {}});
   const validIdentifier = x => typeof x === 'string' && /^[cfe][1-9]\d{0,14}$/.test(x);
   const validTitle = x => typeof x === 'string' && x.length > 0 && x.length <= 100 && !/[\u0000-\u001f]/.test(x);
+  const isGuidoId=id=>typeof id==='string'&&/^d(?:35[1-9]|3[6-9]\d|400)$/.test(id);
   const isMessage = m => isObj(m) && ['user','assistant','system'].includes(m.role) &&
     typeof m.text === 'string' && m.text.length <= 65000 && isDate(m.at) && typeof m.synthetic === 'boolean' &&
     (m.conversationalReply===undefined || m.role==='assistant' && typeof m.conversationalReply==='boolean') &&
@@ -66,6 +73,7 @@
     (m.f8Thread===undefined || m.role==='assistant' && m.conversationalReply===true && m.sourceChatId===null && typeof m.f8Thread==='boolean') &&
     (m.activeReply===undefined || m.role==='assistant' && m.conversationalReply===true && m.sourceChatId===null && typeof m.activeReply==='string' && m.activeReply.length<=65000) &&
     (m.kind==='art-inline'?m.role==='assistant'&&m.sourceChatId===null&&Boolean(InlineArt()?.valid(m.art)):m.art===undefined) &&
+    (m.kind==='f10d-guido'?m.role==='assistant'&&isGuidoId(m.loreSceneId):['f10e-intrusion','f10e-whozap'].includes(m.kind)?m.role==='assistant'&&/^e\d{3}$/.test(m.loreSceneId)&&Number(m.loreSceneId.slice(1))>=1&&Number(m.loreSceneId.slice(1))<=560:m.loreSceneId===undefined) &&
     MESSAGE_KINDS.has(m.kind) && (m.remembered===undefined || m.role==='user' && typeof m.remembered==='boolean' && (!m.remembered || !m.synthetic)) && (m.sourceChatId===null || validIdentifier(m.sourceChatId));
   const validValue = (x, depth = 0) => {
     if (depth > 4) return false;
@@ -320,13 +328,14 @@
       s.events.push(e);
       return e.id;
     };
-    function addMessage(s,c,{role,text,synthetic=false,kind='message',sourceChatId=null,event,conversationalReply,activeReply,art,f8Thread,f8DisputePause},at) {
+    function addMessage(s,c,{role,text,synthetic=false,kind='message',sourceChatId=null,event,conversationalReply,activeReply,art,f8Thread,f8DisputePause,loreSceneId},at) {
       const message = {role,text,at,synthetic,kind,sourceChatId};
       if(conversationalReply!==undefined)message.conversationalReply=conversationalReply;
       if(activeReply!==undefined)message.activeReply=activeReply;
       if(f8Thread!==undefined)message.f8Thread=f8Thread;
       if(f8DisputePause!==undefined)message.f8DisputePause=f8DisputePause;
       if(art!==undefined)message.art=art;
+      if(loreSceneId!==undefined)message.loreSceneId=loreSceneId;
       if (role==='user'&&!synthetic&&s.memoryEnabled) message.remembered=true;
       if (!isMessage(message)) throw error('input');
       if(archive)c.messages=[...c.messages,message];else c.messages.push(message);
