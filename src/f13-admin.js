@@ -69,69 +69,17 @@
     return d;
   }
   function clearSecretOnHidden(){if(document.hidden||panel?.closest('#settings-popup')?.classList.contains('hidden')){closeCode();if(panel?.open)panel.open=false;}}
-  async function copySecret(){
-    if(!code)return;
-    try{await navigator.clipboard.writeText(code);status('Codice copiato. Condividilo solo con la persona invitata.');closeCode();}
-    catch{status('Copia non disponibile: seleziona manualmente il codice, poi nascondilo.');}
-  }
-  function showCode(result){
-    const v=result.activation_code||result.code||result.invite?.activation_code||result.invite?.code;
-    if(typeof v!=='string'||!v){status('Operazione completata. Il codice non è stato restituito.');return;}
-    closeCode();code=v;
-    secret.append(el('strong','Codice di attivazione · mostrato solo ora'),el('p','Condividilo privatamente. Non sarà recuperabile da questo pannello.'),el('code',v,'f13-secret-value'));const expiry=new Date(result.code_expires_at||NaN);if(Number.isFinite(expiry.getTime()))secret.append(el('p','Scade: '+expiry.toLocaleString('it-IT')));secret.append(button('Copia e nascondi',copySecret),button('Nascondi codice',closeCode));
-  }
-  function inviteList(data,d){
-    const records=Array.isArray(data.invites)?data.invites:[], userRows=Array.isArray(d?.users)?d.users:[];
-    invites.replaceChildren();
-    const sec=section('Gestione inviti');
-    sec.append(el('p','I codici non sono elencati dopo la creazione. Puoi sostituire un invito e revocare le sessioni senza leggere alcuna conversazione.','f13-muted'));
-    const form=el('form',null,'f13-invite-form'),lab=el('label','Soprannome amministrativo');const inp=el('input');inp.type='text';inp.autocomplete='off';inp.maxLength=48;inp.required=true;lab.append(inp);const create=el('button','Genera nuovo invito','f13-action f13-primary');create.type='submit';form.append(lab,create);
-    form.addEventListener('submit',async e=>{e.preventDefault();const nick=inp.value.trim();if(nick)await mutate('/admin/invites',{nickname:nick},true);});sec.append(form);
-    const counts=new Map(userRows.map(u=>[String(u.id),u]));
-    const usable=records.filter(r=>!r.revoked&&r.active!==false&&!r.revoked_at&&r.status!=='revoked');
-    const totals=el('div',null,'f13-grid');totals.append(card('Inviti autorizzati',number(usable.length),'Non revocati, incluso amministratore se presente'),card('Dispositivi attivi',number(usable.reduce((a,r)=>a+(n(r.active_sessions)||0),0))));sec.append(totals);
-    if(!records.length)sec.append(el('p','Nessun invito elencato.'));
-    for(const item of records){
-      const id=item.id, name=String(item.nickname||'Invitato'), u=counts.get(String(item.user_id||id))||counts.get(String(id));
-      const row=el('article',null,'f13-invite'),head=el('h4',name);
-      const weekly=history.slice(0,7).map(day=>Array.isArray(day.users)?day.users.find(r=>String(r.id)===String(item.user_id||id)):null).filter(Boolean);
-      const revoked=item.revoked===true||item.active===false||item.status==='revoked'||Boolean(item.revoked_at);
-      const active=revoked?'Revocato':item.code_pending?'Codice in attesa':item.active_sessions>0?'Attivato':'Nessuna sessione attiva';
-      row.append(head,el('small',active+' · '+number(item.active_sessions)+' sessioni · '+number(u?.used??item.used_neurons)+' neuroni oggi · '+number(u?.requests)+' richieste'));
-      if(u)row.append(el('small','Token '+number(u.input_tokens)+' / '+number(u.output_tokens)+' · '+number(u.success)+' riuscite / '+number(u.failed)+' fallite'));
-      if(weekly.length)row.append(el('small','Sette giorni: '+number(weekly.reduce((a,r)=>a+(n(r.used)||0),0))+' neuroni · '+number(weekly.reduce((a,r)=>a+(n(r.requests)||0),0))+' richieste'));
-      const actions=el('div',null,'f13-actions');
-      if(id!=null&&item.role!=='owner'){actions.append(button('Sostituisci',()=>ask(row,revoked?'Riattivare l’invito di '+name+' con un nuovo codice?':'Sostituire il codice di '+name+'? Le credenziali precedenti verranno revocate.',()=>mutate('/admin/invites/replace',{id},true))));if(!revoked)actions.append(button('Revoca invito',()=>ask(row,'Revocare l’accesso di '+name+'?',()=>mutate('/admin/invites/revoke',{id}))));}
-      row.append(actions);
-      if(item.role!=='owner'&&!revoked&&id!=null&&Number(item.active_sessions)>0){
-        const sl=el('div',null,'f13-session');sl.append(el('span',number(item.active_sessions)+(Number(item.active_sessions)===1?' sessione attiva':' sessioni attive')),button('Revoca sessione',()=>ask(row,'Revocare l’accesso dal dispositivo attuale?',()=>mutate('/admin/sessions/revoke',{id}))));
-        row.append(sl);
-      }
-      sec.append(row);
-    }
-    invites.append(sec);
-  }
-  function ask(row,text,action){
-    closeCode();for(const old of container.querySelectorAll('.f13-confirm'))old.remove();
-    const p=el('div',null,'f13-confirm');p.append(el('p',text),button('Conferma',async()=>{p.remove();await action();},'f13-action f13-primary'),button('Annulla',()=>p.remove()));row.append(p);
-  }
   function apiError(e,g){if(!good(g))return;if(e?.status===401||e?.status===403){setAccess(null);return;}status('Connessione non disponibile o operazione non completata. Verifica prima di riprovare.');}
   async function load({keepCode=false}={}){
     if(!access||busy||!panel.open)return;const g=generation,request=access.request;busy=true;if(!keepCode)closeCode();status('Aggiornamento…');
-    try{const [stats,records]=await Promise.all([request('/admin/stats'),request('/admin/invites')]);if(!good(g))return;const d=renderStats(stats||{});inviteList(records||{},d);status('Dati aggiornati.');}
-    catch(e){apiError(e,g);}
-    finally{if(g===generation)busy=false;}
-  }
-  async function mutate(path,body,show=false){
-    if(!access||busy||!panel.open)return;const g=generation,request=access.request;busy=true;closeCode();status('Operazione in corso…');
-    try{const result=await request(path,{method:'POST',body});if(!good(g))return;if(show)showCode(result||{});else status('Operazione completata.');busy=false;await load({keepCode:show});}
+    try{const stats=await request('/admin/stats');if(!good(g))return;renderStats(stats||{});status('Dati aggiornati.');}
     catch(e){apiError(e,g);}
     finally{if(g===generation)busy=false;}
   }
   function mount(){
     panel=document.getElementById('f13-admin');if(!panel)return;
     container=panel.querySelector('[data-f13-admin-content]');if(!container)return;
-    container.append(el('p','Area riservata alla dirigenza. Solo misure aggregate e accessi: nessun testo delle conversazioni.','f13-muted'));
+    container.append(el('p','Area riservata alla dirigenza. Accesso pubblico per gli utenti; area amministrativa protetta. Solo misure aggregate, nessun testo delle conversazioni.','f13-muted'));
     container.append(button('Aggiorna dati',()=>load()),notice=el('p',null,'f13-status'));
     notice.setAttribute('role','status');container.append(secret=el('div',null,'f13-secret'),output=el('div'),invites=el('div'));
     panel.hidden=!access;

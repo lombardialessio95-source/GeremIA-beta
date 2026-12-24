@@ -69,8 +69,10 @@
   const validIdentifier = x => typeof x === 'string' && /^[cfe][1-9]\d{0,14}$/.test(x);
   const validTitle = x => typeof x === 'string' && x.length > 0 && x.length <= 100 && !/[\u0000-\u001f]/.test(x);
   const isGuidoId=id=>typeof id==='string'&&/^d(?:35[1-9]|3[6-9]\d|400)$/.test(id);
+  const diagnosticsValid=d=>isObj(d)&&['gemma','local','scene','tool','emergency','fallback','unknown'].includes(d.source)&&Object.keys(d).every(k=>['source','ms','tokens','neurons','estimated'].includes(k))&&(d.ms===undefined||Number.isSafeInteger(d.ms)&&d.ms>=0&&d.ms<=180000)&&(d.tokens===undefined||Number.isSafeInteger(d.tokens)&&d.tokens>=0&&d.tokens<=20000000)&&(d.neurons===undefined||Number.isFinite(d.neurons)&&d.neurons>=0&&d.neurons<=10000)&&(d.estimated===undefined||typeof d.estimated==='boolean');
   const isMessage = m => isObj(m) && ['user','assistant','system'].includes(m.role) &&
     typeof m.text === 'string' && m.text.length <= 65000 && isDate(m.at) && typeof m.synthetic === 'boolean' &&
+    (m.diagnostic===undefined || m.role==='assistant' && diagnosticsValid(m.diagnostic)) &&
     (m.conversationalReply===undefined || m.role==='assistant' && typeof m.conversationalReply==='boolean') &&
     (m.f8DisputePause===undefined || m.role==='assistant' && m.f8Thread===true && [15,30].includes(m.f8DisputePause)) &&
     (m.f8Thread===undefined || m.role==='assistant' && m.conversationalReply===true && m.sourceChatId===null && typeof m.f8Thread==='boolean') &&
@@ -348,7 +350,7 @@
       s.events.push(e);
       return e.id;
     };
-    function addMessage(s,c,{role,text,synthetic=false,kind='message',sourceChatId=null,event,conversationalReply,activeReply,art,f8Thread,f8DisputePause,loreSceneId},at) {
+    function addMessage(s,c,{role,text,synthetic=false,kind='message',sourceChatId=null,event,conversationalReply,activeReply,art,f8Thread,f8DisputePause,loreSceneId,diagnostic},at) {
       const message = {role,text,at,synthetic,kind,sourceChatId};
       if(conversationalReply!==undefined)message.conversationalReply=conversationalReply;
       if(activeReply!==undefined)message.activeReply=activeReply;
@@ -356,6 +358,7 @@
       if(f8DisputePause!==undefined)message.f8DisputePause=f8DisputePause;
       if(art!==undefined)message.art=art;
       if(loreSceneId!==undefined)message.loreSceneId=loreSceneId;
+      if(diagnostic!==undefined)message.diagnostic=clone(diagnostic);
       if (role==='user'&&!synthetic&&s.memoryEnabled) message.remembered=true;
       if (!isMessage(message)) throw error('input');
       if(archive)c.messages=[...c.messages,message];else c.messages.push(message);
@@ -654,7 +657,7 @@
              s.events.some(e=>e.chatId===id&&e.kind==='f14-closed'))return false;
           if(tool==='attachment'&&attachmentLabel)addMessage(s,c,{role:'user',text:attachmentLabel,kind:'technical'},at);
           const trophy=tool==='attachment'?'tool-attachment':tool==='voice'?'tool-voice':null;
-          addMessage(s,c,{role:'assistant',text,kind:'f14-result',conversationalReply:false,event:trophy?{kind:trophy}:undefined},at);
+          addMessage(s,c,{role:'assistant',text,kind:'f14-result',conversationalReply:false,diagnostic:{source:'tool'},event:trophy?{kind:trophy}:undefined},at);
           addEvent(s,c,'f14-closed',tool,at);
           return true;
         });

@@ -169,7 +169,7 @@
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </div>
       </div>
-      <span id="geremia-build-badge" class="pwa-build-badge" hidden>F14</span>
+      <span id="geremia-build-badge" class="pwa-build-badge" hidden>F14-B</span>
       <div class="f11-header-right">
         <button type="button" class="f11-icon-button" id="f11-new-chat" aria-label="Nuova conversazione" title="Nuova conversazione"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M20 3l1 1a1.5 1.5 0 0 1 0 2L12 15l-4 1 1-4 9-9a1.5 1.5 0 0 1 2 0z"/></svg></button>
         <details id="f11-more" class="f11-more">
@@ -181,6 +181,7 @@
           </div>
         </details>
       </div>
+      <button type="button" class="f14b-engine-status" id="f14b-engine-status" data-state="red" aria-live="polite">Ignoranza Artificiale</button>
     </header>
 
     <!-- AREA CHAT MESSAGGI -->
@@ -230,6 +231,13 @@
 
   </div>
 
+  <dialog id="f14b-consent-prompt" aria-labelledby="f14b-consent-title">
+    <h2 id="f14b-consent-title">Attiva G.E.M.M.A.™?</h2>
+    <p>GeremIA può usare gratuitamente Gemma 4 26B tramite Cloudflare. Il testo delle richieste online e il contesto minimo pertinente vengono trasmessi al servizio. Evita dati personali e segreti. Le funzioni locali restano disponibili e la modalità anonima rimane offline.</p>
+    <p>Puoi rifiutare o cambiare scelta in qualsiasi momento nelle impostazioni.</p>
+    <div class="f14b-consent-actions"><button type="button" id="f14b-consent-decline" class="f4-btn">Solo modalità locale</button><button type="button" id="f14b-consent-accept" class="f4-btn">Acconsento e attivo</button></div>
+  </dialog>
+
   <!-- ==================== POP-UP LABIRINTO IMPOSTAZIONI ==================== -->
   <div id="settings-popup" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[99998] flex items-center justify-center p-4">
     <div class="f10-settings-card bg-white dark:bg-geminiCard rounded-3xl border border-gray-300 dark:border-geminiBorder w-full relative shadow-2xl">
@@ -257,26 +265,26 @@
       </div>
 
       <details id="f10-online-settings">
-        <summary>G.E.M.M.A.™ e accesso aziendale</summary>
-        <p><strong>Ignoranza Artificiale</strong>: pubblica, gratuita, offline, senza codice. Tutti gli strumenti locali restano disponibili.</p>
-        <p><strong>G.E.M.M.A.™</strong>: General Experimental Megabrain Management Algorithm. Modello reale Gemma 4 26B tramite Cloudflare Workers AI, facoltativo.</p>
-        <p>Con il tuo consenso, il testo inviato, massimo quattro scambi online precedenti e l'eventuale contesto pertinente raggiungono il Worker e Cloudflare. Non inviare dati personali, segreti o credenziali. Memoria completa, diario, archivio e strumenti restano locali; modalità anonima sempre offline.</p>
+        <summary>G.E.M.M.A.™ e privacy</summary>
+        <p>G.E.M.M.A.™ è gratuita e, se autorizzata, si collega automaticamente. Ignoranza Artificiale e gli strumenti locali funzionano anche senza connessione.</p>
+        <p>Modello reale Gemma 4 26B tramite Cloudflare Workers AI. Solo con il tuo consenso, il testo inviato, fino a quattro scambi pertinenti e l’eventuale contesto minimo necessario raggiungono il Worker e Cloudflare. Non inviare dati personali, segreti o credenziali. Memoria completa, diario, archivio e strumenti restano locali; modalità anonima sempre offline.</p>
         <div class="f10-online-fields">
-          <label>Indirizzo Worker (configurazione di sviluppo)<input id="f10-url" type="url" autocomplete="off" spellcheck="false" placeholder="Indirizzo del servizio"></label>
-          <label>Codice di autorizzazione rilasciato dalla dirigenza CloseIA <input id="f10-invite" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-          <label>Modello reale <select id="f10-model"><option value="cf-gemma4">Gemma 4 26B (Cloudflare)</option></select></label>
-          <label class="f10-check-line"><input id="f10-consent" type="checkbox"> Acconsento alla trasmissione per la modalità online.</label>
-          <label class="f10-check-line"><input id="f10-remember" type="checkbox" aria-describedby="f10-remember-help"> Ricorda l’accesso in questo browser (facoltativo).</label>
-          <p id="f10-remember-help">Dopo l’attivazione, il codice monouso viene scambiato con una sessione revocabile, conservata cifrata se lo desideri. Nessun accesso entra nei backup. Evita dispositivi condivisi.</p>
-          <div class="f10-online-actions">
-            <button id="f10-enable" class="f4-btn" type="button">ATTIVA G.E.M.M.A.™</button>
-            <button id="f10-disable" class="f4-btn" type="button">Ignoranza Artificiale</button>
-            <button id="f10-check" class="f4-btn" type="button">Verifica quota condivisa</button>
-            <button id="f10-forget" class="f4-btn" type="button">Revoca e dimentica accesso</button>
+          <label class="f10-check-line"><input id="f10-consent" type="checkbox"> Consento la trasmissione per la modalità online.</label>
+          <small id="f10-online-status" role="status" aria-live="polite">Ignoranza Artificiale</small>
+          <div class="f10-online-actions"><button id="f10-check" class="f4-btn" type="button">Verifica collegamento</button></div>
+          <p>La quota gratuita è condivisa: nessuna priorità, nessun acquisto e nessuna quota personale. Il ritorno online è automatico.</p>
+          <label class="f10-check-line"><input id="f14b-diagnostics" type="checkbox"> Mostra la diagnostica delle risposte.</label>
+          <div class="f14b-diagnostics-fields"><div id="f14b-diagnostic-status" class="f14b-diagnostic-status" role="status" hidden></div>
+            <dl><dt>Quota condivisa</dt><dd id="f14b-quota">Non verificata</dd><dt>Ultimo consumo</dt><dd id="f14b-last-consumption">Non disponibile</dd><dt>Tempo chiamata</dt><dd id="f14b-last-latency">—</dd><dt>Ultimo errore</dt><dd id="f14b-last-error">Nessuno</dd></dl>
           </div>
-          <small id="f10-online-status" role="status" aria-live="polite">Offline · Ignoranza Artificiale</small>
-          <p id="f10-role" role="status">Nessun accesso verificato.</p>
-          <p>Gli invitati e il proprietario condividono la stessa quota gratuita giornaliera di 10.000 neuroni. Nessun limite individuale, nessuna priorità, nessun acquisto. A esaurimento si passa al motore locale; il rinnovo avviene automaticamente quando torna disponibile la quota.</p>
+          <details id="f14b-admin-login">
+            <summary>Area riservata alla dirigenza</summary>
+            <p>Solo il proprietario può amministrare il servizio. Non conferisce vantaggi di consumo.</p>
+            <label>Codice amministratore <input id="f10-owner-code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+            <label class="f10-check-line"><input id="f10-remember" type="checkbox"> Ricorda l’accesso amministrativo su questo dispositivo.</label>
+            <div class="f10-online-actions"><button id="f10-owner-login" class="f4-btn" type="button">Accedi come amministratore</button><button id="f10-forget" class="f4-btn" type="button">Esci dall’area riservata</button></div>
+            <p id="f10-role" role="status">Accesso amministrativo non verificato.</p><p id="f10-remember-help" role="status"></p>
+          </details>
         </div>
       </details>
       <details id="f13-admin" hidden>
@@ -300,7 +308,7 @@
         <p>Nessun testo raccolto separatamente; l'esportazione recupera solo i messaggi contrassegnati delle chat ancora salvate. Non esportare informazioni personali o riservate.</p>
         <button id="f10c-export" type="button" class="f4-btn">Esporta statistiche e casi autorizzati</button>
       </details>
-      <p class="f4-row" id="geremia-release">Versione: F14</p>
+      <p class="f4-row" id="geremia-release">Versione: F14-B</p>
       <p class="f4-row">Allegati: il file resta sul dispositivo. Vengono mostrati solo i metadati; il nome non rimane nello storico. Voce avanzata: il microfono, solo dopo consenso, rileva il livello sonoro senza registrare, trascrivere o inviare audio. Pensiero avanzato: dialoghi comici predefiniti locali.</p>
       <section data-pwa-settings aria-label="Aggiornamenti PWA" class="f4-row"></section>
       <div id="f4-settings-secrets" class="f4-row"></div>
@@ -1121,7 +1129,22 @@
       scrollToBottom();
     }
 
+    const f14bSources=Object.freeze({gemma:'G.E.M.M.A.',local:'Ignoranza Artificiale',scene:'Scenetta locale',tool:'Strumento locale',emergency:'Risposta di emergenza',fallback:'Ripiego per errore del servizio',unknown:'Provenienza non registrata'});
+    function f14bDefaultSource(opts={}){
+      if(opts.diagnostic)return opts.diagnostic;
+      if(opts.replay)return {source:['f14-result','art-inline','program','regenerated'].includes(opts.tag)?'tool':['f10d-guido','f10e-intrusion','f10e-whozap','whozap','whozap-delete'].includes(opts.tag)?'scene':'unknown'};
+      return {source:['f14-result','art-inline','program','regenerated'].includes(opts.tag)?'tool':['f10d-guido','f10e-intrusion','f10e-whozap','whozap','whozap-delete','story-f4d'].includes(opts.tag)?'scene':'local'};
+    }
+    function f14bLabel(node,diagnostic){
+      const label=document.createElement('small');label.className='f14b-reply-diagnostic';label.dataset.source=diagnostic.source;
+      const parts=[f14bSources[diagnostic.source]??f14bSources.unknown];
+      if(Number.isFinite(diagnostic.ms))parts.push((diagnostic.ms/1000).toLocaleString('it-IT',{maximumFractionDigits:2})+' s');
+      if(Number.isFinite(diagnostic.tokens))parts.push(diagnostic.tokens+' token riportati');
+      if(Number.isFinite(diagnostic.neurons))parts.push(diagnostic.neurons.toLocaleString('it-IT',{maximumFractionDigits:2})+' neuroni '+(diagnostic.estimated?'stimati':Number.isFinite(diagnostic.tokens)?'da token riportati':'contabilizzati dal Worker'));
+      label.textContent=parts.join(' · ');(node.querySelector('.g-message-body')||node).append(label);
+    }
     function addBotMessage(text, isGhosting = false, opts = {}) {
+      opts={...opts,diagnostic:f14bDefaultSource(opts)};
       const followBottom=chatBox.scrollHeight-chatBox.clientHeight-chatBox.scrollTop<52;
       if (!opts.replay) botReveals?.finish();
       if (!opts.replay && !opts.volatile) saveBot(text,isGhosting,opts);
@@ -1170,6 +1193,7 @@
         if(copy&&copy.textContent==='Copia'){copy.classList.add('f11-copy');copy.setAttribute('aria-label','Copia');copy.title='Copia risposta';copy.innerHTML='<svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="12" height="13" rx="2"/><path d="M15 7V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2"/></svg>';feedback.prepend(copy);}
         if(feedback?.querySelector('.f5c-message-actions')?.children.length===0)feedback.querySelector('.f5c-message-tools')?.remove();
       }
+      f14bLabel(msgDiv,opts.diagnostic);
       chatBox.appendChild(msgDiv);
       if(opts.historyHint&&!opts.replay){
         const search=document.createElement('button');search.type='button';search.className='f4-btn';search.textContent='Apri lo storico';
@@ -1790,7 +1814,7 @@
         showRegenerated:async(text,id)=>{
           if(currentChat()?.id!==id||regiaFor()?.toolClosed)return false;
           try{
-            f4db.appendMessage(id,{role:'assistant',text,kind:'regenerated',conversationalReply:false,event:{kind:'tool-regenerate'}});
+            f4db.appendMessage(id,{role:'assistant',text,kind:'regenerated',conversationalReply:false,diagnostic:{source:'tool'},event:{kind:'tool-regenerate'}});
             await f4archive?.flush();
             if(currentChat()?.id!==id)return false;
             addBotMessage(text,false,{id,tag:'regenerated',volatile:true});notifyTrophies();return true;
@@ -1942,7 +1966,7 @@
     }
     function saveBot(text,ghost,opts){
       const id=opts.id??currentChat()?.id;if(!id)return;
-      try{f4db.appendMessage(id,{role:'assistant',text:opts.archive??(ghost?'Visualizzato (e ignorato)':text),kind:opts.tag??(ghost?'ghost':undefined),sourceChatId:opts.sourceChatId??null,conversationalReply:Boolean(opts.conversationalReply),event:opts.event,art:opts.art,loreSceneId:['f10d-guido','f10e-intrusion','f10e-whozap'].includes(opts.tag)?opts.loreSceneId:undefined,f8Thread:opts.sourceChatId?undefined:opts.f8Thread,f8DisputePause:opts.sourceChatId?undefined:opts.f8DisputePause});}catch(e){f4ui.message(e.message);}
+      try{f4db.appendMessage(id,{role:'assistant',text:opts.archive??(ghost?'Visualizzato (e ignorato)':text),kind:opts.tag??(ghost?'ghost':undefined),sourceChatId:opts.sourceChatId??null,conversationalReply:Boolean(opts.conversationalReply),event:opts.event,art:opts.art,loreSceneId:['f10d-guido','f10e-intrusion','f10e-whozap'].includes(opts.tag)?opts.loreSceneId:undefined,f8Thread:opts.sourceChatId?undefined:opts.f8Thread,f8DisputePause:opts.sourceChatId?undefined:opts.f8DisputePause,diagnostic:opts.diagnostic});}catch(e){f4ui.message(e.message);}
     }
     let renderedChatId=null;
     function refreshLocalArchive(){if(!document.hidden)void f4archive?.refresh?.().catch(()=>{});}
@@ -1989,7 +2013,7 @@
         const tail=Math.max(0,c.messages.length-120);
         let start=offset+tail;
         const load=document.createElement('button');load.type='button';load.className='f4-btn';load.textContent='Mostra messaggi precedenti';
-        const paint=m=>m.role==='user'?addUserMessage(m.text):addBotMessage(m.text,m.kind==='ghost',{replay:true,tag:m.kind,id:c.id,art:m.art,loreSceneId:m.loreSceneId,sourceChatId:m.sourceChatId??null,messageAt:m.at});
+        const paint=m=>m.role==='user'?addUserMessage(m.text):addBotMessage(m.text,m.kind==='ghost',{replay:true,tag:m.kind,id:c.id,art:m.art,loreSceneId:m.loreSceneId,sourceChatId:m.sourceChatId??null,messageAt:m.at,diagnostic:m.diagnostic});
         load.onclick=async()=>{
           if(isProcessing||archiveRestoring||load.disabled)return;
           load.disabled=true;
@@ -2111,6 +2135,7 @@
     // The F9 scene engine receives the unsplit input so it sees the interruption.
     function requestAfterClosure(text){return window.GeremF9EEscapeRuntime?.requestAfterClosure(text)??null;}
     const f10Online=window.GeremF10Online.mount();
+    document.getElementById('f14b-engine-status').addEventListener('click',()=>{document.getElementById('btn-settings').click();const panel=document.getElementById('f10-online-settings');panel.open=true;panel.scrollIntoView({block:'nearest'});});
     const regiaVolatile=new Map();
     const sceneRuntime=window.GeremF10C;
     const f10cOpt=document.getElementById('f10c-opt-in');
@@ -2256,7 +2281,7 @@
         behavior?.discardPending?.();programPrimed=false;
         const id=currentChat()?.id;
         f8ForChat(id)?.observe('','',currentMood,original);
-        addBotMessage(safety.text,false,{id,volatile:!archiveEnabled,conversationalReply:true,f8Thread:false,instant:true});
+        addBotMessage(safety.text,false,{id,volatile:!archiveEnabled,conversationalReply:true,f8Thread:false,instant:true,diagnostic:{source:'emergency',ms:0}});
         if(archiveEnabled&&regia&&!regia.closed){
           const route=sceneRuntime.decide({modes:f10eModes,chat:currentChat(),events:f4db.snapshot().events,turn:regia.turn,total:regia.total,raw:original,protectedTurn:true,terminal:regia.terminal});
           recordF10C(route.meta,id,'local');
@@ -2289,6 +2314,7 @@
     }
     async function handleBotResponseLogic(userText,quiet=false,synthetic=false,previousUserAt=null,archiveEnabled=true,artwork=null,regia=null,technical=null) {
       isProcessing=true;
+      const f14bStarted=performance.now();
       const fullUserText=userText,newRequest=requestAfterClosure(fullUserText);
       if(newRequest)userText=newRequest;
       const f8Conversation=f8ForChat(currentChat()?.id);
@@ -2534,7 +2560,20 @@
             disputeToken=pranks.start('argument');
             if(disputeToken)disputeSeconds=f8Plan.suggestedGag==='argument30'?30:15;
           }
-          if(!disclosed)intrusionPlayback=addBotMessage(text??"",kind==='ignored',{tag,archive,id,loreSceneId,sourceChatId:recallSource??loreSource??citationSource??f12Recall?.sourceChatId,volatile:!archiveEnabled,conversationalReply:!synthetic,event:atomic?{kind:event}:undefined,historyHint:plan?.continuity==='other-chat'&&text===plan?.text,art:drawing??undefined,instant:Boolean(delicate||disputeToken||sceneMeta?.stage==='start'),f8Thread:!synthetic?Boolean(f8Plan):undefined,f8DisputePause:disputeSeconds||undefined})?.intrusionPlayback??null;
+          const deliveredByGemma=Boolean(onlineReply&&text===onlineReply.text&&kind!=='ignored'&&!disclosed);
+          const triedService=attemptedOnline||((scenePlan?.kind==='gemma'||!sceneActive&&!localRoute&&!terminal)&&f10Online.enabled()&&!currentChat()?.incognito&&availableAtStart===false&&['yellow','quota'].includes(f10Online.diagnostics?.().state));
+          const provenance=delicate?'emergency':technical||drawing||kind==='art'||kind==='program'||/^(?:thread-math|intent-math)$/.test(plan?.decisionPath??'')?'tool':deliveredByGemma?'gemma':triedService?'fallback':sceneActive||kind==='whozap'||kind==='ignored'||Boolean(token)||Boolean(gagReply)||Boolean(leakReply)?'scene':'local';
+          const meters=attemptedOnline?(onlineReply?.usage??f10Online.lastUsage()):null;
+          const diagnostic={source:provenance,ms:Math.min(180000,Math.max(0,Math.round(performance.now()-f14bStarted)))};
+          if(Number.isSafeInteger(meters?.total_tokens)&&meters.total_tokens>=0)diagnostic.tokens=meters.total_tokens;
+          else if(Number.isSafeInteger(meters?.input_tokens)&&Number.isSafeInteger(meters?.output_tokens))diagnostic.tokens=meters.input_tokens+meters.output_tokens;
+          const currentMetrics=attemptedOnline?f10Online.diagnostics?.():null;
+          if(Number.isFinite(currentMetrics?.lastNeurons)&&currentMetrics.lastNeurons>=0&&currentMetrics.lastNeurons<=10000){diagnostic.neurons=currentMetrics.lastNeurons;diagnostic.estimated=Boolean(currentMetrics.lastNeuronsEstimated);}
+          if(!hardRoute&&!sceneActive&&!terminal&&!synthetic&&!delicate&&!disclosed&&kind==='contextual'&&!currentChat()?.incognito&&!GeremF10Online.privateMarker.test(fullUserText)&&!GeremF6C?.sensitive(fullUserText)){
+            // Only ordinary and actually visible dialogue may join the bounded online continuation.
+            f10Online.recordVisiblePair?.({id,user:fullUserText,assistant:delivered});
+          }
+          if(!disclosed)intrusionPlayback=addBotMessage(text??"",kind==='ignored',{tag,archive,id,loreSceneId,sourceChatId:recallSource??loreSource??citationSource??f12Recall?.sourceChatId,volatile:!archiveEnabled,conversationalReply:!synthetic,event:atomic?{kind:event}:undefined,historyHint:plan?.continuity==='other-chat'&&text===plan?.text,art:drawing??undefined,instant:Boolean(delicate||disputeToken||sceneMeta?.stage==='start'),f8Thread:!synthetic?Boolean(f8Plan):undefined,f8DisputePause:disputeSeconds||undefined,diagnostic})?.intrusionPlayback??null;
           if(!disclosed&&leakState?.intent==='resend'&&text===leakReply){
             const capture=whoBubble?.id===id?{...whoBubble.scene,withdrawn:true}:f4story.restoreWhoZap?.(f4db.snapshot());
             if(capture&&(snapshot.memoryEnabled||!capture.sourceChatId||capture.sourceChatId===id)){
