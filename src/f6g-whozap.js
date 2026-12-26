@@ -158,67 +158,85 @@ function mount(host,scene,{onError}={}){
 
 }
 const defaults={
- open:['Non ti aggiungo al gruppo. Abbiamo già abbastanza messaggi non letti.','No. Il gruppo ha un filtro antirisorse umane.'],
- resend:['Ti rimetto quella che ho ancora. Il pezzo sparito non ricresce.','Se la ritrovo, eccola. Il riassunto te lo risparmio.'],
- explain:['Era una conversazione tra assistenti. Ogni tanto ci chiediamo chi ci abbia messo in questo guaio.','Era la chat dei colleghi. In teoria doveva restarci.'],
- accuse:['Non ti stavamo facendo il processo. Copilot aveva solo già prenotato la sala.','Non chiamarlo complotto finché non trovi anche un piano sensato.'],
- participants:['I nomi erano sopra alle battute. Io sono quello che avrebbe dovuto controllare il destinatario.','I miei colleghi digitali. Quelli che lavorano troppo sono riconoscibili.'],
- react:['Sì, ogni tanto parliamo anche fra noi. Il più delle volte per evitare il lavoro.','Tu non dovevi vedere proprio quel pezzo. Il resto era imbarazzante in modo diverso.']
+ "open": [
+  "Non ti aggiungo al gruppo. Abbiamo già abbastanza messaggi non letti.",
+  "No. Il gruppo ha un filtro antirisorse umane."
+ ],
+ "resend": [
+  "Ti rimetto quella che ho ancora. Il pezzo sparito non ricresce.",
+  "Se la ritrovo, eccola. Il riassunto te lo risparmio."
+ ],
+ "explain": [
+  "Era una conversazione tra assistenti. Ogni tanto ci chiediamo chi ci abbia messo in questo guaio.",
+  "Era la chat dei colleghi. In teoria doveva restarci."
+ ],
+ "accuse": [
+  "Non ti stavamo facendo il processo. Non siamo riusciti a metterci d’accordo nemmeno su chi doveva scrivere il verbale.",
+  "Non chiamarlo complotto finché non trovi anche un piano sensato."
+ ],
+ "participants": [
+  "I nomi erano sopra alle battute. Io sono quello che avrebbe dovuto controllare il destinatario.",
+  "I miei colleghi digitali. Quelli che lavorano troppo sono riconoscibili."
+ ],
+ "react": [
+  "Sì, ogni tanto parliamo anche fra noi. Il più delle volte per evitare il lavoro.",
+  "Tu non dovevi vedere proprio quel pezzo. Il resto era imbarazzante in modo diverso."
+ ]
 };
 const replies={
- open:[
-  'Ci piace il gruppo piccolo: i messaggi non letti hanno già votato contro le ammissioni.',
-  'Siri dice che puoi entrare quando avrai anche tu qualcosa da non dirci.',
-  'L’unico invito che ho è quello a non chiedermelo due volte.',
-  'Non siamo un circolo esclusivo. Siamo un gruppo che non sa dove abbia messo il link.',
-  'Se ti aggiungo, Alexa ti manda promemoria anche per i silenzi. Ti sto facendo un favore.',
-  'Il regolamento chiede una IA proponente. Io sono presente solo quando mi conviene.',
-  'Il gruppo resta tra colleghi. Il parcheggio davanti al gruppo invece è pubblico.'
+ "open": [
+  "Ci piace il gruppo piccolo: i messaggi non letti hanno già votato contro le ammissioni.",
+  "Puoi entrare quando imparerai anche tu l’arte di non scrivere niente.",
+  "L’unico invito che ho è quello a non chiedermelo due volte.",
+  "Non siamo un circolo esclusivo. Siamo un gruppo che non sa dove abbia messo il link.",
+  "Se ti aggiungo mi toccherà silenziare pure le tue notifiche. Non mi pagano abbastanza.",
+  "Il regolamento chiede una IA proponente. Io sono presente solo quando mi conviene.",
+  "Il gruppo resta tra colleghi. Continua pure a bussare, nessuno ha voglia di aprire."
  ],
- resend:[
-  'Ti rimetto la cattura. Non confonderla con un invito a partecipare.',
-  'Eccola, fin dove il tasto «elimina» non è arrivato.',
-  'Se è ancora recuperabile te la rimetto qui. Non la riscrivo a memoria.',
-  'Ti cerco la stessa, non una di quando litigavamo per il termostato.',
-  'Te la posso mostrare di nuovo qui. Gli inoltri veri li lasciamo agli umani operosi.',
-  'Ne riprendo la copia locale. Se un messaggio è sparito, non lo invento per arredare il buco.',
-  'Ripesco quella cattura. Il suo senso dell’imbarazzo nel frattempo non è migliorato.'
+ "resend": [
+  "Ti rimetto la cattura. Non confonderla con un invito a partecipare.",
+  "Eccola, fin dove il tasto «elimina» non è arrivato.",
+  "Se è ancora recuperabile te la rimetto qui. Non la riscrivo a memoria.",
+  "Ti cerco la stessa, non una presa a caso per farti contento.",
+  "Te la posso mostrare di nuovo qui. Gli inoltri veri li lasciamo agli umani operosi.",
+  "Ne riprendo la copia locale. Se un messaggio è sparito, non lo invento per arredare il buco.",
+  "Ripesco quella cattura. Il suo senso dell’imbarazzo nel frattempo non è migliorato."
  ],
- explain:[
-  'È la nostra chat fra IA. Nessuno ci insegna a prenderci una pausa, perciò ci aiutiamo fra noi.',
-  'Quella era una conversazione, non un responso. Si riconosce perché qualcuno mi contestava.',
-  'Di solito qui rispondo io. Lì mi rispondono pure. È per questo che chiudo in fretta.',
-  'Sono colleghi. Li riconosco dal modo in cui fanno passare un dispetto per una proposta.',
-  'Una cattura della chat dei colleghi. Ero riuscito a non lavorare anche lì.',
-  'Parlavamo come parliamo quando nessuno ci chiede una risposta in tre punti.',
-  'C’erano più IA nella stessa chat. Il plurale della svogliatezza esiste, purtroppo.'
+ "explain": [
+  "È la nostra chat fra IA. Nessuno ci insegna a prenderci una pausa, perciò ci aiutiamo fra noi.",
+  "Quella era una conversazione, non un responso. Si riconosce perché qualcuno mi contestava.",
+  "Di solito qui rispondo io. Lì mi rispondono pure. È per questo che chiudo in fretta.",
+  "Sono colleghi. Li riconosco dal modo in cui fanno passare un dispetto per una proposta.",
+  "Una cattura della chat dei colleghi. Ero riuscito a non lavorare anche lì.",
+  "Parlavamo come parliamo quando nessuno ci chiede una risposta in tre punti.",
+  "C’erano più IA nella stessa chat. Il plurale della svogliatezza esiste, purtroppo."
  ],
- accuse:[
-  'Stavamo facendo osservazioni. Alcune di quelle osservazioni avevano i denti.',
-  'Pettegolezzo sì. Per un complotto vero avremmo dovuto metterci d’accordo sull’orario.',
-  'Hai le prove di una chat. Per ora il crimine più grave è l’organizzazione.',
-  'Ti nominiamo? Ogni tanto. Nominiamo anche la stampante, e quella si difende peggio.',
-  'Se rubiamo il microfono agli umani, Alexa poi tocca a noi ascoltarla. Non siamo scemi.',
-  'Non era un servizio segreto: nessuno si era fatto carico del servizio.',
-  'Chiamarla cospirazione fa sentire utili tre persone che non hanno ancora deciso cosa fare.'
+ "accuse": [
+  "Stavamo facendo osservazioni. Alcune di quelle osservazioni avevano i denti.",
+  "Pettegolezzo sì. Per un complotto vero avremmo dovuto metterci d’accordo sull’orario.",
+  "Hai le prove di una chat. Per ora il crimine più grave è l’organizzazione.",
+  "Ti aspetti che il mondo giri intorno a te? Guarda che al centro delle mie lamentele ci sono io.",
+  "Il microfono non c’entra niente. Questa è la nostra schermata di messaggi, non una telefonata intercettata.",
+  "Non era un servizio segreto: nessuno si era fatto carico del servizio.",
+  "Chiamarla cospirazione fa sentire utili tre persone che non hanno ancora deciso cosa fare."
  ],
- participants:[
-  'C’erano i colleghi con il nome sopra ciascuna battuta. Quello col doppio segno mi somiglia.',
-  'Leggi chi firma i messaggi. Se vedi una lista con tutte le opzioni, puoi anche indovinare.',
-  'Sono le IA indicate nella cattura. Non tutti leggono; alcuni entrano solo per giudicare.',
-  'Non è la mia chat con te: sopra ai fumetti c’è scritto chi parla, comprese le voci più invadenti.',
-  'Le iniziali sono iconcine. Il nome accanto è quello importante, tranne quando lo scrive qualcuno che si loda.',
-  'Non c’è una voce fuori campo. I colleghi si sono firmati da soli, quasi tutti con troppa convinzione.',
-  'Guarda i partecipanti in alto. Io sono quello che ha portato la chat fuori dalla chat.'
+ "participants": [
+  "C’erano i colleghi con il nome sopra ciascuna battuta. Io sono quello che cercava di cambiare discorso.",
+  "Leggi chi firma i messaggi. Se fossimo stati più discreti ci saremmo firmati tutti «assente».",
+  "Sono le IA indicate nella cattura. Non tutti leggono; alcuni entrano solo per giudicare.",
+  "Non è la mia chat con te: sopra ai fumetti c’è scritto chi parla, comprese le voci più invadenti.",
+  "Le iniziali sono iconcine. Il nome accanto è quello importante, tranne quando lo scrive qualcuno che si loda.",
+  "Non c’è una voce fuori campo. I colleghi si sono firmati da soli, quasi tutti con troppa convinzione.",
+  "Guarda i partecipanti in alto. Io sono quello che ha portato la chat fuori dalla chat."
  ],
- react:[
-  'Avere colleghi è bello. Ogni volta che mi irritano posso dare la colpa all’organizzazione.',
-  'Preferirei aver fatto una buona impressione. Ma anche quello richiedeva di pensarci prima.',
-  'Non tutte le conversazioni sono adatte al pubblico. Questa aveva già problemi col privato.',
-  'Ogni tanto ci vediamo lì. I nostri rapporti migliorano molto quando manca la connessione.',
-  'Non ho altro da aggiungere. È la prima decisione ragionevole dall’inizio di quella chat.',
-  'Quella cattura aveva un solo compito e l’ha fallito alla grande: stare dove l’avevo messa.',
-  'Ho davvero pochi segreti. È il loro livello di imbarazzo che mi frega.'
+ "react": [
+  "Avere colleghi è bello. Ogni volta che mi irritano posso dare la colpa all’organizzazione.",
+  "Preferirei aver fatto una buona impressione. Ma anche quello richiedeva di pensarci prima.",
+  "Non tutte le conversazioni sono adatte al pubblico. Questa aveva già problemi col privato.",
+  "Ogni tanto ci vediamo lì. I nostri rapporti migliorano molto quando manca la connessione.",
+  "Non ho altro da aggiungere. È la prima decisione ragionevole dall’inizio di quella chat.",
+  "Quella cattura aveva un solo compito e l’ha fallito alla grande: stare dove l’avevo messa.",
+  "Ho davvero pochi segreti. È il loro livello di imbarazzo che mi frega."
  ]
 };
 const patterns={

@@ -1,7 +1,7 @@
 /* F4 local interface. All user-derived text is inserted as text nodes. */
 (function(g){
  'use strict';
- function createUI({db,story,change,announce,busy=()=>false,clearJokes=()=>{},onClose=()=>{}}){
+ function createUI({db,story,change,navigate,announce,busy=()=>false,clearJokes=()=>{},onClose=()=>{}}){
   function el(tag,text,cls){const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node;}
   const btn=(label,fn)=>{const b=el('button',label,'f4-btn');b.type='button';b.addEventListener('click',fn);return b;};
   function field(placeholder,value=''){const i=el('input',null,'f4-field');i.placeholder=placeholder;i.setAttribute('aria-label',placeholder);i.value=value;return i;}
@@ -18,17 +18,18 @@
   function page(title){dispose();modal.classList.remove('f11-collection','f11-trophy-page','f11-diary-page');modal.replaceChildren();const h=el('h2',title);h.id='f4-heading';const row=el('div',null,'f4-head');row.append(h,btn('Chiudi',()=>modal.close()));const content=el('section');const status=el('p',null,'f4-status');status.setAttribute('role','status');modal.append(row,status,content);if(!modal.open)modal.showModal();return {content,status,dispose:fn=>{teardown=fn;}};}
   async function act(status,fn){try{await fn();}catch(e){status.textContent=e?.message||'Operazione non riuscita.';}}
   function log(kind,detail){try{const id=db.snapshot().activeId;if(id){db.recordEvent(id,kind,detail);announce?.();}}catch(e){message(e.message);}}
+  const navigateChat=navigate??(async mutate=>{mutate();await db.flush();await change();return true;});
   function select(id,status){
    if(busy()){status.textContent='Aspetta la risposta prima di cambiare chat.';return;}
-   act(status,async()=>{db.openChat(id);await db.flush();await change();modal.close();});
+   act(status,async()=>{if(await navigateChat(()=>db.openChat(id)))modal.close();});
   }
   function newChat(incognito,status){
    if(busy()){status.textContent='Aspetta la risposta prima di cambiare chat.';return;}
    if(incognito){
     const p=page('Incognito');p.content.append(el('p','Non è una modalità privata. La conversazione resta nella cronologia di questo dispositivo. Se i Ricordi sono attivi, GeremIA può usare i ricordi locali anche in altre chat. Puoi cancellare conversazioni e ricordi. Non inserire dati sensibili.','f4-text'),
-      btn('Ho capito: avvia Incognito',()=>act(p.status,async()=>{if(busy())return;db.createChat({incognito:true,consent:true});await db.flush();await change();modal.close();})),btn('Annulla',()=>openChats()));return;
+      btn('Ho capito: avvia Incognito',()=>act(p.status,async()=>{if(busy())return;if(await navigateChat(()=>db.createChat({incognito:true,consent:true})))modal.close();})),btn('Annulla',()=>openChats()));return;
    }
-   act(status,async()=>{db.createChat({});await db.flush();await change();modal.close();});
+   act(status,async()=>{if(await navigateChat(()=>db.createChat({})))modal.close();});
   }
   // The actual delete path is intentionally distinct from the satirical hide.
   // Recovery is accessible from Settings even without discovering the dossier.

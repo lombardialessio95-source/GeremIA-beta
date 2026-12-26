@@ -21,6 +21,25 @@
   ['amicizia',/\b(?:un amico|un amica|messaggio all amico)\b/,[
    [/\b(?:visualizzato|rispost[oa]|stanc[oa]|scrivo|poema)\b/,'Un messaggio letto non dice perché non ha risposto. Se non è urgente, aspetta; se vuoi riscrivere, basta «Tutto bene? Quando puoi fammi sapere». La trilogia può attendere.']]],
  ];
+ // Explicit refusal of local storage, not a fictional privacy claim.
+ function privacyRequest(raw){
+  if(typeof raw!=='string'||raw.length>450||/[«»“”"]/.test(raw))return false;
+  const t=clean(raw);
+  if(/^(?:(?:no|per favore|senti|geremia|ehi|allora|comunque|scusa) )*(?:io )?non (?:mi )?(?:ricordo|ricordavo|rammento|rammentavo|ho ricordato|ho memoria)\b/.test(t))return false;
+  return /^(?:(?:no|per favore|senti|geremia) )*(?:(?:non (?:ti )?(?:autorizzo|do il permesso|consento)(?: a| di)?|non (?:voglio|vorrei|intendo)(?: che(?: tu)?| di)?) (?:salv\w*|memorizz\w*|registr\w*|conserv\w*|ricord\w*)|non (?:salvare|memorizzare|registrare|conservare|ricordare|salvar\w*|memorizzar\w*|registrar\w*|conservar\w*|ricordar\w*)|(?:disattiva|spegni) (?:la )?memoria)\b(?: [a-z0-9 ]*)?$/.test(t)
+    && (/\b(?:dati|ricord\w*|memoria|chat|conversazion\w*|informazion\w*|messagg\w*|il mio nome|la mia eta|il mio indirizzo|niente|nulla)\b/.test(t)||/^(?:per favore )?non (?:salvare|memorizzare|registrare|conservare)$/.test(t))
+    && !/\b(?:se |per finta|per scherzo|come esempio|come faccio a|ma invece|eccetto|tranne)\b/.test(t);
+ }
+ function transportQuestion(raw){
+  if(typeof raw!=='string'||raw.length>450||/[«»“”"]/.test(raw))return false;
+  const t=clean(raw);
+  if(/^(?:traduci|come si dice|cosa significa|che significa|immagina|se ti dicessi)\b/.test(t))return false;
+  return /\b(?:gemma|cloudflare|worker|provider|fornitore|server|servizio online|internet)\b/.test(t)
+    && /\b(?:dat[oi]|messagg\w*|test[oi]|nome|conversazion\w*|chat|ricord\w*|informazion\w*|cronologia)\b/.test(t)
+    && /\b(?:invi\w*|mand\w*|trasmess\w*|trasmet\w*|trasfer\w*|salv\w*|registr\w*|conserv\w*|finisc\w*|ricev\w*|legg\w*|ved\w*|acced\w*)\b/.test(t);
+ }
+ const transportLine='Quando G.E.M.M.A. è attiva e autorizzata, le richieste online inviano il testo e un contesto limitato al Worker e a Cloudflare. Le richieste trattate offline no. Questa risposta è locale; non posso ricostruire qui il testo esatto passato al fornitore in precedenza. Puoi controllare la provenienza delle risposte nella diagnostica e revocare il consenso nelle impostazioni.';
+ const privacyLine='Ho capito. La chat resta sul dispositivo anche in modalità anonima. In Ricordi puoi disattivare la memoria tra conversazioni; per cancellare una chat usa la cancellazione definitiva. Puoi revocare il consenso a Gemma nelle impostazioni. Non ho cambiato nulla.';
  function advise(t,recent,{explicitShift=false,suppressed=false}={}){
   if(!t)return null;
   if(/^(?:va bene cosi )?(?:smettiamola|chiudiamola|finiamola qui)$|^(?:ora |va bene )?cambiamo (?:argomento|discorso)(?: ti chiedo un altra cosa)?$/.test(t))
@@ -46,6 +65,6 @@
   for(const [cue,line] of applicable[0][2])if(cue.test(t))return {line,mode:'bounded'};
   return null;
  }
- const api=Object.freeze({advise,clean});
+ const api=Object.freeze({advise,clean,privacyRequest,privacyLine,transportQuestion,transportLine});
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else g.GeremF5Context=api;
 })(globalThis);

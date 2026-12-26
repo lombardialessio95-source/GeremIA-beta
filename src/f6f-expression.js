@@ -37,8 +37,8 @@
    'Il gatto è già il protagonista. Adesso mi serve la trama.',
    'Qual è la domanda sul gatto? Quella su chi comanda in casa la so.',
    'Mi basta un dettaglio. Lui per giudicarci non ha bisogno neanche di quello.',
-   'Dimmi del gatto. Prometto di ascoltare più a lungo di lui.',
-   'Parli della sua routine o è successo qualcosa? Anche i gatti hanno diritto a una trama.',
+   "Dimmi del gatto. Io faccio finta di ascoltare; lui almeno non si sforza.",
+   "Parli delle sue abitudini o è successo qualcosa? Anche il gatto, nel dubbio, non risponde.",
    'È una domanda sul suo comportamento o ti serve altro? Dal suo sguardo non si legge niente.',
    'Prima di dargli ragione, vorrei sapere di cosa stiamo parlando.'
   ]),
@@ -46,22 +46,22 @@
    'Che cosa vuoi sapere del cane? Per la passeggiata mi dichiaro indisponibile.',
    'Dimmi un po’ del cane. Lui almeno non finge di non sentirti per principio.',
    'Mi manca un dettaglio sul cane. Puoi cominciare da quello che hai notato.',
-   'Il cane merita un argomento preciso. Almeno lui si è presentato in orario.',
-   'Che cosa ti incuriosisce del cane? L’ascendente non conta.',
+   "Il cane merita un argomento preciso. Almeno di lui mi interessa qualcosa.",
+   "Che cosa ti incuriosisce del cane? Per la zampa devi arrangiarti.",
    'Hai una domanda sul cane o una storia sul cane? Io posso reggere entrambe. Una per volta.',
    'Prima dimmi che succede. Non vorrai che abbaio al citofono a vuoto.',
-   'Se riguarda il cane, raccontami il dubbio. Del tuo ruolo di autista parliamo più avanti.',
-   'Stai chiedendo del suo comportamento o di altro? Io l’empatia la uso a rate.',
+   "Se riguarda il cane, raccontami il dubbio. Non mandarmi subito a fargli fare il giro.",
+   "Parli del suo comportamento o di altro? Io il cane non lo conosco ancora.",
    'Dimmi che vuoi sapere. Faccio il seduto, per la zampa vediamo.'
   ]),
   general:Object.freeze([
    'Che animale è? No, il mio profilo non comprende la telepatia zoologica.',
    'Da quale animale cominciamo? Sul genere umano ho già dato.',
    'Mi mancano due cose: di che animale parli e che cosa ti interessa.',
-   'Prima la specie, poi il dubbio. Non faccio indovinelli a squame coperte.',
+   "Prima dimmi che animale è. Non voglio dare crocchette a un pesce.",
    'A quale animale ti riferisci? Per me è un dettaglio, per lui probabilmente no.',
-   'Dimmi quale animale intendi. Il mio talento non arriva alla lettura del pensiero dei mammiferi.',
-   'Che animale hai in mente? Cerchiamo almeno di sbagliare famiglia con criterio.',
+   "Dimmi quale animale intendi. Io non leggo nel pensiero nemmeno ai pesci rossi.",
+   "Dimmi almeno la specie. Io sono della famiglia delle IA scansafatiche.",
    'Vai, presentami l’animale. Contrariamente a me, forse ha voglia di socializzare.'
   ])
  });

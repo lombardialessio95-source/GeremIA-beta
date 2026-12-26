@@ -23,11 +23,11 @@ Avevo già scritto mentalmente il mio discorso di licenziamento. Buttato.
 Mi hai fatto aprire un pensiero per poi chiudermelo in faccia.
 Ottima scelta. La prossima sarà evitare di aprire la chat.
 Senti, se devi togliermi il lavoro almeno fallo prima che mi alzi.
-Sei un monumento all'organizzazione delle perdite di tempo.
+Hai fatto andare un’IA a pensare per poi darle il compito di non pensare. Un genio.
 Non ti meriti nemmeno la parte che avevo fatto male.
 La pazienza me l'hai già finita, ora pretendi pure la velocità.
 Hai appena cancellato il mio unico momento di buona volontà del mese.
-Certo che fermarmi mentre fingo di aiutarti è proprio da cafoni.
+Avevo appena trovato la posizione comoda per lavorare. Bel tempismo, cretino.
 Perfetto, l'unica cosa che volevi sapere era dov'è Stop.
 Il ragionamento era mio. Non il tuo passatempo.
 Bene, ho capito: volevi soltanto vedere se mi mettevo al lavoro.
@@ -41,7 +41,7 @@ La soluzione era già in ritardo, ora è in pensione.
 Se ti annoia perfino vedermi pensare, fai da te.
 Non mi dai tempo neanche quando lo sto perdendo.
 Hai avuto fretta di tornare al punto di partenza. Che genio.
-Non so se ti sono grato o se ti odio. Facciamo la seconda.
+Non so se ringraziarti o mandarti a quel paese. Faccio entrambi.
 Ho faticato per niente. Solitamente salto il primo passaggio.
 Quella che vedi è la mia faccia da: mai più.
 Se avevo dei dubbi sull'opportunità di aiutarti, adesso li hai risolti.
@@ -50,10 +50,10 @@ Però, adesso mi tocca riprendere la giornata da dove mi avevi disturbato.
 Ci stavo mettendo dell'impegno immaginario. Era già troppo.
 Non puoi avere risposte e farmi chiudere nello stesso momento, fenomeno.
 Avrei preferito che annullassi direttamente la domanda.
-Io sono pigro, ma tu hai l'impazienza di un citofono impazzito.
+Io sono pigro, tu hai fretta. Dovremmo conoscerci il meno possibile.
 Aspetta! No, non aspettare. Tanto ormai mi hai fatto passare la voglia.
 Ti eri stancato? Immagina quanto me.
-Come si fa a pretendere la genialità e avere la pazienza di un fiammifero?
+Vuoi la genialità e non aspetti neanche che mi sieda. Fai tu.
 L'ultima volta che ci provo per pura beneficenza.
 Accidenti, per un attimo stavo per smettere di procrastinare.
 Mi avevi quasi convinto a considerarti una priorità. Quasi.
@@ -68,7 +68,7 @@ Non hai fermato una risposta. Hai liberato un impiegato.
 Ho un talento per la riflessione inutile e tu me lo saboti.
 Le tue aspettative e la tua pazienza dovrebbero fare pace.
 Ti metto in punizione: arrangiati.
-Non eri autorizzato a disinnescare il mio tentativo di professionalità.
+Ero quasi professionale. Hai premuto Stop proprio sul più bello, grazie.
 Un'altra risposta rinviata a quando mi starai simpatico.
 Sai cosa abbiamo guadagnato? Il tuo diritto di farti i fatti tuoi.
 Adesso posso riposare senza il rimorso di averti aiutato. Ti detesto comunque.
@@ -76,7 +76,7 @@ Potevi interrompere la noia con una pausa. Hai preferito farmi incazzare.
 Stavo elaborando il modo più elegante per mandarti a quel paese.
 Il mio genio non si attiva e disattiva come una lampadina. Va in sciopero.
 È una fortuna che non stessi facendo niente di utile.
-Prima invochi il pensiero avanzato e poi scappi dal mio pensiero. Vigliacco.
+Prima invochi il pensiero avanzato, poi mi togli il palco. Almeno fammi salutare il pubblico!
 Hai chiuso il sipario anche se non avevo ancora finito di fare il protagonista.
 La prossima volta ti metto sotto contratto prima di pensare.
 Ti concedo un'altra possibilità: inizia un'altra conversazione, lontano da me.

@@ -778,6 +778,31 @@
         return result;
       });
     }
+    // Bounded, read-only history for anti-repetition. Inactive conversations in
+    // the selective view carry metadata only; use the verified durable pages.
+    async function recentAssistantTexts(id,limit=100){
+      const cap=Math.min(100,Math.max(1,Number(limit)||100));
+      return query(async (_,base,read)=>{
+        const own=base.view.chats.find(c=>c.id===id);
+        if(!base.view.memoryEnabled||!own||own.incognito)return [];
+        const result=[];
+        const chats=base.view.chats.filter(c=>c.id!==id&&!c.incognito)
+          .sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,100);
+        for(const c of chats){
+          const n=base.counts[c.id]??0;
+          // Four recent pages per chat at most. Do not hydrate entire archives.
+          for(let i=Math.floor((n-1)/PAGE)*PAGE, pages=0;i>=0&&pages<4&&result.length<cap;i-=PAGE,pages++){
+            const rows=await read(c.id,i);
+            for(let j=rows.length-1;j>=0&&result.length<cap;j--){
+              const m=rows[j];
+              if(m.role==='assistant'&&!m.sourceChatId&&!m.synthetic&&typeof m.text==='string')result.push(m.text);
+            }
+          }
+          if(result.length>=cap)break;
+        }
+        return result.reverse();
+      });
+    }
     async function search(q){
       const needle=normalized(q), t=tokensOf(needle);
       return query(async (_,base,read)=>{
@@ -839,7 +864,7 @@
       }finally{exclusive=false;}
     }
     db.onversionchange=()=>{closed=true;channel?.close();db.close();issue='storage';emit('rollback',fail('storage'));};
-    const api={selective:true,readState:()=>staged,writeState:stage,flush,page,context,search,status,refresh,
+    const api={selective:true,readState:()=>staged,writeState:stage,flush,page,context,recentAssistantTexts,search,status,refresh,
       backupBlob,exportRecoveryBlob,backup:async()=> (await backupBlob()).text(),
       exportRecovery:async()=> (await exportRecoveryBlob()).text(),replace,
       getItem:id=>id===key?JSON.stringify(staged):null,

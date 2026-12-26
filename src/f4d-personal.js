@@ -158,6 +158,14 @@
     // A present-tense residence claim may start with a time qualifier. Do
     // not strip historical, hypothetical, or future qualifiers.
     const body=greeted.replace(/^(?:al momento|per adesso|attualmente|ora|adesso)[, ]+\s*(?=(?:io\s+)?(?:abito|vivo|risiedo)\s+a\b)/iu,'');
+    // A name and independently valid possessive naming claim may coexist.
+    // The association keeps its own scope; only the person's own name is a
+    // permanent self-fact. Never accept arbitrary trailing prose as a name.
+    const compound=body.match(/^((?:io\s+)?(?:mi chiamo|il mio nome (?:è|e))\s+[^,;]+?)(?:\s*[,;]\s*(?:e\s+)?|\s+e\s+)((?:(?:il|la|lo)\s+)?mi(?:o|a)\s+.+|ho un(?:a)?\s+.+)$/iu);
+    if(compound&&!/\b(?:forse|per finta|per scherzo|se fosse|se fossi)\b/iu.test(body)){
+      const own=interpretSingle(compound[1],preferences).fact,linked=root.GeremF5Association?.parse(compound[2]);
+      if(own?.kind==='name'&&linked?.op==='name'&&!linked.former)return {fact:own,facts:[own],confidence:'certa'};
+    }
     // Only split before an independently anchored self-disclosure. Never
     // peel a clause out of a conditional, reported utterance, or quotation.
     const clauses=body.split(/(?:\s*[,;]\s*(?:e\s+)?|\s+e\s+)(?=(?:io\s+)?(?:mi chiamo\b|(?:vivo|abito|risiedo) a\b|ho (?:\d{1,3}|\p{L}{3,18}) ann[oi]\b|lavoro come\b|la mia citt[àa] (?:è|e)\s))/iu);
@@ -186,9 +194,9 @@
     }[kind]?.test(t)??false;
   }
   function recallKind(n){
-    const q=n.replace(/^(?:(?:ti )?ricordi(?: ancora)?|sai|mi dici)\s+/,'');
+    const q=n.replace(/^(?:(?:ecco il punto|ti spiego|senti|allora|comunque|ehi|scusa|dimmi|mi dici|mi diresti)[:, ]+)+/,'').replace(/^(?:(?:ti )?(?:ricordi|ricordavi|ricorderesti|ricordassi|rammenti)(?: ancora)?|sai|mi dici)(?: (?:di|del))?\s+/,'').replace(/^(?:per caso|ancora) /,'').replace(/(?: per caso| ancora)$/,'');
     return /^(?:(?:quanti ann[oi] ho|che et[aà] ho|qual e la mia eta|la mia eta)(?: adesso| ora)?|la mia et[aà])$/.test(q)?'age':
-      /^come mi chiamo$|^(?:qual e )?il mio nome$/.test(q)?'name':
+      /^come mi chiamo$|^(?:qual e )?(?:il )?mio nome$/.test(q)?'name':
       /^(?:qual e )?il mio (?:soprannome|nomignolo)$|^con quale soprannome mi chiami$/.test(q)?'nickname':
       /^(?:qual e )?la mia professione$|^che lavoro faccio$|^cosa faccio di mestiere$/.test(q)?'profession':
       /^(?:in che citta vivo|dove abito|dove vivo|in quale citta (?:abito|vivo|risiedo)|qual e la mia citta|dove (?:ho detto|ti ho detto|avevo detto|ti avevo detto) che (?:abito|vivo|risiedo)|in che citta ti ho detto che (?:abito|vivo)|dove sto di casa|dove ti ho detto che sto di casa|a casa mia dove sta|dove ti ricordi che (?:abito|vivo))$/.test(q)?'city':

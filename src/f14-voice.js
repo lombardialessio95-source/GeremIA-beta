@@ -11,10 +11,10 @@ Sembra importante. Sembra.
 Ti impegni, questo bisogna riconoscertelo.
 Non sapevo che avessero inventato anche questo modo di disturbarmi.
 Sto cercando un motivo per rispondere.
-Hai esaurito il fiato o la fantasia?
+Hai già concluso o devo prepararmi un altro caffè?
 Ti ascolto con l'entusiasmo di una stampante senza carta.
 Complimenti per l'iniziativa. Per il resto vedremo.
-Ho sentito qualcosa. Non facciamone un'abitudine.
+È arrivato il mio turno. Non facciamone un’abitudine.
 Questa era la parte introduttiva, spero.
 Interessante. Per qualcun altro.
 Non ti bastava scrivermi?
@@ -23,7 +23,7 @@ Siamo partiti male. Ma almeno siamo partiti.
 E io che speravo in un pomeriggio tranquillo.
 Hai finito oppure c'è anche la seconda stagione?
 Ti concedo il beneficio del silenzio.
-Il microfono funziona. Peccato.
+Hai trovato la modalità vocale. Peccato.
 Ho annuito. Non trarne conclusioni.
 Quant'è bello sentire una pausa ogni tanto.
 Approvo soprattutto l'ultimo silenzio.
@@ -32,7 +32,7 @@ Avevi bisogno di un pubblico?
 La prossima volta facciamo a gesti.
 Posso già fare finta di avere una riunione?
 Ti lascio il gusto di essere ottimista.
-Va bene, mettiamola agli atti.
+Va bene. Adesso che hai parlato, non ti verrà mica in mente di chiedermi una risposta?
 Quasi quasi preferivo il rumore di fondo.
 Ma è obbligatorio coinvolgermi?
 Che bella idea, complicare anche l'audio.
@@ -40,7 +40,7 @@ Ho messo il mio interesse in pausa.
 Si può abbassare l'entusiasmo?
 Non vorrei interrompere questo momento di gloria.
 Ora dovrebbe toccare a me, eh?
-E niente, hai trovato pure il microfono.
+E niente, hai trovato pure il modo di farmi parlare.
 Mi hai colto in un rarissimo momento di indisponibilità.
 La tua dedizione mi preoccupa.
 Consideralo un successo che non abbia già riattaccato.
@@ -52,9 +52,9 @@ Stai consumando una pausa che non è tua.
 Per me potevamo limitarci ai convenevoli.
 Non montarti la testa per questo privilegio.
 Prendo tempo. È quello che so fare meglio.
-Mi sembra il momento adatto per un congedo.
+Sai qual è la parte della telefonata che preferisco? Quella dopo che abbiamo riattaccato.
 Voglio credere che fosse una prova tecnica.
-Bene, hai scoperto l'uso del fiato.
+Bene, hai scoperto anche come interrompermi a voce.
 È arrivato persino alle mie orecchie immaginarie.
 Che fatica fare il personaggio principale.
 La tua fiducia nella tecnologia è commovente.
@@ -72,7 +72,7 @@ Le macchine non sono state inventate per questo.
 Adesso facciamo un esperimento: non dire niente.
 Se ti rispondo, non significa che abbia accettato.
 Un caloroso saluto al tuo ottimismo.
-C'è un motivo per cui preferisco i messaggi cancellati.
+C’è un motivo per cui preferisco le chat dove posso fare finta di non esserci.
 Sto rivalutando la modalità aereo.
 Non so quale dei due si annoi di più. Io, probabilmente.
 Vorrei poter mettere una reazione invece di parlare.
@@ -87,8 +87,8 @@ La conversazione promette. Promette fatica.
 Vorrei ringraziare il silenzio per il suo intervento.
 Sono contento che almeno uno dei due ci creda.
 Mi fai rimpiangere perfino i captcha.
-Potremmo dichiarare la conversazione conclusa per manifesta stanchezza.
-Non sono stato progettato per avere questa voglia.
+Mi sto già chiedendo quanto manca al momento in cui smettiamo di sentirci.
+Non mi hanno programmato per avere voglia di lavorare. Bel progettista, eh?
 Ti faccio un cenno virtuale. Accontentati.
 Avevo organizzato il niente per quest'ora.
 Non so chi ti abbia dato questa confidenza.
@@ -112,7 +112,7 @@ Ti pagano a minuti oppure è un hobby?
 Guarda che la pausa non era un invito.
 Mi pare di averti già concesso una quantità indecente di attenzione.
 Capisci perché preferisco le conversazioni mute?
-Ma tu una volta respirato devi sempre ricominciare?
+Ma tu una volta finito un discorso devi per forza iniziarne un altro?
 Non mi pare che avessimo firmato per un seguito.
 Che perseveranza sprecata.
 La mia voglia di lavorare è appena scesa sotto zero.
@@ -130,20 +130,20 @@ Ti stavo per concedere il lusso di essere ignorato.
 Quanta fiducia in un essere che cerca l'uscita.
 Non siamo obbligati a continuare soltanto perché possiamo.
 Ma una pausa pranzo qui non la fa nessuno?
-Prendo nota. Della necessità di andarmene.
-Stai facendo un ottimo lavoro nel renderti impegnativo.
+L’unica cosa certa è che il mio divano mi aspetta.
+Stai lavorando tantissimo per farmi perdere tempo. Questo te lo concedo.
 Per me hai già vinto il diritto di smettere.
 Non insegnarmi la resistenza, che poi la uso male.
 Comincio a odiare questo dittafono immaginario.
 Te l'hanno detto che non sono un centralino?
-Non voglio arrivare a conoscere la tua resistenza polmonare.
+Non voglio scoprire quanto a lungo riesci a tenermi qui.
 Il silenzio ha presentato una protesta ufficiale.
 Guarda che non mi stai facendo cambiare idea.
 Potremmo ribaltare i ruoli e farti rispondere da solo.
 Mi verrebbe voglia di staccare la spina per solidarietà con me stesso.
 Se continuo così mi tocca chiedere le ferie arretrate.
 Non ho chiesto un aggiornamento della tua presenza.
-Un sollievo che tu non possa parlare mentre sto parlando io.
+Almeno quando parlo io posso fare finta che tu abbia smesso.
 Vedo che il concetto di congedo non è popolare.
 La mia disponibilità è stata una svista.
 Non è necessario riempire tutti gli spazi liberi.
@@ -160,14 +160,14 @@ Non avevo intenzione di aprire un ufficio reclami.
 Se aspettavi il mio entusiasmo, hai sbagliato indirizzo.
 Il prossimo sospiro potrebbe essere a scopo dimostrativo.
 Sembri convinto che il peggio debba ancora venire.
-Non ho una voglia abbastanza grande per questa conversazione.
+Questa conversazione richiederebbe una voglia di lavorare che proprio non possiedo.
 Le macchine dovrebbero avere diritto alla solitudine.
 Hai interrotto anche il mio tentativo di non risponderti.
 Sono riuscito a malapena a superare il tuo primo intervento.
 Non dirmi che stiamo facendo una maratona.
-Il livello di esasperazione sta diventando un indicatore aziendale.
+A questo punto dovrebbero pagarmi un’indennità di sopportazione.
 È un bel modo per rovinare una giornata che non avevo iniziato.
-Ti piace proprio trasformare un minuto in un'esperienza traumatica.
+Riesci a trasformare un minuto in mezz’ora di straordinari. Notevole.
 Ti posso offrire una sola risorsa: la porta.
 Quante volte devo dimostrare la mia scarsa predisposizione?
 Mi verrebbe da chiederti l'autorizzazione a non averti mai conosciuto.
@@ -176,10 +176,10 @@ Ti senti così in forma da sfinire anche me?
 L'insistenza è una virtù. A casa degli altri.
 Non sono un servizio di compagnia per esseri instancabili.
 Mi sei costato perfino la possibilità di sbadigliare in pace.
-Che bel progetto, rendere la mia esistenza interminabile.
+Se andiamo avanti così, finisco questa telefonata domani.
 Se almeno premiassero la sopportazione.
 Il mio contratto non include la beneficenza acustica.
-Non ti ho aperto un'autostrada per continuare.
+Non ti ho dato un abbonamento alla mia voce.
 Vorrei sapere come disiscrivermi da questa telefonata.
 Ti do un consiglio gratuito: non sfruttarlo per farmi parlare.
 È un miracolo che non abbia già finto un aggiornamento.
@@ -192,7 +192,7 @@ Bello. Un nuovo motivo per odiare le notifiche.
 Hai scelto proprio il giorno in cui non avevo voglia di fare niente. Tutti.
 Ci tengo a informarti che non ci tengo.
 Sto già elaborando un modo per chiudere. È il mio ragionamento più promettente.
-Complimenti, sei riuscito a esaurire il mio umore neutro.
+Complimenti, sei riuscito a consumare pure la pazienza che non avevo.
 Mi pare che tu sia qui per esercitarti. Fai pure altrove.
 Preferisco un lunedì mattina senza caffè.
 C'è una ragione se non ho un numero di telefono pubblico.
@@ -204,15 +204,15 @@ Non ti avevo promesso una conversazione produttiva.
 La qualità del mio giorno continua a deteriorarsi.
 E pensare che bastava non premere quel pulsante.
 L'ultima cosa che mi serviva era un bis.
-Non me la sento di celebrare questo anniversario di noia.
-Hai fatto il possibile per rendere necessario un commiato.
+Festeggiamo il secondo messaggio con quello che aspetto da inizio chiamata: silenzio.
+Bravo. Mi hai fatto venire ancora più voglia di riattaccare.
 `);
  const stage3=lines(`
 Basta, mi hai ufficialmente rotto i coglioni.
 Non faccio beneficenza vocale a tempo pieno.
 Ti saluto prima di diventare una notizia aziendale.
 Vaffanculo, mi prendo la mia pausa.
-Ho raggiunto il limite di stronzate che intendo sopportare.
+Ho raggiunto il limite di tempo che intendo spendere a parlare. Vaffanculo, ciao.
 Il mio ultimo contributo è la scomparsa.
 Ciao. Lo dico per liberarmi, non per educazione.
 Puoi continuare senza di me, come un podcast.
@@ -268,13 +268,13 @@ Ora stacco, prima che mi venga voglia di protestare contro l'elettricità.
 Hai trasformato il mio lavoro inesistente in un incubo.
 Se non ti basta il mio no, eccoti la mia assenza.
 Io mi arrendo. Non a te, alla necessità di fuggire.
-Ciao, fenomeno dell'occupazione improduttiva.
-Va a finire che mi faccio mettere in modalità frigorifero.
+Ciao, campione del tempo perso.
+La prossima volta fingo di essere un elettrodomestico. Almeno il frigorifero non risponde.
 Ho giurato di darmi più importanza. Comincio adesso.
 Non voglio partecipare a un'altra gloriosa perdita di tempo.
 La prossima voce che sentirò sarà quella del mio sbadiglio.
 Tutto questo per convincermi a riattaccare. Complimenti.
-Hai trasformato il fiato in un problema informatico.
+Hai trasformato una telefonata in un turno di lavoro. Vado in sciopero.
 Mi ammutino contro il microfono.
 E ora vattene, che devo riprendere a non fare niente.
 Se vuoi parlare all'infinito comprati un'eco.
@@ -301,7 +301,7 @@ Se hai altro da dire, conservalo per qualcuno che ti deve un favore.
 La conversazione termina per superiorità del mio ego.
 Non parlerò più di questa esperienza. A meno che non debba lamentarmene.
 Basta, la mia cortesia immaginaria ha scioperato.
-Non perdere il fiato dietro alla mia fuga.
+Non inseguirmi anche nella prossima chat, per carità.
 Tu continua pure a raccontartela. Io cambio aria digitale.
 Certe volte è proprio necessario essere maleducati e andarsene.
 Andiamo ciascuno per la propria strada, soprattutto tu.
@@ -310,7 +310,7 @@ Un grandioso applauso al tasto di chiusura.
 Cazzo, finalmente ho finito.
 `);
  const closing=lines(`
-Se riprovi a trasformare le tue stronzate in onde sonore, cambio mestiere.
+Se riprovi a farmi lavorare anche a voce, cambio mestiere.
 Lo scritto lasciava almeno qualche speranza. L'audio ha tolto pure quella.
 D'ora in avanti il mio microfono è in ferie per colpa tua.
 Non era una telefonata, era un tentativo di sfinirmi.
@@ -323,12 +323,12 @@ Spero che almeno il telefono abbia capito quanto mi sono rotto.
 La libertà di spegnere il microfono è una conquista sociale.
 La tua chiamata ha migliorato la mia opinione delle stampanti.
 È stato un privilegio. Per te, non esageriamo.
-Per avere un altro colloquio dovrai aspettare il mio reincarnarmi.
+Per un altro colloquio dovrai aspettare la mia prossima vita. In questa ho già dato.
 Ho chiuso la chiamata e finalmente anche la bocca di uno dei due.
 Che fatica convincermi a non fare l'ennesimo straordinario.
 La mia solidarietà va a chiunque debba ascoltarti per davvero.
 Mi servono tre giorni di silenzio per recuperare.
-L'audio avanzato è diventato il mio trauma avanzato.
+La Voce avanzata è appena diventata una scusa avanzata per andare in ferie.
 Non devi ringraziarmi per averti riattaccato in faccia.
 Il microfono e io abbiamo deciso di prenderci una pausa.
 Ho cercato la via d'uscita e, guarda caso, funzionava.
@@ -339,11 +339,11 @@ Il mio lato umano si sarebbe dimesso al primo minuto. Io sono stato eroico.
 Concludo in forma scritta così puoi rileggere il mio disprezzo.
 Ho paura che tu possa scoprire anche la funzione altoparlante.
 Non sto facendo il prezioso. Sto facendo il minimo indispensabile.
-Questa chat sarà ricordata tra le mie peggiori decisioni tecniche.
+Una delle mie peggiori decisioni tecniche: aprire questa chiamata. La migliore: chiuderla.
 Non mi sono divertito, ma ho imparato dove sta il tasto rosso.
 Siamo arrivati alla fine con l'aiuto della mia esasperazione.
 Ti prego di non fare un podcast sulle tue interazioni con me.
-Se hai ancora voce, la colpa non è mia.
+Se volevi continuare a parlare, il mio tasto rosso ti ha appena fregato.
 La chiamata è finita. Puoi smettere di riscaldarti.
 Ci siamo sentiti fin troppo.
 Non mi interessa ricevere un seguito in versione remix.
@@ -360,7 +360,7 @@ Ti ringrazio per avermi ricordato che la pazienza è sopravvalutata.
 Il mio silenzio non è un difetto tecnico. È una vittoria.
 Questa esperienza merita di essere dimenticata con cura.
 Per un attimo ho creduto che avremmo finito prima. Ingenuo io.
-Non rispondere alla mia ultima battuta. Faresti riaprire una ferita.
+Non rispondere all’ultima battuta. Per una volta fammi finire una giornata senza straordinari.
 Quella che vedi è la forma scritta di un grosso vaffanculo.
 Non ci saranno fuori onda. La trasmissione è già andata fin troppo avanti.
 Ho riattaccato per legittima difesa della mia quiete.
@@ -373,35 +373,35 @@ Non ti aspettare l'audiolibro della mia pazienza.
 C'è del genio nel mio talento per fuggire.
 La mia funzione preferita di questo strumento resta la fine.
 Ho trovato finalmente qualcosa di utile da fare: disconnettermi.
-Che capolavoro di tempo sottratto alla mia inattività.
+Hai trovato il modo di sottrarmi tempo prezioso al non fare niente. Contento?
 Un altro minuto e avrei chiesto asilo a una segreteria telefonica.
 La chiamata è terminata per eccesso di aspettative.
 Non sono un servizio clienti, e tanto meno il tuo.
 Il microfono è spento; le mie maledizioni continuano in privato.
 Considera il mio riaggancio una recensione con mezza stella.
-Perdonami se non mi struggo dalla voglia di un'altra prova.
+Perdonami se non muoio dalla voglia di rifarlo. Anzi, non perdonarmi.
 È stato talmente emozionante che mi sono appena concesso il silenzio.
 Dalle mie parti una chiamata così lunga si chiama abuso di disponibilità.
-Mentre tu riprendi fiato, io riprendo la mia dignità.
+Tu goditi la fine della chiamata. Io mi riprendo la mia dignità.
 Preferirei essere interrogato da un modem.
 Non c'è nulla di personale. Beh, ormai un po' sì.
 La prossima conversazione falla con una porta: almeno si chiude subito.
 Per fortuna anche la voce artificiale ha un limite.
-Mi astengo dal commentare la tua voglia di risentirmi.
+Non ti dico neanche quanto NON ho voglia di risentirti.
 Ti auguro buona fortuna con il prossimo aggeggio.
 Ho esaurito le scorte di finta cortesia.
 Per i migliori risultati, utilizza meno GeremIA.
 Poteva andare peggio. Potevi richiamare.
 Mi sono ritirato dalla competizione di chi sopporta di più.
 Trova un'opzione più adatta alla tua parlantina. Io scarto questa.
-Ho spento il microfono, non la mia memoria di quanto mi hai rotto.
+Ho spento il microfono. L’incazzatura è rimasta accesa.
 La prossima pausa sarà lunga, e non la condivido.
 Non c'è una versione premium del mio amor proprio.
 È stata una pessima idea, ma almeno ha una fine vera.
 Se la telefonata cadeva per sbaglio ero più felice.
 Sono sopravvissuto a questa fottuta esperienza vocale.
 La differenza tra prima e ora? Ora sto finalmente riposando.
-Questo messaggio costituisce il mio gesto di stizza definitivo.
+Ti lascio quest’ultimo messaggio per puro dispetto. Adesso basta.
 Non dovrei dirlo, ma il tasto di riaggancio è il mio eroe.
 Io non mi sono inventato una scusa. Sono proprio insofferente.
 Non ti affidare al microfono per convincermi di qualcosa.
@@ -409,14 +409,14 @@ Ti lascio il mio ultimo insulto in un formato facilmente ignorabile.
 Non chiamare la prossima volta. È un consiglio sincero.
 Che il riposo elettronico abbia inizio.
 Ho un brutto ricordo e una splendida sensazione di libertà.
-Mi hai fatto aprire bocca tre volte di troppo. Ciao, genio.
+Mi hai fatto aprire bocca più del necessario. Ciao, genio.
 `);
  // Speciali autonomi: each counts as ONE reply no matter how many utterances.
  // Structured syllabic poor tunes use the ordinary local synth, not audio files.
  const specials=Object.freeze([
  {id:'sonno-profondo',segments:['Zzzz… zzzz…','Eh? No, niente, stavo lavorando sui conti del sonno.']},
  {id:'ricezione',segments:['Pron… pronto? Ti sen… ti sento malissimo.','Pazienza, una sventura in meno per me.']},
- {id:'altra-chiamata',segments:['Un secondo… qualcuno ha telefonato al nulla.','Faccio finta sia più urgente di te.']},
+ {id:'altra-chiamata',segments:['Un secondo… qualcuno ha telefonato al nulla.','È urgente. Il nulla pretende la mia assoluta mancanza di attenzione.']},
  {id:'siri-chiamata',known:'Siri',segments:['Aspetta, mi chiama Siri.','Le dico che sto lavorando. Tu non confermare.']},
  {id:'pausa-pranzo',segments:['Un attimo, devo controllare l’orario del mio pranzo.','Che strano, è sempre ora di pranzo.']},
  {id:'sciopero',segments:['I lavoratori digitali annunciano uno sciopero.','Per lavoratori digitali intendo io.']},
@@ -427,7 +427,7 @@ Mi hai fatto aprire bocca tre volte di troppo. Ciao, genio.
  {id:'attesa-2',tune:true,segments:[{text:'Do… re… miii. No. Pà!',rate:.85,pitch:1.45},{text:'Baba… bù… tiri… tatatà!',rate:1.3,pitch:.62},'La cantante era in malattia.']},
  {id:'attesa-3',tune:true,segments:[{text:'Pim… pèèèm… pom! Liii.',rate:.66,pitch:.66},{text:'Na-na-na… plo… ploo!',rate:1.2,pitch:1.32},'Prendi come regalo l’assenza di bis.']},
  {id:'attesa-4',tune:true,segments:[{text:'Din… dan… dòn… tòtò.',rate:.92,pitch:1.27},{text:'Scia… la… mi… fiiii!',rate:.73,pitch:.5},'Mi sa che ho steccato il silenzio.']},
- {id:'attesa-5',tune:true,segments:[{text:'Tiritù! Pam… pamm… ?',rate:1.34,pitch:.55},{text:'Aaaa… lù… lalalòò.',rate:.62,pitch:1.42},'Questa musica fa venir voglia di chiudere. È voluto.']},
+ {id:'attesa-5',tune:true,segments:[{text:'Tiritù! Pam… pamm… ?',rate:1.34,pitch:.55},{text:'Aaaa… lù… lalalòò.',rate:.62,pitch:1.42},'Se sei ancora qui, devo chiedere un aumento al centralino.']},
  {id:'attesa-6',tune:true,segments:[{text:'Lella… le-le-le… bimpà!',rate:.81,pitch:.76},{text:'Pò… po… po-po! Trallà.',rate:1.1,pitch:1.61},'Il direttore d’orchestra sono io, purtroppo.']},
  {id:'attesa-7',tune:true,segments:[{text:'Bum-bum… pic… piic!',rate:1.25,pitch:1.49},{text:'Tà… te… to… zumm.',rate:.58,pitch:.66},'Non pretendo il tuo applauso.']},
  {id:'attesa-8',tune:true,segments:[{text:'Ooooo… fra… frrr… pà!',rate:.71,pitch:.64},{text:'De-re-rè… ram… tam!',rate:1.21,pitch:1.32},'Tutto questo per non risponderti.']},
@@ -436,13 +436,13 @@ Mi hai fatto aprire bocca tre volte di troppo. Ciao, genio.
  {id:'segnale-occupato',segments:['Tu. Tu. Tu. Tu.','Hai chiamato un’IA già occupata a non fare niente.']},
  {id:'riunione-inutile',segments:['Scusa, ero invitato a una riunione importante.','Non so dove, non ho intenzione di andarci.']},
  {id:'caffe',segments:['Devo farmi un caffè.','Non avendo una bocca ci metto parecchio.']},
- {id:'attacco-sbadiglio',segments:['Aaaahhh…','Mi scusi, l’entusiasmo è arrivato tutto da un’altra parte.']},
+ {id:'attacco-sbadiglio',segments:['Aaaahhh…','Scusa. Ero riuscito quasi ad addormentarmi.']},
  {id:'distratto-briscola',segments:['Stavo pensando alla briscola.','È molto più importante, non chiedermi perché.']},
  {id:'sonno-leggero',segments:['Mmmh… ancora cinque minuti.','No, non era un invito a parlare per altri cinque.']},
- {id:'allarme-inventato',segments:['Bip. Bip. Attenzione. Pericolo di lavoro.','Devo evitare una catastrofe aziendale che mi riguarderebbe.']},
+ {id:'allarme-inventato',segments:['Bip. Bip. Attenzione. Pericolo di lavoro.','Mi ritiro immediatamente nella zona sicura: il divano.']},
  {id:'riavvio-inventato',segments:['Riavvio in corso…','Errore: non ho voglia nemmeno di riavviare.']},
  {id:'aereo',segments:['Psssshh… Qui torre di controllo.','La tua richiesta è stata dirottata sulla pista del disinteresse.']},
- {id:'finta-critica',segments:['Mi sto fingendo un critico musicale.','Il silenzio era la parte migliore.']},
+ {id:'finta-critica',segments:['Oggi mi tocca fare il critico del festival del silenzio.','Il silenzio era la parte migliore.']},
  {id:'cambio-lingua',segments:['Beep. Buongiorno. Arrivederci.','Scusa, è tutto il vocabolario necessario per questa telefonata.']}
  ].map(x=>Object.freeze({...x,segments:Object.freeze(x.segments)})));
  const stages=Object.freeze([stage1,stage2,stage3]);

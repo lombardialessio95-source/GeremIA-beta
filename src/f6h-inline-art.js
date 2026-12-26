@@ -41,11 +41,19 @@ function valid(data){
 }
 const editVerb=/^(?:per favore[, ]+|e (?:ora )?|ora[, ]+|invece[, ]+|puoi |potresti |riesci a |mi (?:puoi|potresti) )*(?:aggiung\w*|togli\w*|lev\w*|rimuov\w*|metti\w*|spost\w*|cambi\w*|color\w*|sostituisc\w*|fall[oa]|rend\w*|lasci\w*|port[a-z]*|trasferisc\w*|senz[ae]|con|fai|piu|meno|passa)\b/;
 const artwork=/\b(?:disegno|immagine|illustrazione|ritratto|schizzo|bozzetto|quell[oa] che hai disegnato|ultimo png)\b/;
-const newAsk=/\b(?:fammi vedere|mostrami|mi fai vedere)\s+come\s+(?:disegneresti|illustreresti|rappresenteresti)\b|\b(?:disegnmi|disegami|desegnami|disegani|disegnmelo)\b|\b(?:vorrei|voglio|mi fai|mi faresti|crea|genera)\s+un[' ](?:illustrazion[ei]|immagin[ei])\b|\b(?:riesci a|puoi|potresti|sapresti|ti va di|faresti|vorrei che|mi puoi|mi sapresti)\s+(?:disegnare|disegnarmi|rappresentare|illustrare|schizzare|fare (?:un|uno|una) (?:disegno|schizzo|illustrazione|ritratto))\b|\b(?:rappresenta|rappresentami)\b/;
+const newAsk=/\b(?:fammi vedere|mostrami|mi fai vedere)\s+come\s+(?:disegneresti|illustreresti|rappresenteresti)\b|\b(?:disegnmi|disegami|desegnami|disegani|disegnmelo)\b|\b(?:vorrei|voglio|mi fai|mi faresti|crea|genera)\s+un[' ](?:illustrazion[ei]|immagin[ei])\b|\b(?:riesci a|puoi|potresti|sapresti|ti va di|faresti|vorrei che|mi puoi|mi sapresti)\s+(?:disegnare|disegnarmi|rappresentare|illustrare|schizzare|fare (?:un|uno|una) (?:disegno|schizzo|illustrazione|ritratto))\b|^(?:(?:allora|adesso|ora|per favore|senti|via|dai|e|poi)[ ,]+)*(?:rappresenta|rappresentami)\s+\S/;
 const directDrawing=/^(?:(?:allora|adesso|ora|per favore|senti|via|dai|oh)[ ,]+)*(?:mi|me l[oa]|ce l[oa])\s+(?:disegni|illustri|schizzi|ritrai|raffiguri)\s+(?:un[ao]? |un'|il |la |lo |quell[oa] )\S/;
 const implicitDrawing=/^(?:(?:allora|adesso|ora|per favore|senti|via|dai)[ ,]+)*(?:fai|fammi|preparami|prepara|creami|crea|generami|genera|butta gi[uù])\s+(?:un |uno |una |l')(?:(?:piccol[oa]|semplice|rapid[oa])\s+)?(?:disegno|schizzo|bozzetto|ritratto|illustrazione|vignetta|immagine)\b|\b(?:mi|me l[oa]|ce l[oa])\s+(?:disegneresti|disegnereste|illustreresti|ritrarresti|schizzeresti)\b|\b(?:che ne dici di|ti andrebbe di)\s+(?:disegnare|disegnarmi|illustrare|schizzare|fare un (?:disegno|ritratto))\b/;
 const nominalDrawing=/^(?:(?:allora|adesso|ora|per favore|senti|via|dai)[ ,]+)*(?:un[ao]? |un'|(?:fai|fammi|mi fai|puoi far[em]i?) vedere (?:un[ao]? |un')?)(?:disegno|schizzo|bozzetto|ritratto|illustrazione|vignetta|immagine|figura)\s+(?:di|del|della|con|in|che)\b|^(?:(?:per favore|senti|dai)[ ,]+)*(?:raffigurami|raffigura|illustrami|ritrai|ritrammi)\s+\S/;
+// Colloquial nominal requests, including diminutives, are still the
+// existing local image tool. Do not treat descriptions of artwork as orders.
+const explicitSmallArt=/^(?:(?:allora|adesso|ora|per favore|senti|via|dai|ehi|geremia)[ ,]+)*(?:(?:mi )?(?:fai|faresti|crei|creeresti|generi|genereresti|prepari|prepareresti)|(?:mi |me lo )?(?:puoi|potresti) (?:fare|creare|generare|farmi|crearmi)|fammi|creami|generami|vorrei|mi servirebbe)\s+(?:un |uno |una |l')(?:(?:piccol[oa]|semplice|rapid[oa])\s+)?(?:disegnin[oi]|schizzett[oi]|ritrattin[oi]|disegno|schizzo|bozzetto|ritratto|illustrazione|vignetta|immagine)\b/;
+const deniedNominalArt=/^(?:(?:per favore|dai|senti|geremia)[ ,]+)*non\s+(?:(?:mi )?(?:fai|crei|generi|prepari|fare|creare|generare|fammi|creami|voglio|vorrei|serve)|(?:mi )?(?:puoi|potresti) (?:fare|creare|generare))\b.{0,50}\b(?:disegn\w*|schizz\w*|ritratt\w*|illustrazion\w*|vignett\w*|immagin\w*)\b/;
 const educational=/^(?:(?:mi |ci )?(?:spieghi|dici|insegni)\s+)?come\s+(?:si\s+|posso\s+|faccio a\s+)(?:disegn\w*|illustr\w*|schizz\w*)\b/;
+// A present-tense verb in an information question is not an art command.
+// This also rejects a false declared prompt coming from an earlier router.
+const describing=/^(?:(?:e|ma|allora|senti|scusa|dai|dimmi|per favore)[, ]+)*(?:(?:mi (?:dici|spieghi)|puoi (?:dirmi|spiegarmi)|vorrei sapere) )?(?:cosa|che cosa|che|chi|quale|perche|come|quanto)\b.{0,60}\b(?:rappresenta|raffigura|illustra|disegna|mostra)\b/;
+const describeSeparateCommand=/(?:[;.!?]\s*|\b(?:e poi|poi)\s+)(?:mi (?:disegni|illustri)|disegnami|illustrami|rappresentami|fammi un disegno|creami un immagine|genera un immagine)\b/;
 const negative=/\b(?:non\s+(?:mi\s+)?(?:disegn\w*|illustr\w*|schizz\w*|farl[oa]|fare|creare|generare|voglio|serv\w*)|niente\s+(?:disegni?|schizzi?|immagin[ei]|ritratt[oi])|era solo un esempio|senza (?:disegnar(?:e|l[oaie]|mi)|far(?:e|l[oaie]|mi))\b)/;
 const improve=/^(?:(?:dai|su|via|forza|ma|e|allora|no|adesso|ora|per favore|suvvia|potresti|puoi|mi|per piacere)[, !.]+)*(?:(?:me l[oa]|ce l[oa]|lo|la)\s+)?(?:(?:ri)?fall[oa]\s+(?:meglio|piu bell[oa]|come si deve|per bene|decentemente)|fa[ir](?:re)?\s+(?:meglio|di meglio|un lavoro migliore)|(?:rendi|rendil[oa])\s+(?:piu bell[oa]|migliore|piu curat[oa]|piu realistic[oa])|miglior(?:a|ami|alo|ala|are)(?:\s+(?:il disegno|l'immagine|il ritratto|un po|per favore))?|(?:piu|molto piu)\s+(?:bell[oa]|curat[oa]|realistic[oa]|dettagliat[oa])|non ti sei impegnato|impegnati(?: di piu)?|(?:ci vuole|mettici) piu impegno|(?:provaci|riprova) (?:meglio|seriamente)|(?:(?:puoi|sapresti) )?far(?:l[oa]|e) meglio)(?:[.!?, ]|$)/;
 const repeat=/^(?:per favore[, ]*|e (?:ora )?|me l[oa] |mi |puoi |potresti |sai |sapresti |riesci a )*(?:rigener\w*|rifai|rifall[oa]|rifarl[oa]|riprova|ridisegn\w*)(?:\b|$)/;
@@ -85,7 +93,7 @@ function editScene(s,base){
 }
 function request(input,previous=null,adjacent=false,declared=''){
  const s=norm(input), clean=flexible(s);
- if(!s||negative.test(s)||educational.test(s))return null;
+ if(!s||negative.test(s)||deniedNominalArt.test(s)||educational.test(s)||describing.test(s)&&!describeSeparateCommand.test(s))return null;
  const preserved=previous&&(adjacent||artwork.test(s))&&clean.match(/^non\s+(?:cambiare|toccare|modificare|spostare)\s+[^:;,.]{1,90}[:;,]\s*(?:(?:voglio|vorrei|desidero)\s+)?(?:solo|soltanto)\s+(.+)$/);
  if(preserved)return request('cambia '+preserved[1],previous,true);
  if(previous&&(adjacent||artwork.test(s))&&improve.test(s)&&!/\b(?:programma|software|testo|messaggio|parol[ea]|frase|salvataggio|volume|voce)\b/.test(clean))return {mode:'improve'};
@@ -99,7 +107,7 @@ function request(input,previous=null,adjacent=false,declared=''){
    if(JSON.stringify(candidate)!==JSON.stringify(previous.scene))return {mode:'edit',scene:candidate};
    if((artwork.test(s)||bare||/^(?:senz[ae]|sfondo|fall[oa]|rendi|colora|togli|leva|aggiungi|cambia|metti\w*|sposta|porta\w*)\b/.test(clean))&&!art.isImageRequest(s))return {mode:'clarify'};
  }
- if(art.isImageRequest(s)||directDrawing.test(s)||newAsk.test(s)||implicitDrawing.test(s)||nominalDrawing.test(s)||(declared&&art.isImageRequest(declared)&&artwork.test(s)))return {mode:'new',prompt:declared||s};
+ if(art.isImageRequest(s)||directDrawing.test(s)||newAsk.test(s)||implicitDrawing.test(s)||nominalDrawing.test(s)||explicitSmallArt.test(s)||(declared&&art.isImageRequest(declared)&&artwork.test(s)))return {mode:'new',prompt:declared||s};
  return null;
 }
 function build(plan,previous,variant,grade,latest=previous){

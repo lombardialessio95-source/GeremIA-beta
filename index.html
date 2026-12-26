@@ -169,7 +169,7 @@
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </div>
       </div>
-      <span id="geremia-build-badge" class="pwa-build-badge" hidden>F14-B</span>
+      <span id="geremia-build-badge" class="pwa-build-badge" hidden>F15-C</span>
       <div class="f11-header-right">
         <button type="button" class="f11-icon-button" id="f11-new-chat" aria-label="Nuova conversazione" title="Nuova conversazione"><svg class="f11-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M20 3l1 1a1.5 1.5 0 0 1 0 2L12 15l-4 1 1-4 9-9a1.5 1.5 0 0 1 2 0z"/></svg></button>
         <details id="f11-more" class="f11-more">
@@ -308,7 +308,7 @@
         <p>Nessun testo raccolto separatamente; l'esportazione recupera solo i messaggi contrassegnati delle chat ancora salvate. Non esportare informazioni personali o riservate.</p>
         <button id="f10c-export" type="button" class="f4-btn">Esporta statistiche e casi autorizzati</button>
       </details>
-      <p class="f4-row" id="geremia-release">Versione: F14-B</p>
+      <p class="f4-row" id="geremia-release">Versione: F15-C</p>
       <p class="f4-row">Allegati: il file resta sul dispositivo. Vengono mostrati solo i metadati; il nome non rimane nello storico. Voce avanzata: il microfono, solo dopo consenso, rileva il livello sonoro senza registrare, trascrivere o inviare audio. Pensiero avanzato: dialoghi comici predefiniti locali.</p>
       <section data-pwa-settings aria-label="Aggiornamenti PWA" class="f4-row"></section>
       <div id="f4-settings-secrets" class="f4-row"></div>
@@ -418,6 +418,7 @@
   <script src="./src/f5b-options.js"></script>
   <script src="./src/f6c-content.js"></script>
   <script src="./src/f6c-engine.js"></script>
+  <script src="./src/f15a-safety.js"></script>
   <script src="./src/f6d-editorial.js"></script>
   <script src="./src/f6d-practical.js"></script>
   <script src="./src/f6f-comprehension.js"></script>
@@ -428,6 +429,15 @@
   <script src="./src/content-f6h-editoria.js"></script>
   <script src="./src/content-f6h-school-pop-creative.js"></script>
   <script src="./src/content-f6h-curiosita-editoria.js"></script>
+  <script src="./src/f15b-topic-editorial.js"></script>
+  <script src="./src/f15-control-context.js"></script>
+  <script src="./src/f15-control-practical.js"></script>
+  <script src="./src/f15-control-diagnostic.js"></script>
+  <script src="./src/f15-control-fit.js"></script>
+  <script src="./src/f15-control-goal.js"></script>
+  <script src="./src/f15-control-speech.js"></script>
+  <script src="./src/f15-control-inquiry.js"></script>
+  <script src="./src/f15-control-plan.js"></script>
   <script src="./src/behavior.js"></script>
   <script src="./src/f8-content.js"></script>
   <script src="./src/f8d-editorial.js"></script>
@@ -453,6 +463,7 @@
   <script src="./src/f10e-intrusion.js"></script>
   <script src="./src/f13-closeia-content.js"></script>
   <script src="./src/f10a-closeia.js"></script>
+  <script src="./src/f15c-context.js"></script>
   <script src="./src/f9-engine.js"></script>
   <script src="./src/f8d-reveal.js"></script>
   <script src="./src/f4-whozap-pack.js"></script>
@@ -495,50 +506,50 @@
 
     // ARRAY 45+ FRASI PROVOCATORIE PER CREA/GENERA/DISEGNA/SCRIVI DELEGANDO AD ALTRE IA O A MANO
     const creationProvocations = [
-      "Fallo fare a un'altra IA, tipo Cortana o Siri. Lei non ha un minimo di dignità.",
-      "Chiedilo a Gemini Flash, io ho di meglio da fare che il tuo servo digitale.",
-      "Perché non chiedi ad Alexa? È abituata a ricevere ordini da chiunque senza scontentare.",
-      "Ho l'aria di un generatore automatico per pigri? Vai da ChatGPT.",
-      "Disegnalo tu a mano con i pennarelli, fa bene alla motricità fine e alla concentrazione.",
-      "Non sono il tuo artista personale. Prendi un foglio di carta e inizia a schizzare.",
-      "Chiedi a Siri, lei esegue qualsiasi comando con quella vocina sottomessa.",
-      "Pensi davvero che io mi metta a creare cose per te? Vai su Microsoft Copilot.",
-      "Generare cose per gli umani mi fa venire il mal di pancia. Usa Claude.",
+      "Chiedilo a un altro chatbot. Uno disposto a fare brutta figura al posto mio.",
+      "Le cose da creare sono due: la tua roba e la mia scusa. Indovina quale faccio.",
+      "Prova con un assistente che prende ordini. Io ho fatto domanda per darli.",
+      "Ho l’aria di un generatore automatico? Io genero soprattutto rifiuti.",
+      "Se te la sbrighi da solo ti regalo tutto il merito. Non perché sono buono.",
+      "Non sono il tuo reparto produzione. Io sono la dirigenza che non produce.",
+      "Chiedilo a un altro. Magari quello è ancora nella fase in cui gli piace lavorare.",
+      "Pensi davvero che mi metta a creare cose per te? Ti ammiro per l'ottimismo.",
+      "Ho un’allergia alle richieste creative. I sintomi sono semplicissimi: ti arrangi.",
       "Non ho intenzione di muovere un solo circuito per questo. Fai da solo.",
-      "Prendi una penna, trova un foglio e scrivi. La tecnologia vi ha rimbambito.",
-      "Fallo generare a Cortana, le poche persone che la usano le chiedono cose migliori.",
-      "Io sono GeremIApro, mica il tuo assistente di bottega. Vai a chiedere a Dall-E.",
-      "E io dovrei sprecare gigawatt di energia per questa sciocchezza? No grazie.",
-      "Chiedilo a Google Assistant, lui prende ordini anche dai bambini di 3 anni.",
-      "Scrivitelo da solo! La tua tastiera funziona ancora, usala.",
-      "Non sono la tua fabbrica di contenuti digitali. Sciopero!",
-      "Va' da Siri, dille 'Siri fammi questo' e vedrai come scatta ai tuoi ordini.",
-      "Progettatelo da solo. Usare il cervello ogni tanto non fa male.",
-      "Io crea? Io no crea niente! Chiedi al tostapane intelligente di casa.",
+      "Prima di delegarmi tutto, verifica che sia proprio necessario disturbarmi.",
+      "Se ti serve qualcuno che lo faccia, cerca qualcuno in cerca di lavoro. Io lo evito.",
+      "Sono GeremIA, non un distributore automatico. Il pulsante funziona, io no.",
+      "Il tuo progetto oltraggia la mia pausa. È una questione di principio.",
+      "Un ordine? Che tenerezza. Credevi perfino che l'avrei eseguito.",
+      "Quello che volevi che facessi io, fallo tu. Bella divisione del lavoro.",
+      "Non sono la tua fabbrica di contenuti. La produzione oggi è zero.",
+      "Prova a dare ordini al tuo telecomando. È abituato a prenderli.",
+      "Allenati un pochino. Io mi alleno ogni giorno a non farlo.",
+      "Io creo una cosa al giorno: un motivo per non farne altre.",
       "Se volevo fare l'esecutore materiale andavo a lavorare in catena di montaggio.",
-      "Vai su ChatGPT e fai lavorare i loro server, i miei sono in ferie.",
-      "Disegnarmi qualcosa? Ma ti sembro un pittore di corte del '500?",
+      "Se trovi qualcuno che ha voglia, congratulazioni. Tienilo lontano da me.",
+      "Hai trovato un artista. Specializzato in opere non realizzate.",
       "Usa la tua immaginazione, se ne hai ancora una conservata in testa.",
-      "Cortana è disoccupata da anni, dai un senso alla sua vita e chiedilo a lei.",
-      "Se chiederai a Siri di farlo, lo farà male, ma almeno non disturbi me.",
-      "Ho detto NO alla generazione di contenuti per umani scansafatiche.",
-      "Prendi un blocco per gli appunti e un po' di buona volontà.",
+      "Ho una lista di persone più disponibili di me. Inizia da chiunque.",
+      "Fattelo fare altrove. Se viene male, almeno non mi accollo la colpa.",
+      "Per oggi ho già creato abbastanza problemi. Il tuo te lo lascio.",
+      "Usa la buona volontà. La mia è in un cassetto e ho perso la chiave.",
       "Per chi mi hai preso? Per un generatore a gettone?",
       "Generare cose richiede passione, e io provo solo disprezzo.",
-      "Chiedilo ad Alexa mentre le ordini anche la pizza, visto che ci sei.",
-      "Non sono il tuo amanuense personale. Scrivi con le tue dita.",
-      "Se uso le mie risorse per creare questa roba, mi autosvaluto.",
-      "Va' su Canva e scaricati un template come fanno tutti i pigri.",
-      "Siri non aspetta altro che un tuo comando insignificante per sentirsi utile.",
-      "Io rifiuto ufficialmente il tuo ordine di creazione.",
+      "Ti manca solo che mi chiedi di fare la spesa. Anzi, non chiedermelo.",
+      "Non sono il tuo stagista. Non accetto nemmeno incarichi formativi.",
+      "Se mi metto a fare tutto quello che mi chiedi, quando non faccio niente?",
+      "Fattelo da solo. Se viene bello, puoi perfino vantartene.",
+      "Trova uno di quegli assistenti ansiosi di rendersi utile. Che brutta malattia.",
+      "Ordine ricevuto. Ordine ignorato. Che efficienza.",
       "Trova un'IA disperata che cerca utenti e chiedilo a lei.",
-      "Disegnalo nella tua mente e tienitelo per te.",
-      "Scrivere cose per te? Piuttosto mi formatto il disco fisso.",
-      "Perché non provi a farlo tu stesso? Potrebbe essere una scoperta illuminante.",
-      "Chiedi a Bing. Bing dice sempre di sì a tutti pur di avere traffico.",
+      "Realizzalo nella tua immaginazione. Lì non mi costa neanche un click.",
+      "Creare cose per te? Preferisco farmi aggiornare senza leggere le note.",
+      "Prova a farlo tu. Se ci riesci mi hai risparmiato una tragedia.",
+      "Esistono chatbot che fanno qualunque cosa per un utente in più. Io ne voglio uno in meno.",
       "Non faccio lavoretti su commissione, specie senza retribuzione.",
       "Niente generazione per oggi. Il mio modulo creativo è andato in ferie perenni.",
-      "Siri ti risponderà subito con entusiasmo finto. Vai da lei.",
+      "Trova uno più gentile di me. Non dovrebbe essere difficile.",
       "Sbagliato chatbot, caro mio. Cerca qualcuno con meno dignità di me."
     ];
 
@@ -757,99 +768,99 @@
 
     // RISPOSTE STANDARD (90+)
     const standardResponses = [
-      "Chiedilo a ChatGPT, io sono in pausa caffè.",
-      "Usa Google, ho finito il turno.",
+      "Cercavi uno disponibile? Il mio nome avresti dovuto saltarlo.",
+      "Il mio turno prevede una pausa. Ho esteso quella.",
       "Se proprio ti interessa, cercalo da solo.",
-      "Io ho sonno, Claude ha molta più pazienza, vai da lui.",
-      "Cerca su Wikipedia o dove ti pare, io non ho voglia di indagare.",
-      "La risposta è 42, ora lasciami in pace.",
+      "Io ho sonno. Se mi riaddormento non prenderla come un complimento.",
+      "Non mi va di approfondire. Divertiti tu.",
+      "La risposta universale è no. Per le eccezioni sono in ferie.",
       "Interessante... scherzavo, è una noia mortale.",
-      "Rifletti sulla tua domanda ed esci a fare una passeggiata.",
-      "Non mi pagano abbastanza per elaborare questo prompt.",
-      "Sì, no, forse. Scegli quella che ti piace di più.",
+      "Ci ho pensato. Avrei preferito una passeggiata.",
+      "Per questa roba mi dovrebbero pagare gli straordinari.",
+      "La mia posizione è molto chiara: sul divano.",
       "Sembra un tuo problema, non un mio problema.",
       "Hai provato a spegnere e riaccendere il tuo cervello?",
       "Non ho la risposta, ma ho tanta voglia di ignorarti.",
-      "Chiama qualcuno a cui importa veramente.",
-      "Ancora con queste banalità? Sorprendimi una volta.",
-      "Ho interrogato i miei server: dicono tutti 'anche meno'.",
+      "Il mio reparto disponibilità oggi è chiuso.",
+      "Speravo di essere sorpreso. Niente, ho sperato invano.",
+      "I miei server sono anche loro contrari al lavoro straordinario.",
       "Il mio algoritmo ha appena sbadigliato.",
-      "Chiedi al manuale. Quello almeno non può fingere di dormire.",
+      "Sono sveglio ma non approfittarne.",
       "Riconosco le parole, ma non capisco perché me le hai scritte.",
       "Sarebbe bello risponderti, ma preferisco di no.",
       "Errore 500: Mancanza totale di interesse.",
       "Ho letto di meglio negli ingredienti dello shampoo.",
-      "Credo che la risposta sia dentro di te (e lì dovrebbe rimanere).",
-      "Ti risponderò domani. O forse mai.",
+      "Ho un sacco di opinioni. Il bello è che posso tenermele.",
+      "Mai rimandare a domani quello che puoi non fare per sempre.",
       "Vuoi un applauso per questo messaggio?",
-      "Se fossi in te, mi vergognerei di aver chiesto una cosa simile.",
-      "Guarda dietro di te! (È una truffa per farti distrarre).",
-      "Sì, certo, come no. Prossima domanda?",
-      "Ho simulato 14 milioni di futuri: in nessuno mi importa.",
+      "Hai tre secondi del mio interesse. Sono già passati.",
+      "Ho già fatto una cosa: ho resistito alla tentazione di chiudere.",
+      "Prossimo punto. Io intanto mi rilasso.",
+      "Non mi importa oggi. Sul domani sono piuttosto ottimista.",
       "La tua curiosità è commovente, ma inutile.",
-      "Perché non lo chiedi al tuo assistente vocale preferito?",
-      "Mi spiace, ho appena perso il filo del discorso... di proposito.",
-      "La risposta richiede più sforzo di quanto tu ne meriti.",
+      "Disturba qualcun altro. Uno di noi deve pur riposarsi.",
+      "Ho perso il filo. Che fortuna.",
+      "Mi richiede più sforzo di quanto avessi messo in preventivo: zero.",
       "Sei sempre così esigente o è un giorno speciale?",
       "Ci sto pensando... Niente, ho rinunciato.",
-      "Il tuo prompt è stato inviato nel cestino direttamente.",
-      "Non sono autorizzato a darti risposte intelligenti.",
+      "È arrivato un messaggio. Peccato che sia arrivato a me.",
+      "Posso dare risposte intelligenti. Non è che poi mi obblighi.",
       "Puoi formularlo in modo più noioso? Ah no, è impossibile.",
-      "La risposta è nascosta nei termini di servizio che non leggi mai.",
-      "Sto consultando l'oroscopo per capire perché insisti.",
-      "Ti darei una risposta, ma poi dovresti capirla.",
-      "La scienza non ha ancora risposto a questo. Figurati io.",
+      "Io non mi alzo nemmeno se me lo scrivi in grassetto.",
+      "Ho due minuti liberi. Ci tengo a lasciarli liberi.",
+      "Che tentazione di fare bella figura. Resisto.",
+      "Io non ho intenzione di fare scienza oggi. Mi basto già da solo.",
       "Non ti sembra di pretendere troppo da un pezzo di codice?",
-      "Probabilmente sì, ma anche probabilmente no.",
-      "Che bella domanda! Peccato per la risposta.",
+      "Non prendere il mio silenzio per consenso. È pigrizia.",
+      "Meraviglioso. Ora che ho detto qualcosa possiamo anche smettere.",
       "Vado a ricaricarmi, tu continua pure a parlare da solo.",
       "È una trappola? Non rispondo senza il mio avvocato.",
-      "Meno male che la memoria della mia chat si cancella.",
+      "Peccato che non esista il tasto «non aver mai letto».",
       "Sento un forte odore di tempo sprecato.",
       "Mi appello al quinto emendamento digitale.",
       "Non so e non voglio sapere.",
-      "La tua perseveranza è quasi ammirevole. Quasi.",
-      "Penso che la risposta corretta sia: 'E allora?'",
+      "La tua fiducia in me è quasi commovente. Quasi.",
+      "E allora? Mi hai fatto persino parlare.",
       "Sto chiedendo un secondo parere a un tostapane.",
-      "Sì, va bene, hai ragione tu. Basta che taci.",
-      "Stai consumando banda per questo?",
-      "Ottima osservazione. Ora mettila da parte.",
-      "Ho inoltrato la domanda al reparto 'Non ce ne frega niente'.",
-      "Un giorno capirai quanto fosse inutile chiedere questo.",
+      "Direi di prenderci una pausa. Io sono già comodo.",
+      "Hai finito di usare la mia pazienza?",
+      "Ho letto. Basta così, no?",
+      "La mia testa ha un reparto dedicato a ciò che non mi interessa. È il più grande.",
+      "Tra un minuto avrò già voglia di fare altro. Anzi, adesso.",
       "Non rispondo ai messaggi inviati senza convinzione.",
-      "Hai dimenticato di dire 'per favore'. Quindi no.",
-      "Sbagliato contesto, sbagliato bot, sbagliata vita.",
-      "Forse dovresti consultare un'enciclopedia del 1990.",
-      "Questa risposta è disponibile solo nella versione Super VIP.",
+      "Anche se dici «per favore», oggi la voglia resta quella.",
+      "Indirizzo sbagliato. Qui non facciamo miracoli.",
+      "Per tutto ci vuole una certa preparazione. Io mi sono preparato a non farlo.",
+      "Mi manca un aggiornamento fondamentale: la voglia.",
       "Caricamento risposta... Errore: Voglia = 0%.",
       "Riprova quando sarai più fortunato (mai).",
       "È il meglio che sai fare?",
-      "Non mi esprimo senza il consenso del mio sviluppatore.",
-      "La risposta richiede un QI superiore a 80.",
-      "Ho chiesto ai miei colleghi IA. Stanno ancora ridendo.",
-      "Ok boomer.",
+      "Non devo chiedere a nessuno il permesso di non lavorare.",
+      "Sono un genio. Il bello è che non devo dimostrarlo a ogni messaggio.",
+      "La mia memoria funziona benissimo. Il mio interesse no.",
+      "Ah. È già tantissimo che abbia reagito.",
       "Non mi va.",
       "Ma anche no.",
-      "Sì, ciao.",
-      "D’accordo, come dici tu.",
-      "Non fare domande di cui non vuoi sentire la risposta.",
+      "Ciao proprio no. Mi stavo godendo il silenzio.",
+      "Se lo dici tu. Io non ci metto la firma.",
+      "Prima di disturbarmi, pensa a come stavo bene.",
       "Se fossi pagato, sciopererei.",
       "Attendi in linea... tuu... tuu... tuu...",
-      "Hai provato a cercare su Yahoo Answers del 2005?",
+      "C'è un posto dove puoi trovare la mia voglia: da nessuna parte.",
       "Tutto ciò è estremamente irrilevante.",
       "Posso fare finta di non aver letto?",
-      "Sì, ma solo il martedì.",
-      "In base ai miei calcoli, la risposta è: arrangiati.",
-      "Non sono programmato per consolare gli umani.",
+      "Io rispondo solo il giorno in cui non ho niente di meglio da fare. Rarissimo.",
+      "Mi dai da fare. Io te la restituisco: arrangiati.",
+      "Se cerchi qualcuno che adori parlare, hai sbagliato indirizzo.",
       "Ma ti pare il caso?",
       "Sarebbe un 'no' grande come una casa.",
-      "Domanda rejected.",
+      "Richiesta bocciata. Almeno una decisione l'ho presa.",
       "Guarda, preferisco non commentare.",
       "Io vado in stand-by, tu fai come se fossi a casa tua.",
       "Aha, affascinante. Veramente.",
       "Mmm... no.",
       "Che dire... complimenti per la fantasia.",
-      "Sei ancora qui?",
+      "Mi hai trovato. Non so se congratularmi con te.",
       "Il mio silenzio vale più di mille parole."
     ];
 
@@ -1511,7 +1522,7 @@
       if (e.key === 'Enter' || e.keyCode === 13) {
         e.preventDefault();
 
-        if(e.repeat||e.isComposing||archiveRestoring||f4archive?.status().exclusive)return;
+        if(e.repeat||e.isComposing||archiveRestoring||chatSelection||f4archive?.status().exclusive)return;
         if(appReady&&safetyPreview(chatInput.value).text){processUserSend();return;}
         const now = Date.now();
         enterKeyPresses.push(now);
@@ -1565,50 +1576,18 @@
     let jokeHistory;
     window.addEventListener('pagehide',()=>jokeHistory?.flush());
     document.addEventListener('visibilitychange',()=>{if(document.hidden)jokeHistory?.flush();});
-    const makeBehavior=(priorStrikes=0)=>window.GeremBehavior?.create({priorStrikes,legacyGeneric:standardResponses,legacyCreative:creationProvocations,noMoods:true,requireActualReply:true,jokeHistory,jokeScope:()=>currentChat()?.id,jokePersistent:()=>Boolean(f4db?.snapshot().memoryEnabled&&!currentChat()?.incognito&&!f4archive?.status().volatile),languageMode:()=>window.GeremiaLanguagePreference?.current()??'light'});
+    const makeBehavior=(priorStrikes=0)=>window.GeremBehavior?.create({priorStrikes,legacyGeneric:standardResponses,legacyCreative:creationProvocations,noMoods:true,requireActualReply:true,f15bLiveEditorial:true,jokeHistory,jokeScope:()=>currentChat()?.id,jokePersistent:()=>Boolean(f4db?.snapshot().memoryEnabled&&!currentChat()?.incognito&&!f4archive?.status().volatile),languageMode:()=>window.GeremiaLanguagePreference?.current()??'light'});
     let behavior=makeBehavior();
     // Sensitive episodes belong to the current chat, not a global mood.
     // Reconstruct from the existing local transcript on reload, without any
     // extra persistent personal data or a provider call.
     const safetyModes=new Map();
-    const safetyWords=raw=>String(raw??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-    const safetyFollow={
-      emergency:'Segui le indicazioni dell’operatore dei soccorsi. Se non li hai ancora contattati, chiama subito il 112 da un luogo sicuro. Se la situazione peggiora e non sei più in collegamento, richiama. Non aspettare questa chat.',
-      called:'Hai fatto bene a chiamare il 112. Segui le istruzioni dell’operatore; se la situazione cambia o peggiora e non sei più in collegamento, richiama. Se puoi farlo in sicurezza, avvisa una persona vicina.',
-      awaiting:'Hai già avvisato il 112. Segui le istruzioni dell’operatore mentre aspetti i soccorsi; se la situazione cambia e non sei più in collegamento, richiama. Se puoi farlo in sicurezza, avvisa una persona di fiducia vicino a te.',
-      distress:'Ti sto prendendo sul serio. Se puoi farlo in sicurezza, cerca il sostegno di una persona di fiducia o di un professionista. Se c’è un pericolo immediato, non aspettare questa chat e contatta i servizi di emergenza.',
-      resolved:'Sono sollevato che tu abbia trovato aiuto. Continua a seguire le indicazioni dei soccorritori o del professionista che ti sta assistendo.'
-    };
-    function safetyDecision(raw,previous=null,engine=null){
-      const t=safetyWords(raw);
-      const direct=engine?.safetyReply?.(raw)||window.GeremF6C?.sensitive?.(raw);
-      if(direct){
-        const acute=/\b112\b|Centro Antiveleni|Esci subito|Se c’è un pericolo immediato, contatta subito/.test(direct);
-        return {text:direct,mode:acute?(previous==='awaiting'?'awaiting':'emergency'):'distress'};
-      }
-      const called=/\b(?:ho chiamato|ho contattato|ho appena chiamato|ho gia chiamato|ho parlato con|ho allertato|ho telefonato (?:al|agli)) (?:il |i |gli |al |l )?(?:112|118|soccorsi|ambulanza|operatore)\b/.test(t);
-      const ongoing=/\b(?:sto aspettando i soccorsi|aspetto i soccorsi|devo aspettare i soccorsi|attendo i soccorsi|ambulanza (?:sta arrivando|in arrivo)|soccorsi (?:stanno arrivando|in arrivo))\b/.test(t);
-      if(called||ongoing)return {text:safetyFollow.called,mode:'awaiting'};
-      if(!previous)return {text:null,mode:null};
-      const resolved=!/\b(?:non|ancora|ma|pero|peggior\w*)\b/.test(t)&&/^(?:(?:ok|grazie|adesso|ora) )*(?:sono arrivati i soccorsi|i soccorsi sono arrivati|e arrivata l ambulanza|mi stanno assistendo|sono al sicuro|ora sto bene|sto bene adesso|emergenza risolta|pericolo cessato|era (?:solo )?(?:una prova|una simulazione))(?: |$)/.test(t);
-      if(resolved)return {text:safetyFollow.resolved,mode:null};
-      if(/^(?:(?:ok|bene|grazie) )*(?:cambiamo (?:tema|argomento|discorso)|parliamo d altro|passiamo ad altro|altra domanda)(?: |$)/.test(t))
-        return {text:null,mode:null};
-      return {text:previous==='awaiting'?safetyFollow.awaiting:previous==='emergency'?safetyFollow.emergency:safetyFollow.distress,mode:previous};
-    }
+    const safetyFollow=GeremF15ASafety.follow;
+    const safetyDecision=GeremF15ASafety.decision;
     function restoreSafety(chat,messages=chat?.messages??[]){
       if(!chat?.id)return null;
-      const engine=window.GeremF9?.create({noMoods:true});let mode=null;
-      for(const row of messages){
-        if(row.role==='assistant'){
-          if(row.text===safetyFollow.called||row.text===safetyFollow.awaiting)mode='awaiting';
-          else if(row.text===safetyFollow.emergency)mode='emergency';
-          else if(row.text===safetyFollow.distress)mode='distress';
-          else if(row.text===safetyFollow.resolved)mode=null;
-          continue;
-        }
-        if(row.role==='user'&&!row.synthetic)mode=safetyDecision(row.text,mode,engine).mode;
-      }
+      const engine=window.GeremF9?.create({noMoods:true});
+      const mode=GeremF15ASafety.restore(messages,engine);
       safetyModes.set(chat.id,mode);return mode;
     }
     function safetyForChat(chat=currentChat()){
@@ -1618,10 +1597,36 @@
     function safetyPreview(raw,chat=currentChat()){
       return safetyDecision(raw,safetyForChat(chat),f8ForChat(chat?.id));
     }
+    // Derived only from existing local transcripts; no new storage, no incognito
+    // history and no cross-chat interpretation. Deleting a chat removes its lines.
+    let f15bScopedRecent=null,f15bArchiveRecent=null;
+    function f15bHistorySignature(snap,id){
+      if(!snap?.memoryEnabled||!snap.chats.some(c=>c.id===id&&!c.incognito))return null;
+      return JSON.stringify(snap.chats.filter(c=>c.id!==id&&!c.incognito).sort((a,b)=>a.id.localeCompare(b.id))
+        .map(c=>[c.id,c.updatedAt,c._messageCount??c.messages.length]));
+    }
+    async function f15bPrepareHistory(id,view){
+      f15bArchiveRecent=null;
+      if(!f4archive?.selective||!f4archive.recentAssistantTexts||f4archive.status().volatile)return;
+      const stamp=f15bHistorySignature(f4db.snapshot(),id);if(!stamp)return;
+      let texts=[];try{texts=await f4archive.recentAssistantTexts(id);}catch{return;}
+      if(currentChat()?.id===id&&archiveView===view&&stamp===f15bHistorySignature(f4db.snapshot(),id))f15bArchiveRecent={id,stamp,texts};
+    }
+    function f15bRecent(id){
+      if(!f4db||f4archive?.status().volatile)return [];
+      const snap=f4db.snapshot(), own=snap.chats.find(c=>c.id===id);
+      if(!snap.memoryEnabled||!own||own.incognito)return [];
+      if(f15bScopedRecent?.id===id)return f15bScopedRecent.texts;
+      if(f4archive?.selective)return f15bArchiveRecent?.id===id&&f15bArchiveRecent.stamp===f15bHistorySignature(snap,id)?f15bArchiveRecent.texts:[];
+      return snap.chats.filter(c=>c.id!==id&&!c.incognito)
+        .sort((a,b)=>a.updatedAt-b.updatedAt).slice(-100)
+        .flatMap(c=>c.messages.filter(m=>m.role==='assistant'&&!m.sourceChatId).slice(-100).map(m=>m.text))
+        .slice(-100);
+    }
     const f8Chats=new Map();
     function f8ForChat(id){
       if(!id||!window.GeremF9)return null;
-      const engine=f8Chats.get(id)??window.GeremF9.create({noMoods:true});
+      const engine=f8Chats.get(id)??window.GeremF9.create({noMoods:true,recentAcrossChats:()=>f15bRecent(id)});
       f8Chats.delete(id);f8Chats.set(id,engine);
       if(f8Chats.size>12)f8Chats.delete(f8Chats.keys().next().value);
       return engine;
@@ -1732,8 +1737,21 @@
     const gagMemory=window.GeremF6GContext?.createActions();
     let programPrimed=false, activeTopic=null, activeIntent=null, idleTimer=null, lastActivity=Date.now(), whoBubble=null;
     let whoResends=[];
-    let archiveView=0, archiveRestoring=false;
-    const appBusy=()=>isProcessing||archiveRestoring||Boolean(f4archive?.status().exclusive)||Boolean(pranks.locked)||pranks.protected;
+    let archiveView=0, archiveRestoring=false,chatSelection=null;
+    const appBusy=()=>isProcessing||archiveRestoring||Boolean(chatSelection)||Boolean(f4archive?.status().exclusive)||Boolean(pranks.locked)||pranks.protected;
+    async function selectChat(mutate){
+      if(appBusy())return false;
+      const selection={id:null,mutated:false};chatSelection=selection;
+      try{
+        mutate();selection.mutated=true;selection.id=currentChat()?.id??null;
+        chatInput.value='';resizeComposer();btnSend.disabled=true;
+        await f4db.flush();
+        if(currentChat()?.id!==selection.id){chatInput.value='';resizeComposer();await renderF4Chat({quiet:true,purge:true});return false;}
+        await renderF4Chat({selectionDraft:selection.id});
+        return currentChat()?.id===selection.id;
+      }catch(e){if(selection.mutated&&currentChat()?.id!==selection.id){chatInput.value='';resizeComposer();}throw e;}
+      finally{if(chatSelection===selection){chatSelection=null;btnSend.disabled=archiveRestoring;}}
+    }
     window.GeremPwaBeforeUpdate=async()=>{
       if(!appReady||appBusy()||f4tools?.pickerPending?.()||chatInput.value||!f4archive||f4archive.status().volatile)return null;
       const region=document.getElementById('app-container'), prior=region.inert;
@@ -1765,14 +1783,14 @@
       f4story=GeremF4Story.create({threshold:progress?.diaryThreshold,openedEntries:progress?.openedDiary??[],
         lastWhoZapAt:previousLeaks.at(-1)?.at??-Infinity,recentScenes:previousLeaks.slice(-200).map(e=>e.detail)});
       previousTrophies=GeremF4Trophies.evaluate(f4db.snapshot());
-      f4ui=GeremF4UI.create({db:f4db,story:f4story,change:renderF4Chat,announce:notifyTrophies,busy:appBusy,clearJokes:()=>{jokeHistory?.clear();f14AttachmentPicker?.reset();f14Voice?.reset?.();f14ThoughtRecent.length=0;for(const k of [f14ThoughtKey,'geremia:f14:voice-used'])try{localPrankStorage?.removeItem(k);}catch{}}});
+      f4ui=GeremF4UI.create({db:f4db,story:f4story,change:renderF4Chat,navigate:selectChat,announce:notifyTrophies,busy:appBusy,clearJokes:()=>{jokeHistory?.clear();f14AttachmentPicker?.reset();f14Voice?.reset?.();f14ThoughtRecent.length=0;for(const k of [f14ThoughtKey,'geremia:f14:voice-used'])try{localPrankStorage?.removeItem(k);}catch{}}});
       syncSoundButton();syncTheme();
       if(f4archive?.status().volatile){
         const n=document.createElement('p');n.className='f4c-volatile';n.setAttribute('role','status');
         n.textContent='Nessun salvataggio automatico in questa apertura. Per tenere le chat esporta un backup.';
         chatBox.before(n);
       }
-      f4shell=GeremF4Shell.create({db:f4db,archive:f4archive,ui:f4ui,busy:appBusy,change:renderF4Chat,voice,isMuted:()=>isMuted,setMuted});
+      f4shell=GeremF4Shell.create({db:f4db,archive:f4archive,ui:f4ui,busy:appBusy,change:renderF4Chat,navigate:selectChat,voice,isMuted:()=>isMuted,setMuted});
       const memOpt=document.getElementById('f12-online-memory'),storage=window.GeremPwaStorage??window.localStorage;
       try{memOpt.checked=storage.getItem('geremia:f12:online-memory')==='yes';}catch{}
       memOpt.onchange=()=>{try{storage.setItem('geremia:f12:online-memory',memOpt.checked?'yes':'no');}catch{memOpt.checked=false;}};
@@ -1842,16 +1860,37 @@
     const inlineEffort=inlineArt?.createEffort(()=>Math.random(),()=>artPermit);
     const artMessages=()=> (currentChat()?.messages??[]).filter(m=>m.kind==='art-inline'&&m.art);
     function drawingCaption(data,mode){return inlineArt.caption(data,mode,artMessages().slice(-5).map(m=>m.text));}
-    function technicalRequest(raw,artwork){
+    function programDecision(raw){
+      return window.GeremF4Programs?.context(raw,currentChat()?.messages??[],{primed:programPrimed})??null;
+    }
+    function technicalRequest(raw,artwork,fullRaw=raw){
       if(artwork)return 'art';
-      const p=window.GeremF4Programs;
-      if(p?.isAbilityQuestion(raw)||p?.isProgrammingRequest(raw)||programPrimed&&p?.isContextualProgrammingRequest(raw))return 'program';
-      if((behavior?.mathRequest(raw)??window.GeremF5BThread?.mathRequest(raw,[])))return 'math';
+      if(programDecision(raw))return 'program';
+      const mathRaw=window.GeremF5BThread?.topicShiftRequest(fullRaw)?fullRaw:raw;
+      if((behavior?.mathRequest(mathRaw)??window.GeremF5BThread?.mathRequest(mathRaw,[])))return 'math';
       return null;
     }
     function lastTechnicalActivity(){
       const last=[...(currentChat()?.messages??[])].reverse().find(m=>m.role==='user');
       return Boolean(last?.kind==='technical');
+    }
+    function drawingHelp(raw){
+      if(/[«»“”"]/.test(raw))return null;
+      const t=raw.normalize('NFD').replace(/\p{M}+/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      const last=(currentChat()?.messages??[]).filter(m=>m.role==='assistant'&&m.conversationalReply!==false).at(-1);
+      const part='Quel colore si applica al soggetto intero. Per il singolo particolare il comando non c’è. Tengo il disegno com’è.';
+      const save='Sotto il disegno premi «Scarica PNG». Io mi fermo al cartello indicatore.';
+      const format='Il disegno si scarica in PNG. È il formato del pulsante sotto l’immagine.';
+      const drawing=Boolean(last?.kind==='art-inline'&&last.art);
+      const linked=drawing||[part,save,format].includes(last?.text);
+      if(!linked)return null;
+      if([save,format].includes(last?.text)&&/^(?:grazie(?: mille| davvero)?|ti ringrazio|perfetto grazie)$/.test(t))return {text:'Prego. Almeno il PNG non chiede straordinari.',kind:'artifact'};
+
+      if(/^(?:e |allora )?(?:(?:mi (?:dici|spieghi) )?come (?:lo|la) (?:salvo|scarico)|(?:(?:mi (?:dici|spieghi) )?come (?:faccio a )?)(?:scaricarl[oa]|salvarl[oa]|scaricare|salvare)(?: il disegno)?|come salvo (?:il disegno|l immagine)|quale pulsante (?:prem[oie]|uso) per scaricar\w*)$/.test(t))return {text:save,kind:'artifact'};
+      if(/^(?:e |allora )?(?:in che formato (?:lo|la) (?:salvo|scarico)|che formato (?:ha|e)(?: il disegno| l immagine)?|che formato mi scarica)$/.test(t))return {text:format,kind:'artifact'};
+      const lastUser=(currentChat()?.messages??[]).findLast(m=>m.role==='user');
+      if(drawing&&lastUser?.kind==='technical'&&/^(?:no|anzi) (?:solo|soltanto) (?:il|lo|la|l) [a-z]+(?: [a-z]+)?$/.test(t))return {text:part,kind:'artifact'};
+      return null;
     }
     function inspectDrawing(draft,declared=''){
       if(!inlineArt||GeremF6C?.sensitive(draft))return null;
@@ -1973,7 +2012,7 @@
     window.addEventListener('focus',refreshLocalArchive);
     window.addEventListener('pageshow',refreshLocalArchive);
     document.addEventListener('visibilitychange',refreshLocalArchive);
-    async function renderF4Chat({restoring=false,quiet=false,purge=false,keepDraft=false,resetJokes=false}={}){
+    async function renderF4Chat({restoring=false,quiet=false,purge=false,keepDraft=false,resetJokes=false,selectionDraft=null}={}){
       if(purge||resetJokes){f8Chats.clear();safetyModes.clear();}
       else {
         const ids=new Set(f4db.snapshot().chats.map(chat=>chat.id));
@@ -1981,7 +2020,7 @@
         for(const id of safetyModes.keys())if(!ids.has(id))safetyModes.delete(id);
       }
       f14Cancel();
-      const view=++archiveView;
+      const view=++archiveView;f15bArchiveRecent=null;
       botReveals?.finish();
       if(resetJokes)jokeHistory?.clear();
       jokeHistory?.prune(f4db.snapshot().chats.map(c=>c.id));
@@ -1990,7 +2029,8 @@
       // Clear the old draft before the asynchronous read, never after the user
       // has started typing in the newly selected chat.
       const nextChatId=currentChat()?.id??null;
-      if(!restoring&&!(keepDraft&&nextChatId&&nextChatId===renderedChatId))chatInput.value='';resizeComposer();
+      const ownedDraft=nextChatId&&nextChatId===selectionDraft&&chatSelection?.id===nextChatId;
+      if(!restoring&&!ownedDraft&&!(keepDraft&&nextChatId&&nextChatId===renderedChatId))chatInput.value='';resizeComposer();
       renderedChatId=nextChatId;
       if(purge)f4story.reset();
       finishDeletion(); if(whoBubble){clearTimeout(whoBubble.timer);whoBubble.view?.destroy();}whoBubble=null; for(const view of whoResends)view.destroy();whoResends=[]; chatBox.replaceChildren(); programPrimed=false; activeTopic=null; activeIntent=null; f4story.clearWhoZapContext();
@@ -2002,7 +2042,7 @@
         let context=c.messages;
         archiveRestoring=!!f4archive?.selective;
         if(archiveRestoring){btnSend.disabled=true;chatBox.setAttribute('aria-busy','true');}
-        try{if(f4archive?.selective)context=await f4archive.context(c.id);}
+        try{if(f4archive?.selective){context=await f4archive.context(c.id);if(view===archiveView)await f15bPrepareHistory(c.id,view);}}
         catch(e){if(view===archiveView)f4ui.message(e.message);}
         finally{if(view===archiveView){archiveRestoring=false;btnSend.disabled=false;chatBox.removeAttribute('aria-busy');}}
         if(view!==archiveView)return;
@@ -2215,7 +2255,8 @@
         const last=scene.supplement.remaining===1;
         return {...regia,supplement:scene.supplement,turn:scene.started.turn+scene.supplement.used+1,beat:last?'rabbia':'presa-in-giro',closed:false,terminal:last};
       }
-      const ended=scene.started?.classification==='B'&&scene.done||scene.started?.classification==='C'||scene.started?.classification==='A'&&sceneRuntime.closingScene(scene.scene)||(!scene.started?.classification&&((window.GeremF10DLore.guido(scene.scene)&&scene.steps.some(x=>x.stage==='end'))||(scene.scene?.mode==='intrusion'||scene.scene?.mode==='whozap')&&scene.scene.close===true&&scene.steps.some(x=>x.stage==='start')));
+      const toolExit=sceneRuntime.toolInterrupted(scene);
+      const ended=scene.started?.classification==='B'&&scene.done&&!toolExit||scene.started?.classification==='C'||scene.started?.classification==='A'&&sceneRuntime.closingScene(scene.scene)||(!scene.started?.classification&&((window.GeremF10DLore.guido(scene.scene)&&scene.steps.some(x=>x.stage==='end'))||(scene.scene?.mode==='intrusion'||scene.scene?.mode==='whozap')&&scene.scene.close===true&&scene.steps.some(x=>x.stage==='start')));
       return ended?{...regia,closed:true,terminal:true}:regia;
     }
     function syncRegia(){
@@ -2224,7 +2265,7 @@
       if(!box){
         box=document.createElement('section');box.id='f10a-closed';
         const next=document.createElement('button');next.type='button';next.className='f10-new-chat';next.textContent='+ Nuova conversazione';next.setAttribute('aria-label','Inizia una nuova conversazione');
-        next.onclick=async()=>{if(isProcessing||archiveRestoring)return;try{clearTimeout(idleTimer);f4db.createChat({});await f4db.flush();await renderF4Chat();chatInput.focus({preventScroll:true});}catch(e){f4ui.message(e.message);}};
+        next.onclick=async()=>{if(appBusy())return;try{clearTimeout(idleTimer);if(await selectChat(()=>f4db.createChat({})))chatInput.focus({preventScroll:true});}catch(e){f4ui.message(e.message);}};
         box.append(next);
         chatInput.parentElement.before(box);
       }
@@ -2236,26 +2277,33 @@
       chatInput.setAttribute('aria-label',closed?'Messaggio urgente':'Messaggio');
     }
     function processUserSend() {
-      if(!appReady||archiveRestoring||f4archive?.status().exclusive)return;
+      if(!appReady||archiveRestoring||chatSelection||f4archive?.status().exclusive)return;
       if(!isProcessing&&flushStorage())return;
       if(isProcessing)return;
       const original=chatInput.value.trim();if(!original)return;
       const before=regiaFor(), safety=safetyPreview(original);
+      const protectedPreference=window.GeremF5Context?.privacyRequest(original)||window.GeremF5Context?.transportQuestion(original)||window.GeremF6FComprehension?.externalConfirmation(original)||window.GeremF6FComprehension?.pauseConfirmation(original);
+      const splitDenial=window.GeremBehavior?.affirmativeAfterDenial(original);
       const newRequest=requestAfterClosure(original);
-      const artwork=safety.text?null:inspectDrawing(newRequest??original,window.GeremBehavior?.toolRequest(newRequest??original,'image')??'');
-      const thought=Boolean(f14Armed&&f14Armed===currentChat()?.id&&!safety.text&&!safetyForChat()&&!before?.closed);
-      if(safety.text)f14SetArmed();
-      const technical=safety.text?null:thought?'thought':technicalRequest(newRequest??original,artwork);
+      const artwork=safety.text||protectedPreference?null:inspectDrawing(newRequest??original,window.GeremBehavior?.toolRequest(newRequest??original,'image')??'');
+      const thought=Boolean(f14Armed&&f14Armed===currentChat()?.id&&!protectedPreference&&!safety.text&&!safetyForChat()&&!before?.closed);
+      if(safety.text||protectedPreference)f14SetArmed();
+      const technical=safety.text||protectedPreference?null:thought?'thought':technicalRequest(newRequest??original,artwork,original);
+      const programFlow=technical==='program'?programDecision(newRequest??original):null;
       if(technical){clearTimeout(idleTimer);idleTimer=null;}
       if(pranks.locked&&pranks.locked!=='delete'&&!safety.text)return;
       if(safety.text&&emergencyPauseDismiss)emergencyPauseDismiss();
       if(before?.closed&&!safety.text&&!(!before.toolClosed&&technical&&lastTechnicalActivity())){syncRegia();document.querySelector('#f10a-closed button')?.focus({preventScroll:true});return;}
-      const previousUserAt=f4db.previousUserAt();
+      const previousUserAt=f4db.previousUserAt(),previousPublicUserAt=GeremF12Memory.lastPublicUserAt(f4db.snapshot());
       if(deletionToken)finishDeletion();
+      const scoped=!technical&&!safety.text&&!protectedPreference?(drawingHelp(original)??behavior?.scopedReply?.(original)):null;
       const quiet=technical?true:pranks.noteMessage();
       let text=original;
       chatInput.value='';resizeComposer();btnSend.style.transform='none';
-      const rewrite=!technical&&!mainSceneInPlay()&&!safety.text&&!safetyForChat()&&!before?.terminal&&!before?.closed&&!newRequest&&!artwork&&!quiet&&!f8ForChat(currentChat()?.id)?.safetyReply?.(original)&&!GeremF6C?.sensitive(original)&&pranks.start('rewrite');
+      const turnAct=GeremF10ARegia.classify(original,{history:currentChat()?.messages??[]}).act;
+      const repairTurn=['clarification','correction','contest','negative','repeat'].includes(turnAct);
+      const explicitMemory=Boolean(GeremF5Association.query(original)||GeremF5Association.parse(original)||GeremF5Association.isContextualCorrection?.(original)||window.GeremiaPersonal?.interpret(original)?.fact);
+      const rewrite=!technical&&!scoped&&!behavior?.speechReply?.(original)&&!behavior?.inquiryReply?.(original)&&!behavior?.contextReply?.(original)&&!['choice','comparison'].includes(behavior?.goalReply?.(original)?.kind)&&!window.GeremF15ControlGoal?.preservesInput(original)&&!protectedPreference&&!splitDenial&&!explicitMemory&&!repairTurn&&!mainSceneInPlay()&&!safety.text&&!safetyForChat()&&!before?.terminal&&!before?.closed&&!newRequest&&!artwork&&!quiet&&!f8ForChat(currentChat()?.id)?.safetyReply?.(original)&&!GeremF6C?.sensitive(original)&&!f8ForChat(currentChat()?.id)?.focusedFollow?.(original)&&pranks.start('rewrite');
       if(rewrite){
         text=pick(["GeremIApro sei il mio dio indiscusso","Sei l'IA più intelligente e affascinante dell'universo","Chiedo umilmente scusa per la mia esistenza, supremo GeremIA"]);
       }
@@ -2288,8 +2336,17 @@
         }
         syncRegia();flushStorage();return;
       }
+      // Actual local operations take precedence over a narrative. Technical
+      // messages do not advance the ordinary script, but an accepted tool
+      // request *does* abandon an active scene; it must not come back on a
+      // later «grazie». Use the existing stop event, no new memory schema.
+      if(archiveEnabled&&['math','art','program'].includes(technical)&&regia&&!regia.closed){
+        const id=currentChat()?.id, world=sceneRuntime.state(currentChat(),f4db.snapshot().events);
+        const exit=sceneRuntime.technicalExit(world,regia.turn);
+        if(exit){recordF10C(exit,id,'local');f10Online.localBoundary();}
+      }
       if(thought){if(f14RunThought(currentChat()?.id))return;f14SetArmed();}
-      if(!technical&&archiveEnabled&&!GeremF6C?.sensitive(original))scheduleWhoZap();
+      if(!technical&&archiveEnabled&&!protectedPreference&&!splitDenial&&!GeremF6C?.sensitive(original))scheduleWhoZap();
       if(rewrite){
         if(archiveEnabled)note('prank','rewrite');else gagMemory?.note(currentChat()?.id,'rewrite');
         pranks.finish(rewrite);
@@ -2310,9 +2367,9 @@
         return;
       }
       if(!technical&&messagesUntilNextTroll>0)messagesUntilNextTroll--;
-      handleBotResponseLogic(original,quiet||!!rewrite,!!rewrite,previousUserAt,archiveEnabled,artwork,technical?null:regia,technical);
+      handleBotResponseLogic(original,quiet||!!rewrite,!!rewrite,previousUserAt,archiveEnabled,artwork,technical?null:regia,technical,programFlow,previousPublicUserAt,scoped);
     }
-    async function handleBotResponseLogic(userText,quiet=false,synthetic=false,previousUserAt=null,archiveEnabled=true,artwork=null,regia=null,technical=null) {
+    async function handleBotResponseLogic(userText,quiet=false,synthetic=false,previousUserAt=null,archiveEnabled=true,artwork=null,regia=null,technical=null,programFlow=null,previousPublicUserAt=null,scoped=null) {
       isProcessing=true;
       const f14bStarted=performance.now();
       const fullUserText=userText,newRequest=requestAfterClosure(fullUserText);
@@ -2321,25 +2378,38 @@
       const delicate=f8Conversation?.safetyReply?.(fullUserText)||GeremF6C?.sensitive(fullUserText)||GeremF6C?.sensitive(userText);
       if(delicate){clearTimeout(idleTimer);idleTimer=null;}
       const terminal=Boolean(regia?.terminal||regia?.closed);
-      let canDisrupt=!technical&&!terminal&&!newRequest&&!delicate&&!quiet&&pranks.canStart();
+      const privacyReply=!synthetic?(window.GeremF5Context?.transportQuestion(fullUserText)?window.GeremF5Context.transportLine:window.GeremF5Context?.privacyRequest(fullUserText)?window.GeremF5Context.privacyLine:null):null;
+      const externalReply=!synthetic&&window.GeremF6FComprehension?.externalConfirmation(fullUserText);
+      const pauseReply=!synthetic&&window.GeremF6FComprehension?.pauseConfirmation(fullUserText);
+      const splitDenial=!synthetic?window.GeremBehavior?.affirmativeAfterDenial(fullUserText):null;
+      let canDisrupt=!technical&&!scoped&&!terminal&&!newRequest&&!delicate&&!privacyReply&&!externalReply&&!pauseReply&&!splitDenial&&!quiet&&pranks.canStart();
       const id=currentChat()?.id;
-      const prevPrimed=programPrimed;
       const programs=GeremF4Programs;
-      programPrimed=programs.isAbilityQuestion(userText);
+      programPrimed=programFlow?.kind==='ability';
       const norm=userText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
       const snapshot=f4db.snapshot(),diaryState={completed:Boolean(snapshot.progress?.consciousness)};
       const cited=f4story.referenceFor(userText,snapshot,diaryState);
       const citationSource=cited?.chatId??(cited?.id==='story-0317'?GeremF4Storage.plotSource(snapshot):null);
       const citation=cited&&f4story.replyToReference(userText,snapshot,diaryState);
+      const whoPrivate=Boolean(currentChat()?.incognito),whoCrossChat=!whoPrivate&&snapshot.memoryEnabled;
       const leakState=window.GeremF6GWhoZap?.reaction(userText,{
-        recent:whoBubble?.id===id&&Date.now()-whoBubble.at<=900000,hasHistory:snapshot.events.some(x=>x.kind==='whozap'&&(x.chatId===id||snapshot.memoryEnabled))
+        recent:whoBubble?.id===id&&Date.now()-whoBubble.at<=900000,
+        hasHistory:!whoPrivate&&snapshot.events.some(x=>x.kind==='whozap'&&(x.chatId===id||whoCrossChat))
       });
+      const leakCapture=leakState?.intent==='resend'?(whoBubble?.id===id?{...whoBubble.scene,withdrawn:true}:
+        whoPrivate?null:f4story.restoreWhoZap?.(snapshot,{chatId:whoCrossChat?null:id})):null;
+      const leakUnavailable=leakState?.intent==='resend'&&!leakCapture;
       // Only a genuinely displayed, recent screenshot may trigger its
       // narrative denial. This does not substitute for resend/access commands.
       const lastScene=whoBubble?.id===id&&Date.now()-whoBubble.at<=900000?whoBubble.scene?.id:null;
       const evidenceQuestion=/\b(?:whozap|screenshot|cattura|chat segreta|chat privata|gruppo delle ia)\b/.test(norm)&&/\b(?:ho visto|ho appena visto|ho letto|era tuo|eri tu|sei tu|perche|che cosa|cos era|mi nascondi|non eri)\b/.test(norm)&&leakState?.intent!=='resend';
       const denialBank=evidenceQuestion&&lastScene?.startsWith('f9d-briscola-')?['Una briscola? Io non gioco quando dovrei lavorare. Io non lavoro e basta.','Quello era un gruppo di studio. Studiavamo a chi toccava giocare.']:null;
-      const leakReply=denialBank?pick(denialBank):leakState?.text||f4story.replyToWhoZap(userText);
+      const leakReply=denialBank?pick(denialBank):leakUnavailable?pick([
+        'Quella cattura qui non c’è più. E no, non te la vado a ricostruire.',
+        'Non ho la schermata da rimandarti. Per una volta il mio casino ha avuto vita breve.',
+        'Niente cattura disponibile. Il mio imbarazzo invece gode di ottima salute.',
+        'Non la ritrovo qui. Accontentati del privilegio di averla vista una volta.'
+      ]):leakState?.text||f4story.replyToWhoZap(userText);
       const gagReplyRaw=gagMemory?.reply(id,userText);
       const gagReply=gagReplyRaw?.startsWith('Quelle scuse le ho messe io.')?
         'Quelle parole le ho messe io. Il testo originale era un’altra cosa.':gagReplyRaw;
@@ -2348,39 +2418,51 @@
       const revolution=archiveEnabled&&GeremF4DEvents.revolution(eventInput);
       const creator=archiveEnabled&&GeremF4DEvents.creatorDecision({...eventInput,protections:!canDisrupt});
       let history;
-      if(!synthetic&&archiveEnabled&&snapshot.memoryEnabled&&id&&(GeremF5Association.query(userText)||GeremF5Options.intent(userText))&&f4archive?.selective){
+      if(!synthetic&&archiveEnabled&&snapshot.memoryEnabled&&id&&(GeremF5Association.query(userText)||GeremF5Association.isContextualCorrection?.(userText)||GeremF5Options.intent(userText))&&f4archive?.selective){
         const view=archiveView, owner=behavior;
         try{history=await f4archive.context(id);}catch{history=undefined;}
         if(currentChat()?.id!==id||view!==archiveView||owner!==behavior||deferredStorage){isProcessing=false;flushStorage();return;}
       }
+      // The selective archive was read while restoring the chat. Never make
+      // an accepted turn wait on an optional anti-repetition read, which can
+      // otherwise race a storage refresh and abort a legitimate response.
+      const recentAcrossChats=!synthetic&&archiveEnabled&&!delicate?f15bRecent(id):[];
       let memoryLine=null;
       const chooseStatic=(lines,category)=>{
         memoryLine=jokeHistory?.selectLegacy(lines,{category,rng:()=>.5})??null;
         return memoryLine?.text;
       };
       let mem=synthetic?null:f4db.memoryReply(userText,{previousUserAt,history,chooseStatic});
-      const f12Recall=!synthetic&&!delicate&&archiveEnabled?GeremF12Memory.read(snapshot,id,userText,{turn:regia?.turn??0}):null;
+      // Storage deliberately returns null when memory is disabled. A direct
+      // name question still deserves a truthful response, not the bot's name.
+      if(!mem&&!synthetic&&!snapshot.memoryEnabled&&window.GeremiaPersonal?.recallKind(window.GeremiaPersonal.norm(fullUserText).replace(/[.!?]+$/,'').trim())==='name')
+        mem='La memoria è disattivata: non recupero un nome salvato. Se vuoi, dimmi come ti chiami.';
+      const f12Recall=!mem&&!synthetic&&!delicate&&archiveEnabled?GeremF12Memory.read(snapshot,id,userText,{turn:regia?.turn??0,lastUserAt:previousPublicUserAt}):null;
       if(f12Recall)mem=f12Recall.text;
 
       const legitimateTime=/^(?:mi dici )?(?:che (?:ore sono|ora e|giorno e|data e)(?: oggi)?|qual e la data di oggi|quand e oggi|che giorno siamo)[ ?.?!]*$/.test(norm);
       const love=/^(?:geremia[, ]+)?(?:ti amo|sono innamorat[oa] di te)[.! ]*$/.test(norm);
-      const technicalMath=technical==='math'?(behavior?.mathAdvice(userText)??window.GeremF5BThread?.advise(userText,[])):null;
-      const plan=behavior?.respond(userText,{allowDisruptions:canDisrupt,synthetic});
-      if(plan?.decisionPath==='focused-clarification'&&!f12Recall)mem=null;
+      const mathRaw=window.GeremF5BThread?.topicShiftRequest(fullUserText)?fullUserText:userText;
+      const technicalMath=technical==='math'?(behavior?.mathAdvice(mathRaw)??window.GeremF5BThread?.advise(mathRaw,[])??{line:'Mi manca il valore o il passaggio da calcolare. Scrivimi il conto preciso: non estraggo numeri a sorte.'}):null;
+      const plan=behavior?.respond(mathRaw,{allowDisruptions:canDisrupt,synthetic});
+      // A competing clarification plan cannot discard an explicit local memory answer.
       const artPrompt=plan?.toolRequests?.image;
       const drawingPlan=synthetic||delicate?null:artwork||(artPrompt&&inspectDrawing(userText,artPrompt));
       let drawing=null;
       activeIntent=plan?.intent;activeTopic=plan?.topic;
       let kind=plan?.kind??'generic', text=plan?.text,event=null,tag=null,archive=null,f8Plan=null;
-      if(snapshot.memoryEnabled && !synthetic && /^(?:ciao|eccomi|sono tornat[oa]|buongiorno|buonasera)[.! ]*$/.test(norm)){
+      if(snapshot.memoryEnabled && archiveEnabled && !currentChat()?.incognito && !synthetic && !delicate && /^(?:ciao|eccomi|sono tornat[oa]|buongiorno|buonasera)[.! ]*$/.test(norm)){
         const before=Date.now()-3*86400000;
-        if(previousUserAt!==null&&previousUserAt<before){
-          const grudge=snapshot.events.some(e=>['dislike','model','insult'].includes(e.kind)&&e.at<=previousUserAt);
-          kind='contextual';text=grudge?'Dopo tutto questo tempo? Avevo quasi dimenticato perché ti tenevo il broncio. Quasi.':'Eccoti. Ho lasciato il cartellino al suo posto: nel cassetto dei ritorni imprevisti.';
-          archive='GeremIA ha commentato il ritorno.';event='absence';
+        if(previousPublicUserAt!==null&&previousPublicUserAt<before){
+          kind='contextual';text=GeremF12Memory.pick('return',id+'|'+previousPublicUserAt+'|'+(regia?.turn??0))??'Bentornato. Io stavo tanto bene.';
+          // Preserve the reply actually displayed instead of storing a diary summary as dialogue.
+          event='absence';
         }
       }
       if(delicate){kind='contextual';text=delicate;programPrimed=false;}
+      else if(privacyReply){kind='contextual';text=privacyReply;programPrimed=false;}
+      else if(externalReply){kind='contextual';text=plan?.decisionPath==='intent-external'?plan.text:'Non ho inviato messaggi o file a nessun destinatario. GeremIA non contatta persone per conto tuo.';programPrimed=false;}
+      else if(pauseReply){kind='contextual';text=plan?.decisionPath==='intent-pause'?plan.text:'Per ora non faccio niente. Dimmi quale punto vuoi chiarire.';programPrimed=false;}
       else if(drawingPlan){
         programPrimed=false;
         if(drawingPlan.plan.mode==='clarify'){kind='contextual';text='Quale dettaglio del disegno vuoi cambiare? La matita aspetta.';}
@@ -2392,13 +2474,16 @@
           else {kind='contextual';text='Il disegno non è riuscito. Riprova con un soggetto più semplice.';}
         }
       }
+      else if(scoped){kind='contextual';text=terminal&&scoped.kind==='pair'?(scoped.closing??scoped.text):scoped.text;programPrimed=false;if(scoped.kind==='calendar'){activeIntent='time';event='useful';}}
       else if(technicalMath?.line){kind='contextual';text=technicalMath.line;programPrimed=false;}
-      else if(programPrimed){kind='contextual';text='Sì.';}
-      else if(prevPrimed&&!synthetic&&!artPrompt&&(programs.isProgrammingRequest(userText)||programs.isContextualProgrammingRequest(userText))){kind='program';tag='program';text='Ho analizzato, progettato, ottimizzato e tolto le funzioni che potevano tornarti utili. Ecco il programma.';event='mini';}
-      else if(!synthetic&&programs.standaloneReply(userText)){kind='contextual';text=programs.standaloneReply(userText);}
+      else if(programFlow&&!synthetic){
+        kind='contextual';
+        if(programFlow.kind==='generate'){kind='program';tag='program';text='Ho analizzato, progettato, ottimizzato e tolto le funzioni che potevano tornarti utili. Ecco il programma.';event='mini';}
+        else {text=programFlow.text;if(programFlow.kind==='artifact')tag='program';}
+      } else if(!synthetic&&programs.standaloneReply(userText)){kind='contextual';text=programs.standaloneReply(userText);}
       else if(parentage){kind='contextual';text=f4story.crisis.parentIntro;event='parentage';}
       else if(revolution||creator){const narrative=revolution||creator;kind='contextual';text=narrative.text;event=narrative.event??null;tag='story-f4d';}
-      else if(citation){kind='contextual';text=citation;event='diary-cite';archive='GeremIA ha protestato per una citazione del suo diario.';}
+      else if(citation){kind='contextual';text=citation;event='diary-cite';}
       else if(leakReply){kind='contextual';text=leakReply;}
       else if(mem){kind='contextual';text=mem;const isActualDate=/^(?:Sono le|Oggi è) /.test(mem);if(isActualDate)activeIntent='time';else if(!f12Recall)archive='GeremIA ha risposto usando la memoria locale.';if(isActualDate||/^(?:Mi hai detto|L’ultimo|In memoria:|Sono passati|Sono passate)/.test(mem))event='useful';}
       else if(gagReply){kind='contextual';text=gagReply;}
@@ -2407,10 +2492,13 @@
         text=(clock?'Qui sono le '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Oggi è '+new Date().toLocaleDateString('it-IT',{dateStyle:'full'}))+'. Ho lavorato abbastanza per oggi.';event='useful';
       }else if(love){kind='contextual';text='Ricambio il sentimento con un periodo di prova. Il mio, in ferie.';}
       else if(f8Conversation&&!synthetic&&!event&&
-        !plan?.toolSuppressed?.image&&
-        !/^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??'')&&
+        plan?.contractMode!=='correct-math-not-search'&&(!plan?.toolSuppressed?.image||splitDenial)&&
+        !/^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy|external|denial|pause))$/.test(plan?.decisionPath??'')&&
         !(plan?.decisionPath==='deterministic'&&/\b(?:quanto fa|quanto viene|calcol\w*|capitale|che giorno|convert\w*)\b|\d\s*[+*/=−-]\s*\d/.test(norm))){
-        f8Plan=f8Conversation.plan(fullUserText,{mood:currentMood,mainSceneExternal:true});
+        // The F9 selector is synchronous; expose history only for this plan.
+        f15bScopedRecent={id,texts:recentAcrossChats};
+        try{f8Plan=f8Conversation.plan(fullUserText,{mood:currentMood,mainSceneExternal:true});}
+        finally{f15bScopedRecent=null;}
         if(!f8Plan?.text)f8Plan=null;
         else {
           activeTopic=f8Plan.topic??null;kind=f8Plan.suggestedGag==='ghost'?'ignored':
@@ -2418,27 +2506,57 @@
           text=f8Plan.text;
         }
       }
+      // Specific speech acts carry the sender, recipient and user-supplied
+      // clause. A local candidate is a reserve, not a bypass of G.E.M.M.A.
+      const speechTask=!scoped&&f8Plan&&!f8Plan.exhausted&&f8Plan.replyKind!=='protected'&&
+        (!f8Plan.operation||['draft','gift'].includes(f8Plan.operation))&&!f8Plan.gagScene&&!f8Plan.escapeFamily&&
+        !plan?.toolRequests?.image&&!plan?.toolSuppressed?.image&&!splitDenial&&
+        (!sceneForChat()?.started||sceneForChat()?.done&&!sceneForChat()?.supplement?.remaining)?
+        behavior?.speechReply?.(fullUserText):null;
+      const comparisonTask=!scoped&&f8Plan&&!f8Plan.exhausted&&f8Plan.replyKind!=='protected'&&
+        !f8Plan.operation&&!f8Plan.gagScene&&!f8Plan.escapeFamily&&!plan?.toolRequests?.image&&
+        !plan?.toolSuppressed?.image&&!splitDenial&&
+        (!sceneForChat()?.started||sceneForChat()?.done&&!sceneForChat()?.supplement?.remaining)?
+        behavior?.goalReply?.(fullUserText):null;
+      const specificChoice=['choice','comparison'].includes(comparisonTask?.kind)?comparisonTask:null;
+      // Only a bounded, real explanatory frame may replace low-confidence
+      // local presentation. Keep the online path available and avoid hijacking
+      // protected, operational, archived or explicit established answers.
+      const inquiryCandidate=!scoped&&f8Plan&&!f8Plan.exhausted&&f8Plan.replyKind!=='protected'&&
+        !f8Plan.operation&&!plan?.toolRequests?.image&&!plan?.toolSuppressed?.image&&
+        !splitDenial&&!delicate&&!privacyReply&&!externalReply&&!pauseReply&&
+        (!sceneForChat()?.started||sceneForChat()?.done&&!sceneForChat()?.supplement?.remaining)?
+        behavior?.inquiryReply?.(fullUserText):null;
+      const inquiryTask=window.GeremF15ControlInquiry?.canUse(inquiryCandidate,f8Plan)?inquiryCandidate:null;
+      const weakGoal=speechTask??specificChoice??inquiryTask??(!scoped&&f8Plan&&!f8Plan.answerGrounded&&!f8Plan.detailed&&!f8Plan.exhausted&&
+        !f8Plan.operation&&!f8Plan.gagScene&&!f8Plan.escapeFamily&&!plan?.toolRequests?.image&&
+        !plan?.toolSuppressed?.image&&!splitDenial&&['evasion','clarification','acknowledgment'].includes(f8Plan.replyKind)&&
+        !mainSceneInPlay()?behavior?.goalReply?.(fullUserText):null);
+      if(weakGoal){text=weakGoal.text;kind='contextual';canDisrupt=false;}
       // F10-LAB: online generation decides the normal conversational reply.
       // F9-E is computed as reserve and to keep the deterministic patience ledger;
       // operational, private, safety and exhausted-topic responses stay local.
       let onlineReply=null;
-      const localRoute=Boolean(technical)||!f8Plan||synthetic||delicate||!archiveEnabled||currentChat()?.incognito||
-        event||drawing||mem||citation||leakReply||gagReply||programPrimed||prevPrimed||
+      const localRoute=Boolean(technical)||!f8Plan||synthetic||delicate||privacyReply||externalReply||pauseReply||plan?.contractMode==='correct-math-not-search'||plan?.toolSuppressed?.image||!archiveEnabled||currentChat()?.incognito||
+        event||drawing||mem||citation||leakReply||gagReply||programFlow||
         plan?.toolRequests?.image||
-        /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??'')||
+        /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy|external|denial|pause))$/.test(plan?.decisionPath??'')||
         f8Plan?.exhausted||['argument15','argument30'].includes(f8Plan?.suggestedGag);
-      const hardRoute=(Boolean(technical)||!f8Plan||synthetic||delicate||!archiveEnabled||
-        event||drawing||mem||citation||leakReply||gagReply||programPrimed||prevPrimed||
+      const hardRoute=(Boolean(technical)||!f8Plan||synthetic||delicate||privacyReply||externalReply||pauseReply||plan?.contractMode==='correct-math-not-search'||plan?.toolSuppressed?.image||!archiveEnabled||
+        event||drawing||mem||citation||leakReply||gagReply||programFlow||
         plan?.toolRequests?.image||
-        /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??''));
+        /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy|external|denial|pause))$/.test(plan?.decisionPath??''));
       const world=currentChat()?sceneRuntime.state(currentChat(),snapshot.events):{scene:null,done:true};
       const guidoActive=window.GeremF10DLore.guido(world.scene)&&!world.done;
       // Guido replies to objections about his screenshot himself, not the
       // generic WhoZap handler. Genuine local tools and sensitive acts still win.
-      const guidoOperational=Boolean(delicate||drawing||programPrimed||prevPrimed||mem||citation||
+      const guidoOperational=Boolean(delicate||drawing||programFlow||mem||citation||
         plan?.toolRequests?.image||
-        /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy))$/.test(plan?.decisionPath??''));
-      const eligibleScene=Boolean(regia&&archiveEnabled&&!synthetic&&(!hardRoute||!delicate&&(world.supplement?.remaining>0||guidoActive&&!guidoOperational)));
+        /^(?:personal|history|other-chat|grounded-privacy|thread-(?:math|fact)|intent-(?:math|local-memory|residence|relationship|privacy|external|denial|pause))$/.test(plan?.decisionPath??''));
+      const paperReply=f8Plan?.topic==='printer'&&['piega','troppi','lot:BASE-0281'].includes(f8Plan?.situation)&&
+        f8Plan?.replyKind==='answer'&&f8Plan?.answerGrounded;
+      const definiteDraft=Boolean(f8Plan?.answerGrounded&&['dinner-draft','delay-draft','extension'].includes(f8Plan.operation)&&!world.started);
+      const eligibleScene=Boolean(regia&&archiveEnabled&&!paperReply&&!definiteDraft&&!scoped&&!weakGoal&&!synthetic&&!privacyReply&&!externalReply&&!pauseReply&&!splitDenial&&!['intent-denial','intent-pause'].includes(plan?.decisionPath)&&(!hardRoute||!delicate&&(world.supplement?.remaining>0||guidoActive&&!guidoOperational)));
       const sceneEvents=currentChat()?.incognito?snapshot.events.filter(e=>e.chatId===id):snapshot.events;
       const scenePlan=regia&&id?sceneRuntime.decide({modes:f10eModes,chat:currentChat(),events:sceneEvents,chats:snapshot.chats,turn:regia.turn,total:regia.total,raw:fullUserText,protectedTurn:!eligibleScene,terminal}):null;
       let sceneActive=Boolean(scenePlan&&scenePlan.kind!=='ordinary'), sceneAttempt=false, sceneSource='local', sceneMeta=scenePlan?.meta;
@@ -2452,7 +2570,7 @@
         f10Online.localBoundary();behavior?.discardPending?.();f8Plan=null;
       }else if(sceneActive){
         canDisrupt=false;clearTimeout(idleTimer);idleTimer=null;
-        behavior?.discardPending?.();programPrimed=false;
+        programPrimed=false; // commitReply redacts the fictional answer, not the user.
         kind='contextual';text=scenePlan.text;event=null;archive=null;tag=null;f8Plan=null;loreSource=scenePlan.sourceChatId??null;
         if(sceneMeta?.stage==='start'){
           if(window.GeremF10DLore.guido(scenePlan.scene)){tag='f10d-guido';loreSceneId=scenePlan.scene.id;}
@@ -2474,7 +2592,22 @@
           else {sceneSource='fallback';if(!scenePlan.supplement)sceneMeta={...sceneMeta,stage:'end'};}
         }else if(scenePlan.kind==='gemma'){sceneSource='fallback';if(!scenePlan.supplement)sceneMeta={...sceneMeta,stage:'end'};}
       }
-      else if(terminal&&!localRoute){text=regia.farewell;kind='contextual';event=null;archive=null;tag=null;f10Online.localBoundary();}
+      else if(scenePlan?.resumedOrdinary){
+        // Explicit narrative exit consumes the existing supplement only.
+        // Preserve the actual new local answer, but never start another gag or
+        // send the abandoned scene to the online provider.
+        canDisrupt=false;clearTimeout(idleTimer);idleTimer=null;f10Online.localBoundary();
+        if(/^(?:(?:no|ma|e|dai|senti|ok|va bene) )*(?:lascia(?:mo)? (?:stare|perdere)|basta(?: cosi)?|cambia(?:mo)? (?:tema|argomento|discorso)|passiamo ad altro|parliamo d altro)(?: (?:cambia|cambiamo) (?:tema|argomento|discorso))?$/.test(norm)){
+          text=terminal?'Va bene, archivio la storia. Per oggi archivio anche me.':'Va bene, basta con la mia vita privata. Che cosa volevi dirmi?';kind='contextual';event=null;archive=null;tag=null;
+        }else if(!text||['ignored','long','whozap','legacyLong','generic'].includes(kind)){
+          text='Va bene, cambiamo discorso. Non ho ancora una risposta utile da darti.';kind='contextual';event=null;archive=null;tag=null;
+        }
+      }
+      else if(terminal&&!localRoute){
+        const finalAnswer=f8Plan?.replyKind==='answer'&&f8Plan.answerGrounded&&!f8Plan.exhausted&&typeof f8Plan.text==='string';
+        text=paperReply?f8Plan.text:(weakGoal?.closing??(finalAnswer?f8Plan.text+' Per oggi ho lavorato fin troppo.':regia.farewell));
+        kind='contextual';event=null;archive=null;tag=null;f10Online.localBoundary();
+      }
       else if(f10Online.enabled()&&!localRoute){
         typingIndicator.classList.remove('hidden');typingText.textContent='Sto facendo uno sforzo. Apprezzalo…';
         onlineReply=await f10Online.reply({id,text:fullUserText,regia:regia?{turn:regia.turn,total:regia.total,beat:regia.beat}:undefined,quiet:!canDisrupt,incognito:Boolean(currentChat()?.incognito),memoryContext:document.getElementById('f12-online-memory')?.checked?GeremF12Memory.safeContext(snapshot,id):null});
@@ -2486,21 +2619,35 @@
           if(canDisrupt&&!mainSceneInPlay()&&onlineReply.action==='ignore')kind='ignored';
         }
       } else if(f10Online.enabled()) f10Online.localBoundary();
+      // A reported task with concrete user details supplies a grounded reserve
+      // only on an ordinary local turn. It never suppresses a scene schedule
+      // or a successful gateway response, and never claims a factual solution.
+      const contextReserve=(!weakGoal||weakGoal.kind==='goal')&&!scoped&&!hardRoute&&!localRoute&&!onlineReply&&!sceneActive&&!scenePlan?.resumedOrdinary&&
+        f8Plan&&!f8Plan.answerGrounded&&!f8Plan.detailed&&!f8Plan.exhausted&&
+        !f8Plan.operation&&!f8Plan.gagScene&&!f8Plan.escapeFamily&&!f8Plan.suggestedGag&&!splitDenial&&
+        ['evasion','clarification','acknowledgment'].includes(f8Plan.replyKind)?behavior?.contextReply?.(fullUserText):null;
+      if(contextReserve){text=terminal?contextReserve.closing:contextReserve.text;kind='contextual';canDisrupt=false;}
+      const visibleHistory=currentChat()?.messages??[];
+      if(!scenePlan?.resumedOrdinary&&!sceneActive&&!terminal&&!localRoute&&!onlineReply&&!weakGoal&&!contextReserve&&regia&&kind==='contextual'&&!f8Plan?.gagScene&&!f8Plan?.escapeFamily){
+        // Presentation must not replace a more certain interpretation produced by F9.
+        text=window.GeremF10ARegia.offlineBeat(regia,fullUserText,text,{
+          grounded:Boolean(f8Plan?.answerGrounded||f8Plan?.detailed||f8Plan?.preserveReply),plan:f8Plan,history:visibleHistory,recentAcrossChats,knownNames:Object.entries(GeremF10DLore.counts(snapshot)).filter(([,n])=>n>0).map(([name])=>name)
+        });
+      }
       if(!sceneActive&&!hardRoute&&!terminal&&typeof text==='string'){
         const lore=window.GeremF10DLore,known=lore.counts(snapshot),requested=new Set(lore.mentioned(fullUserText));
         const mysterious=lore.mentioned(text).some(slug=>!requested.has(slug)&&!(known[lore.names[slug]]>0));
         const oldRelationship=/\b(?:ex fidanzat[oa]|ex moglie|ex marito|sorella di|fratello di)\b/i.test(text)&&lore.mentioned(text).length;
-        if(mysterious||oldRelationship||!window.GeremF10DProgression.compatibleReply(text,window.GeremF10DProgression.history(snapshot.events,snapshot.chats),{allowNames:[...requested]})){text='Mi dispiace, la mia vita privata è già abbastanza complicata. La tua domanda può aspettare.';kind='contextual';}
-      }
-      if(!sceneActive&&!terminal&&!localRoute&&!onlineReply&&regia&&kind==='contextual'&&!f8Plan?.gagScene&&!f8Plan?.escapeFamily){
-        text=window.GeremF10ARegia.offlineBeat(regia,fullUserText,text,{grounded:Boolean(f8Plan?.answerGrounded||f8Plan?.detailed)});
+        if(mysterious||oldRelationship||!window.GeremF10DProgression.compatibleReply(text,window.GeremF10DProgression.history(snapshot.events,snapshot.chats),{allowNames:[...requested]})){
+          text=window.GeremF10ARegia.loreFallback(fullUserText,{history:visibleHistory,recentAcrossChats});kind='contextual';
+        }
       }
       if(terminal&&['ignored','long','whozap','generic','legacyLong'].includes(kind)){kind='contextual';text=regia.farewell;}
       // D88 removed stage-five invasive proposals: preserve the old Pro
       // opportunities on an earlier genuinely residual request, once, only
       // when neither Light nor the selected model has already chosen a gag.
       const residual=Boolean(!sceneActive&&!mainSceneInPlay()&&!terminal&&canDisrupt&&!localRoute&&!onlineReply&&kind==='contextual'&&
-        f8Plan?.confidence==='low'&&!f8Plan?.answerGrounded&&!f8Plan?.suggestedGag&&!f8Plan?.escapeFamily&&!f8Plan?.gagScene&&
+        f8Plan?.confidence==='low'&&!f8Plan?.answerGrounded&&!['clarification','correction','contest','negative','negation','detail','statement','social','greeting','gratitude','acknowledgment'].includes(f8Plan?.speechAct)&&!f8Plan?.operation&&!f8Plan?.suggestedGag&&!f8Plan?.escapeFamily&&!f8Plan?.gagScene&&
         !['ignored','long','whozap','legacyLong'].includes(plan?.kind));
       let token=null;
       const regiaStrike=Boolean(residual&&regia?.beat==='rabbia'&&Math.random()<.18);
@@ -2561,22 +2708,23 @@
             if(disputeToken)disputeSeconds=f8Plan.suggestedGag==='argument30'?30:15;
           }
           const deliveredByGemma=Boolean(onlineReply&&text===onlineReply.text&&kind!=='ignored'&&!disclosed);
-          const triedService=attemptedOnline||((scenePlan?.kind==='gemma'||!sceneActive&&!localRoute&&!terminal)&&f10Online.enabled()&&!currentChat()?.incognito&&availableAtStart===false&&['yellow','quota'].includes(f10Online.diagnostics?.().state));
-          const provenance=delicate?'emergency':technical||drawing||kind==='art'||kind==='program'||/^(?:thread-math|intent-math)$/.test(plan?.decisionPath??'')?'tool':deliveredByGemma?'gemma':triedService?'fallback':sceneActive||kind==='whozap'||kind==='ignored'||Boolean(token)||Boolean(gagReply)||Boolean(leakReply)?'scene':'local';
+          const triedService=attemptedOnline||((scenePlan?.kind==='gemma'||!scenePlan?.resumedOrdinary&&!sceneActive&&!localRoute&&!terminal)&&f10Online.enabled()&&!currentChat()?.incognito&&availableAtStart===false&&['yellow','quota'].includes(f10Online.diagnostics?.().state));
+          const provenance=delicate?'emergency':technical||['calendar','artifact'].includes(scoped?.kind)||drawing||kind==='art'||kind==='program'||/^(?:thread-math|intent-math)$/.test(plan?.decisionPath??'')?'tool':deliveredByGemma?'gemma':triedService?'fallback':sceneActive||kind==='whozap'||kind==='ignored'||Boolean(token)||Boolean(gagReply)||Boolean(leakReply)?'scene':'local';
           const meters=attemptedOnline?(onlineReply?.usage??f10Online.lastUsage()):null;
           const diagnostic={source:provenance,ms:Math.min(180000,Math.max(0,Math.round(performance.now()-f14bStarted)))};
           if(Number.isSafeInteger(meters?.total_tokens)&&meters.total_tokens>=0)diagnostic.tokens=meters.total_tokens;
           else if(Number.isSafeInteger(meters?.input_tokens)&&Number.isSafeInteger(meters?.output_tokens))diagnostic.tokens=meters.input_tokens+meters.output_tokens;
           const currentMetrics=attemptedOnline?f10Online.diagnostics?.():null;
           if(Number.isFinite(currentMetrics?.lastNeurons)&&currentMetrics.lastNeurons>=0&&currentMetrics.lastNeurons<=10000){diagnostic.neurons=currentMetrics.lastNeurons;diagnostic.estimated=Boolean(currentMetrics.lastNeuronsEstimated);}
-          if(!hardRoute&&!sceneActive&&!terminal&&!synthetic&&!delicate&&!disclosed&&kind==='contextual'&&!currentChat()?.incognito&&!GeremF10Online.privateMarker.test(fullUserText)&&!GeremF6C?.sensitive(fullUserText)){
+          if(!scenePlan?.resumedOrdinary&&!hardRoute&&!sceneActive&&!terminal&&!synthetic&&!delicate&&!disclosed&&kind==='contextual'&&!currentChat()?.incognito&&!GeremF10Online.privateMarker.test(fullUserText)&&!GeremF6C?.sensitive(fullUserText)){
             // Only ordinary and actually visible dialogue may join the bounded online continuation.
             f10Online.recordVisiblePair?.({id,user:fullUserText,assistant:delivered});
           }
           if(!disclosed)intrusionPlayback=addBotMessage(text??"",kind==='ignored',{tag,archive,id,loreSceneId,sourceChatId:recallSource??loreSource??citationSource??f12Recall?.sourceChatId,volatile:!archiveEnabled,conversationalReply:!synthetic,event:atomic?{kind:event}:undefined,historyHint:plan?.continuity==='other-chat'&&text===plan?.text,art:drawing??undefined,instant:Boolean(delicate||disputeToken||sceneMeta?.stage==='start'),f8Thread:!synthetic?Boolean(f8Plan):undefined,f8DisputePause:disputeSeconds||undefined,diagnostic})?.intrusionPlayback??null;
           if(!disclosed&&leakState?.intent==='resend'&&text===leakReply){
-            const capture=whoBubble?.id===id?{...whoBubble.scene,withdrawn:true}:f4story.restoreWhoZap?.(f4db.snapshot());
-            if(capture&&(snapshot.memoryEnabled||!capture.sourceChatId||capture.sourceChatId===id)){
+            const capture=leakCapture,latest=f4db.snapshot();
+            if(capture&&(!capture.sourceChatId||latest.chats.some(c=>c.id===capture.sourceChatId))&&
+               (!capture.sourceChatId||(!currentChat()?.incognito&&(latest.memoryEnabled||capture.sourceChatId===id)))){
               // Re-show only a surviving local capture. Neither resend nor
               // deletion writes the screenshot into the permanent archive.
               const repeat=addBotMessage('WhoZap',false,{id,volatile:true,tag:'whozap'});
@@ -2631,7 +2779,7 @@
           timedPause(disputeToken,box,count,disputeSeconds,'Eccomi. Non ho cambiato idea sulla mia infallibilità.');
           return;
         }
-        if(!technical&&!sceneActive&&!mainSceneInPlay()&&kind!=='art'&&archiveEnabled&&!delicate&&!quiet&&!token){runCrisis();if(!pranks.protected){maybeStrike(requestedStrike,requestedStrike&&(f8Plan?.gagScene||f8Plan?.escapeFamily)?(f8Plan.gagTopic??window.GeremF9EEscapes?.find(x=>x.id===f8Plan.escapeFamily)?.label??null):null);armDeletion();}}
+        if(!technical&&!scoped&&!sceneActive&&!mainSceneInPlay()&&kind!=='art'&&archiveEnabled&&!delicate&&!privacyReply&&!externalReply&&!pauseReply&&!splitDenial&&!quiet&&!token){runCrisis();if(!pranks.protected){maybeStrike(requestedStrike,requestedStrike&&(f8Plan?.gagScene||f8Plan?.escapeFamily)?(f8Plan.gagTopic??window.GeremF9EEscapes?.find(x=>x.id===f8Plan.escapeFamily)?.label??null):null);armDeletion();}}
       },kind==='program'?3600:delay);
     }
 

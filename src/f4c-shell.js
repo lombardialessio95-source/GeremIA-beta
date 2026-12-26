@@ -1,7 +1,7 @@
 /* F4-C app shell: navigation and safe archive controls. */
 (function(g){
  'use strict';
- function create({db,archive,ui,busy,change,voice,isMuted,setMuted}){
+ function create({db,archive,ui,busy,change,navigate,voice,isMuted,setMuted}){
   const aside=document.getElementById('f4c-sidebar'), toggle=document.getElementById('f4c-shell-toggle'), shade=document.getElementById('f4c-shade');
   const history=document.getElementById('f4c-history'), app=document.getElementById('app-container');
   const node=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
@@ -33,6 +33,7 @@
   aside.addEventListener('click',e=>{if(e.target.closest('.f4-bar button,#btn-settings'))open(false);},true);
   open(false,false);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aside.dataset.open==='true'){e.preventDefault();open(false);}});
+  const select=navigate??(async mutate=>{mutate();await db.flush();await change();return true;});
   const refresh=()=>{
    const state=db.snapshot();
    const org=db.organization(), chats=db.listChats('visible').slice(0,40);
@@ -41,7 +42,7 @@
    for(const c of chats){
     const b=action((c.incognito?'◈ ':'')+c.title,async()=>{
      if(busy()){ui.message('Aspetta la risposta prima di cambiare chat.');open(false);return;}
-     try{if(c.id!==db.snapshot().activeId){db.openChat(c.id);await db.flush();await change();}open(false,false);document.getElementById('chat-input').focus({preventScroll:true});}catch(e){ui.message(e.message);}
+     try{if(c.id!==db.snapshot().activeId){if(!await select(()=>db.openChat(c.id)))return;}open(false,false);document.getElementById('chat-input').focus({preventScroll:true});}catch(e){ui.message(e.message);}
     });
     b.title=c.title;b.dataset.pinned=String(Boolean(org.get(c.id)?.pinned));b.setAttribute('aria-current',String(c.id===state.activeId));
     const row=node('div');row.className='f12-recent-row';
@@ -52,7 +53,7 @@
   };
   document.getElementById('f4c-new').onclick=async()=>{
    if(busy()){open(false);ui.message('Aspetta la risposta prima di creare una chat.');return;}
-   try{db.createChat({});await db.flush();await change();open(false,false);document.getElementById('chat-input').focus({preventScroll:true});}catch(e){ui.message(e.message);}
+   try{if(!await select(()=>db.createChat({})))return;open(false,false);document.getElementById('chat-input').focus({preventScroll:true});}catch(e){ui.message(e.message);}
   };
   const displayBytes=n=>new Intl.NumberFormat('it-IT',{maximumFractionDigits:2}).format(n>=1000000?n/1000000:n/1000)+(n>=1000000?' MB':' kB');
   function archivePage(){

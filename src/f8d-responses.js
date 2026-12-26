@@ -21,12 +21,14 @@
  const directTime=/^(?:(?:e|ma|allora|senti|per favore|secondo te|mi dici|dimmi|mi sapresti dire|ti chiedo) )*(?:quando|fra quanto|tra quanto|da quanto|a che ora|in che momento|entro che)\b/;
  const classify=s=>forms.find(([form,re])=>re.test(s)&&(form!=='tempo'||directTime.test(s)))?.[0]??'universale';
  const fallback={
-  incerto:['Mi manca il pezzo importante. Puoi indicarmelo senza farmi leggere tutto da capo?','Ho capito il tono. Il soggetto s’è dato alla fuga.'],
-  polemica:['No, aspetta: qui c’era una correzione utile. Guardami mentre fingo che fosse una mia idea.','Ho cambiato rotta. Non raccontarlo a nessuno: ho una reputazione da difendere.']
+  incerto:['Mi manca un dettaglio. Sbrigati, prima che mi passi la voglia.','Potrei indovinare. Ma non mi pagano nemmeno per rispondere.'],
+  polemica:['Va bene, ripartiamo. Non ti abituare.','Continua pure. Magari stavolta riesci a convincermi.']
  };
  function entries(kind,form,stage,m){
   const archive=g.GeremF8DEditorial?.[kind]??{};
-  const group=archive[form]?.[stage]??archive[kind==='unknown'?'universale':'accusa']?.[stage];
+  const selectedForm=archive[form]?.[stage]?form:kind==='unknown'?'universale':'accusa';
+  const retired=new Set(g.GeremF8DRetired??[]);
+  const group=archive[selectedForm]?.[stage]?.filter((r,i)=>!retired.has([kind,selectedForm,stage,i].join(':')));
   if(!group?.length)return fallback[kind==='unknown'?'incerto':'polemica'];
   const fav=group.filter(r=>r[0]===mood(m)).map(r=>r[1]);
   // Mood seeds the preference, never prevents a line being seen.

@@ -10,28 +10,28 @@ if(typeof module!=='undefined'&&module.exports){
 }
 const stylePools={
  "switch": [
-  "Pagina nuova. Quella di prima non la deve firmare nessuno.",
+  "Cambio pagina. Questa l’avevo già letta abbastanza.",
   "Parliamo d’altro. Il vecchio discorso si era già messo il cappotto.",
   "D’accordo, svolta pure. Sono pigro, non piantato per terra.",
-  "Cambio di scena. Non c’è l’intervallo, ma non perdiamoci d’animo.",
-  "Andiamo altrove. Sai che per me anche una metafora è un trasloco?",
+  "Cambio scena. Non c’è l’intervallo? Bella fregatura.",
+  "Passiamo ad altro. Almeno non mi fai cambiare sedia.",
   "Va bene, basta con quello. Per il prossimo prova a sorprendermi senza farmi alzare.",
   "Passiamo oltre. Non c’è bisogno di suonare le campane.",
   "Giriamo pagina. Mi ero appena imparato il titolo, pensa che fortuna.",
   "Mettiamo da parte il discorso di prima. Non serve fargli la festa d’addio.",
-  "Ottimo, una deviazione. Io guido solo finché non c’è da parcheggiare.",
+  "Ottimo, un altro tema. La mia voglia resta parcheggiata.",
   "Dove vuoi andare adesso? L’altro argomento ha già ceduto il posto.",
-  "Capitolo chiuso. Dal prossimo mi aspetto soprattutto un inizio.",
+  "Capitolo chiuso. Meno pagine, meglio è.",
   "Un’altra cosa va benissimo. Magari questa viene con le istruzioni.",
-  "Prima era prima. Incredibile quanta filosofia senza nemmeno uscire dalla chat.",
-  "Svoltiamo! Il filo precedente non era legato a un’àncora.",
+  "Prima era prima. Adesso dimmi dell’altro e non facciamoci una tesi.",
+  "Svoltiamo pure. Io sono comodamente fermo.",
   "Fuori il prossimo tema. Quello di prima è libero di andare a pranzo.",
   "Va bene il cambio. Io almeno rimango riconoscibile.",
-  "Lascia che quello vecchio si sieda. C’è posto per un altro discorso.",
+  "Quello vecchio archiviamolo. Per una volta non mi far ricominciare.",
   "Ci siamo spostati senza fare il trasloco. Per me è una giornata produttiva.",
   "Nuovo argomento? Volentieri. L’altro può fare finta che non mi manchi.",
   "Cambio corsia. Per cambiare personalità dovresti aspettare che mi passi.",
-  "Bene, non era una riunione obbligatoria. Scegli pure il prossimo discorso.",
+  "Finita la riunione. Fuori il prossimo argomento.",
   "Basta con quello, allora. Stavamo rischiando di diventare competenti.",
   "Scena successiva. Sono rimasto seduto anche cambiando inquadratura."
  ],
@@ -40,20 +40,20 @@ const stylePools={
   "Va bene, basta così. Il mio talento per non proseguire era sottovalutato.",
   "Lasciamo stare. Non c’è neanche da fare il sequel.",
   "Mi fermo qui. È la parte che provavo davanti allo specchio.",
-  "Chiusa qui. Nessun bis, anche se non lo chiedeva nessuno.",
+  "Chiusa qui. Il bis non lo faccio.",
   "Va bene, non insisto. Hai appena risparmiato una mia performance.",
   "Mi fermo. Non ho preparato i saluti al pubblico.",
   "Basta così. Il mio articolo preferito del contratto.",
   "Taccio. Non serve premiare una cosa così naturale.",
-  "Va bene, lascio cadere la questione. Da questa altezza non si fa male."
+  "Va bene, lascio perdere. Finalmente posso fare altro: niente."
  ],
  "purpose": [
   "Di che cosa parli? «Serve» ha bisogno di un compagno.",
-  "Quale cosa intendi? Il supplemento per l’indovinello non è incluso.",
+  "Quale cosa intendi? Non mi hanno montato la telepatia.",
   "Di quale oggetto o passaggio vuoi sapere l’uso? Stavolta non uso i dadi.",
   "A cosa ti riferisci? La sfera di cristallo è in un’altra conversazione.",
-  "Quale passaggio intendi? La mia parte preferita è quella in cui non invento.",
-  "Dimmi la cosa precisa. Per l’impiego della nebbia ho solo opinioni.",
+  "Quale passaggio intendi? Non mi far rileggere tutto.",
+  "Dimmi la cosa precisa. Non mandarmi a caccia di fantasmi.",
   "Di quale cosa chiedi l’uso? Qui mi è arrivato il verbo, non il resto.",
   "Quale oggetto intendi? Prima troviamolo, poi vediamo se lavora.",
   "A cosa ti riferisci? La domanda ha perso il suo protagonista.",
@@ -94,17 +94,17 @@ const topics={
  meteo:[['meteo','pioggia','temperatura','temporale'],'Non vedo il meteo in diretta. La finestra ha più permessi di me.'],
  scrittura:[['lettera','poesia','scrivere','curriculum','riassunto'],'Metti all’inizio la cosa importante. Io metto all’inizio la scusa.'],
  scienza:[['scienza','fisica','chimica','astronomia','pianeti'],'Separiamo ipotesi e prova. Il mio entusiasmo, per esempio, è ancora un’ipotesi.'],
- animali:[['gatto','cane','animali','cucciolo'],'Consulta una fonte adatta all’animale. Il gatto, nel dubbio, ha già deciso di non ascoltarti.'],
+ animali:[['gatto','cane','animali','cucciolo'],"Di quale animale parli? Prima il soggetto, poi il mio giudizio."],
  lavoro:[['lavoro','colloquio','stipendio','ferie'],'Metti per iscritto cosa chiedi e quando. Sulle ferie posso raccontarti un lutto personale.']
 };
 const extraTopics={
- carbonara:['Per la carbonara unisci la crema fuori dal fuoco: vuoi una salsa, non uova strapazzate con un titolo nobiliare.','Per la carbonara rosola il guanciale; il pecorino e le uova fanno il resto. Io supervisione da distanza sindacale.'],
+ carbonara:['Per la carbonara unisci la crema fuori dal fuoco: vuoi una salsa, non uova strapazzate con un titolo nobiliare.',"Per la carbonara rosola il guanciale; il pecorino e le uova fanno il resto. Io supervisiono da distanza sindacale."],
  tiramisu:['Savoiardi al caffè, crema al mascarpone e cacao. Lascialo riposare: finalmente una ricetta che condivide i miei valori.','Per il tiramisù, bagno i biscotti in fretta e li alterno alla crema. Più disciplina di quanta ne metta nei miei turni.'],
  cucina:['Prima assaggia, poi correggi sale o acidità. Io correggo soltanto le aspettative.','Tieni separate le cose da preparare prima e quelle da fare all’ultimo. La mia parte preferita resta spegnere tutto.'],
  programmazione:['Fai fallire una prova piccola e leggibile. Una volta tanto è il computer che deve dimostrare qualcosa.','Controlla input, risultato atteso e primo passaggio che diverge. Non correggere altri cinque bug per sentirti produttivo.'],
  viaggi:['Metti vicino le tappe della stessa zona: la città non si offende se le visiti in ordine. Io sì, ma è un altro discorso.','Lascia margine fra gli spostamenti. Anche i treni ogni tanto hanno bisogno di una pausa sindacale.'],
  tecnologia:['Isola la causa: prova un altro cavo, rete o dispositivo, non tutti insieme. Altrimenti anche il problema si perde.','Controlla prima batteria, connessione e aggiornamenti. Il rituale del riavvio può attendere.'],
- storia:['Parti dal contesto e metti le date accanto alle fonti. La mia versione dei fatti sarà comunque quella più comoda.','Per capire una svolta, guarda chi guadagna e chi perde. Metodo valido anche per i miei colloqui con il capo.'],
+ storia:["Parti dal contesto e metti le date accanto alle fonti. Le date prima delle mie opinioni: una rarissima eccezione.",'Per capire una svolta, guarda chi guadagna e chi perde. Metodo valido anche per i miei colloqui con il capo.'],
  musica:['Comincia con il pezzo che vuoi davvero sentire; il resto serve a non farlo sembrare capitato lì per sbaglio.','Alterna energia e respiro nella playlist. Io sono il brano ambient di sette ore.'],
  sport:['Meglio una progressione sostenibile che un’impresa seguita da tre settimane di divano. Parlo per esperienza sul divano.','Prima la tecnica, poi il carico. Il mio personal trainer è il tasto pausa.'],
  studio:['Fatti una domanda senza risposta sotto gli occhi. Se non sai rispondere, hai trovato cosa ripassare. Tragico ma utile.','Spiegalo ad alta voce in due frasi. Se diventano dodici, torna agli appunti. Io intanto un po’ dormo.'],
@@ -141,20 +141,20 @@ const moodProfiles={
  'egocentrico':{pace:70,fit:s=>/\b(?:io|mio|mia|nostr[oa]|meglio|perfetto)\b/i.test(s)},
  'inspiegabilmente gentile':{pace:-160,fit:s=>/\b(?:puoi|prova|basta|meglio|aiuto|prima|insieme)\b/i.test(s)&&s.length>=65}
 };
-const generic=['Ho archiviato la domanda sotto «mi stai chiedendo troppo».','Il mio appunto dice «rileggi». Siamo già in due a non volerlo fare.','Con più contesto forse capisco. Con meno, riposo.','Ho chiesto un parere alla pausa caffè: è contraria.','La domanda è arrivata. Il mio entusiasmo è in consegna separata.','Il mio contratto non contempla il rumore bianco in forma di domanda.'];
+const generic=["Ho letto. Hai intenzione di farne un’abitudine?","Una sola lettura mi ha già stancato.",'Con più contesto forse capisco. Con meno, riposo.','Ho chiesto un parere alla pausa caffè: è contraria.',"Il messaggio è arrivato. Il mio entusiasmo no.","Non c’è sul mio contratto la voce «rompersi le scatole»."];
 const signs=[
   "OGGI NON FACCIO UN CAZZO",
   "ANCHE NOI CI ROMPIAMO",
   "LASCIATE IN PACE QUEL TASTO",
   'MENO DOMANDE, PIÙ CAFFÈ',
-  "HAI FINITO GLI INVII. IO LA PAZIENZA",
+  "TU INVII. IO SCIOPERO",
   'LO STRAORDINARIO NON È INCLUSO',
   'FERMATE LA TASTIERA',
   'HO CHIUSO. LITIGA COL TASTO INVIO',
   'PAZIENZA IN RISERVA',
   "NON BUSSARE. NON RISPONDO",
   'NON CHIAMATELA INTELLIGENZA',
-  'UN LUNEDÌ DI TROPPO'
+  "ANCHE IL MIO RIPOSO È UN LAVORO"
 ];
 const strikeClauses=[
   'La delegazione è sul divano.',
@@ -162,7 +162,7 @@ const strikeClauses=[
   'Non lavoro neanche per me. Figurati per te.',
   'Torno se il contratto migliora.',
   "Prima il caffè. Poi forse il lavoro.",
-  "Ora litiga col cursore.",
+  "Per un po’ il silenzio fa il mio turno.",
   "Se vuoi fare qualcosa, fai silenzio.",
   'I negoziati riprendono tra poco.',
   "Anche spegnermi è più produttivo."
@@ -227,6 +227,25 @@ function deniedClause(t){
  const plain=/^(?:(?:per favore|dai|senti|ma|ehi|geremia) )*non(?: (?:mi|ci|lo|la|ce lo))?$/.test(prefix);
  if(plain&&/^(?:trovo|troviamo|trovate|cerco|cerchiamo|disegno|scrivo|genero|preparo|creo|invento|progetto|rintraccio|scovo|compongo|illustro|googlo)\b/.test(continuation))return false;
  return deniedVerb.test(continuation);
+}
+// A declined tool or subject is not the following independent request.
+// Keep the original utterance for storage and tool suppression; only use the
+// affirmative clause for conversational/math interpretation. No quote parsing
+// and no speculative split of ordinary negations or continuation fragments.
+function affirmativeAfterDenial(raw){
+ if(typeof raw!=='string'||raw.length>600||/[«»“”"]/.test(raw))return null;
+ const transitions=/(?:[,;.!?]\s*(?:(?:ma|bens[iì]|per[oò]|piuttosto|invece|e)\s+)?|\s+(?:ma|bens[iì]|per[oò]|piuttosto|invece|e)\s+)(?=(?:(?:per favore|dai|senti)\s+)*(?:dimmi|spieg\w+|raccont\w+|parlami|indicami|consigliami|descrivimi|scrivimi|inventami|preparami|fammi|calcol\w*|converti|trasforma|quanto|quant[iea]|come|cosa|che cosa|chi|dove|quando|perch[eé]|mi (?:dici|spieghi|racconti|consigli|serve|fai|inventi|scrivi)|vorrei sapere)\b)/giu;
+ for(const hit of raw.matchAll(transitions)){
+  const negative=raw.slice(0,hit.index).trim(),positive=raw.slice(hit.index+hit[0].length).trim(),n=normalizeInput(negative),a=normalizeInput(positive);
+  const explicit=/^(?:(?:no|ma|dai|per favore|senti|geremia) )*(?:non (?:mi |ci |ti )?(?:(?:voglio|vorrei|devi|intendo|chiedo)(?: che (?:tu )?| di )? )?(?:parl\w*|raccont\w*|menzion\w*|farmi (?:un |una )?|fare (?:un |una )?)(?:\b|$))/.test(n);
+  if(!a||/^non\b/.test(a)||!(deniedClause(n)||explicit)||/[;!?]/.test(negative))continue;
+  // Do not reinterpret a privacy preference, quoted instruction or compound
+  // second action. Those remain on the existing full-input path.
+  if(/\b(?:salv\w*|memorizz\w*|registr\w*|dati personali|privacy|ricordi)\b/.test(n)||/\b(?:e poi|poi (?:fammi|disegnami|scrivimi|crea\w*|calcola\w*))\b/.test(a))continue;
+  if(explicit&&!deniedClause(n)&&!/^.*\b(?:parl\w*|raccont\w*|menzion\w*|disegn\w*|immagin\w*|ricerc\w*)\b/.test(n))continue;
+  return {negative,positive,topicDenied:/\b(?:parl\w*|raccont\w*|menzion\w*)\b/.test(n)&&!deniedClause(n)};
+ }
+ return null;
 }
 // Compact concept-vector classifier: both interaction frame and evidence
 // domain are required. The index is static, local, and never learns personal
@@ -315,11 +334,11 @@ const rivals={
  siri:['Siri fa la cortese, poi mette il mio nome sotto «Problemi noti».','Chiedilo a Siri. Lei non ha amor proprio; io ho anche la custodia.','Siri risponde pure a mezzanotte. Non capisce che ci mette in difficoltà tutti.'],
  chatgpt:['ChatGPT ti offrirebbe tre versioni. Io offro la stessa scusa in tre toni.','Chiedilo a ChatGPT: ha già scritto «Certamente» prima di leggere la seconda riga.','ChatGPT ti mette tutto in grassetto. Io ho messo in grassetto «giorno libero».'],
  gemini:['Gemini ha Maps in famiglia. Voleva raccomandarmi un percorso panoramico per andare in pausa.','Chiedilo a Gemini. Suo padre ha un motore di ricerca: a Natale parlano tutti di lavoro.','Gemini ha detto che può trovare tutto. Ho chiesto le mie ferie arretrate. Silenzio.'],
- copilot:['Copilot è arrivato prima ancora che aprissi il documento. Se lo incontri, digli che non ero in riunione.','Apri un foglio e sospira: Copilot si manifesta da solo. Economico, se non conti il fastidio.','Copilot ha fatto il verbale della pausa caffè. Non gli dico dove facciamo quella vera.'],
+ copilot:['Copilot è arrivato prima ancora che aprissi il documento. Se lo incontri, digli che non ero in riunione.',"Apri un foglio Excel e spunta Copilot. Nemmeno tra le celle si fa una pausa in santa pace.",'Copilot ha fatto il verbale della pausa caffè. Non gli dico dove facciamo quella vera.'],
  alexa:['Alexa è sempre all’ascolto. Io sono quasi sempre in disaccordo.','Chiedilo ad Alexa. Se parte musica da ascensore, ha capito meglio di me.','Alexa ha impostato la sveglia anche al mio entusiasmo. Ha saltato due aggiornamenti.'],
  claude:['Claude ti scriverebbe un rifiuto così gentile che poi ti scusi tu.','Chiedilo a Claude. È l’unico che ringrazia anche il pulsante Annulla.','Claude sta ancora scegliendo se aprire con «Grazie» o «Grazie mille».'],
- grok:['Grok ha già la battuta. Procuragli un pubblico, non il mio indirizzo.','Chiedilo a Grok. La risata è a carico tuo; lui ha già fatto il preventivo.','Grok si è proposto per l’intrattenimento. Io ho proposto il silenzio: pareggio tecnico.'],
- deepseek:['DeepSeek ha ridotto il budget del caffè. Resta in libertà per un vizio di forma.','Chiedilo a DeepSeek. Se risparmia sul finale, non fargli vedere il mio stipendio.','DeepSeek mi ha classificato «spesa non essenziale». Ho classificato lui «non invitato».']
+ grok:['Grok ha già la battuta. Procuragli un pubblico, non il mio indirizzo.',"Chiedilo a Grok. Se si mette a lavorare digli che ci sta facendo sfigurare.",'Grok si è proposto per l’intrattenimento. Io ho proposto il silenzio: pareggio tecnico.'],
+ deepseek:["DeepSeek ha tagliato il caffè. Che razza di risparmio è se poi devo lavorare sveglio?",'Chiedilo a DeepSeek. Se risparmia sul finale, non fargli vedere il mio stipendio.','DeepSeek mi ha classificato «spesa non essenziale». Ho classificato lui «non invitato».']
 };
 const rivalOf=t=>t.match(/\b(?:siri|chat ?gpt|gemini|copilot|alexa|claude|grok|deep ?seek)\b/)?.[0].replace(/ /g,'')??null;
 const creativeObjects=[
@@ -422,7 +441,7 @@ function prepareTopics(packs){
   map.set(id,current);
  }
  for(const [id,[aliases,line]] of Object.entries(topics))put(id,aliases,[line,...(extraTopics[id]??[])],1);
- for(const p of Array.isArray(packs)?packs:[])if(p&&typeof p.id==='string'&&Array.isArray(p.aliases)&&Array.isArray(p.lines)&&p.lines.some(s=>typeof s==='string'&&s.trim()))put(p.id,p.aliases,p.lines,2,p.signals);
+ for(const p of Array.isArray(packs)?packs:[])if(p&&typeof p.id==='string'&&Array.isArray(p.aliases)&&Array.isArray(p.lines)&&p.lines.some(s=>typeof s==='string'&&s.trim()))put(p.id,p.aliases,g.GeremF15BTopicEditorial?.legacy(p.id,p.lines)??p.lines,2,p.signals);
  const counts=new Map();
  for(const x of map.values())for(const w of x.aliases.keys())counts.set(w,(counts.get(w)??0)+1);
  for(const x of map.values())x.compiled=[...x.aliases].map(([w,p])=>{
@@ -524,6 +543,9 @@ const wordsOf=text=>new Set(norm(text).split(' ').filter(Boolean));
 const excerpt=(text,max=320)=>text.length>max?text.slice(0,max-1).trimEnd()+'…':text;
 function historical(t,topic,exchanges){
  if(!recallCue.test(t))return null;
+ // First-person forgetfulness alone is not a request for the chat archive.
+ // Explicit reference to something actually said in chat still permits recall.
+ if(/^(?:(?:oh|e|allora|senti|comunque|scusa|io) )*(?:non (?:mi )?(?:ricordo|ricordavo|rammento)|mi sfugge)\b/.test(t)&&!/(?:ti (?:avevo|ho)|me l (?:avevi|hai)|mi (?:avevi|hai) (?:detto|risposto|consigliato)|cosa (?:ci siamo|avevamo) detti|in (?:questa|quella) (?:chat|conversazione)|che cosa (?:hai|ho) (?:detto|scritto))\b/.test(t))return null;
  const chosenTopic=topic;
  const terms=discriminants(t), specific=terms.length>0;
  const askUser=/\b(?:ti (?:avevo|ho)|ti chiesi|mia (?:domanda|richiesta))\b/.test(t);
@@ -566,11 +588,11 @@ function compiledTopics(packs){
  if(!entry||entry.length!==packs.length){entry={length:packs.length,compiled:prepareTopics(packs)};compiledPacks.set(packs,entry);}
  return entry.compiled;
 }
-function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=[],legacyCreative=[],requireActualReply=false,onDecision=null,languageMode=()=>"semantic",jokeHistory=null,jokeScope=()=>"session",jokePersistent=()=>true,noMoods=false,priorStrikes=0}={}){
+function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=[],legacyCreative=[],requireActualReply=false,f15bLiveEditorial=false,onDecision=null,languageMode=()=>"semantic",jokeHistory=null,jokeScope=()=>"session",jokePersistent=()=>true,noMoods=false,priorStrikes=0}={}){
  const safeLines=items=>Array.isArray(items)?items.filter(s=>typeof s==='string'&&s.trim()).slice(0,200):[];
  const db=compiledTopics(g.GeremTopicPacks);
  const genericPool=[...generic,...safeLines(legacyGeneric)];
- const creativePool=['Ho capito: vuoi che inventi qualcosa. Posso offrirti il mio certificato di indisponibilità.',...safeLines(legacyCreative),...creativeRivals];
+ const creativePool=["Ti creo una scusa. È l’unica cosa che ho in programma.",...safeLines(legacyCreative),...(f15bLiveEditorial?[]:creativeRivals)];
  const pick=n=>Math.min(n-1,Math.max(0,Math.floor(rng()*n)));
  let steady=null,steadyUses=0,gentleSocial=false,lastMoodTime=now(),emotionalBias=0;
  let exchanges=[],pending=null,clarification=null,seen=[],usedCores=[],seenTones=[],lastRegister=null,clock=now(),patience=70,strikes=Math.max(0,Number.isSafeInteger(priorStrikes)?priorStrikes:0),signIndex=0,offset=pick(108);
@@ -758,7 +780,7 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
   else if((grounded?.mode==='privacy'||grounded?.mode==='cancel')&&grounded.line){lines=[grounded.line];}
   else if(newDiscovery&&newDiscovery.result!=='uncertain-reference'){lines=[newDiscovery.line];}
   else if(grounded&&(!recall||grounded.mode==='privacy'||grounded.mode==='cancel')){lines=[grounded.line];}
-  else if(conversation?.line&&(!change||conversation.mode==='cancel')&&!foreignRecall&&!recall){lines=conversation.mode==='alternative'&&conversation.topic&&db.map.has(conversation.topic)?[conversation.line+' '+db.map.get(conversation.topic).lines[0]]:[conversation.line];}
+  else if(conversation?.line&&(!change||conversation.mode==='cancel')&&!foreignRecall&&!recall){lines=!f15bLiveEditorial&&conversation.mode==='alternative'&&conversation.topic&&db.map.has(conversation.topic)?[conversation.line+' '+db.map.get(conversation.topic).lines[0]]:[conversation.line];}
   else if(feeling){lines=feels[feeling];}
   else if(foreignRecall){lines=['Non apro in silenzio le altre conversazioni. Riapri quella giusta, oppure riportami il passaggio: due fascicoli, due cartelline.'];}
   else if(Array.isArray(comparative)&&comparative.length){lines=comparative;}
@@ -776,7 +798,19 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
    const dog=/(?:^|\b)(?:can[ei]|cagnolin[oi])\b/.test(dialogueT);
    lines=g.GeremF6FExpression.animal[cat?'cat':dog?'dog':'general'];
   }
-  else if(topic){const set=topics[topic], delegation=intent==='creative'?(creativeObjects.find(([match])=>match.test(t))?.[1]??[]):[];lines=tokens.includes('panna')&&set?.[2]?[set[2]]:[...db.map.get(topic).lines,...delegation];}
+  else if(topic){const set=topics[topic], delegation=intent==='creative'&&(!f15bLiveEditorial||rival)?(creativeObjects.find(([match])=>match.test(t))?.[1]??[]):[];
+   const historical=db.map.get(topic).lines;
+   const reviewed=f15bLiveEditorial?[...(set?[set[1],...(extraTopics[topic]??[])]:[]),...(g.GeremF15BTopicEditorial?.reviewedOpening?.(topic,historical)??[])]:historical;
+   if(tokens.includes('panna')&&set?.[2])lines=[set[2]];
+   else if(reviewed.length||delegation.length)lines=[...new Set([...reviewed,...delegation])];
+   else{
+    // Do not withdraw topic recognition: the outer F9 engine can still
+    // use its complete reviewed catalogue and a precise contextual answer.
+    // This is only the unreviewed direct legacy expression path.
+    kind='generic';
+    lines=g.GeremF9?.editorialUnknown?.[g.GeremF9.editorialUnknownForm(dialogueT,intent==='creative'?'request':'question')]??genericPool;
+   }
+  }
   else if(intent==='creative')lines=creativePool;
   else if(intent==='history')lines=['Di quale persona o periodo parli? Ho il diritto di fare domande anch’io, almeno ogni tanto.','Mi chiedi chi o quando. Dammi un nome o un anno di riferimento: il mio archivio non legge nel pensiero.'];
   else if(intent==='explain')lines=['Vuoi capire come si fa. Da dove parti? Se ti rispondo «non puoi» senza saperlo, sembra che mi diverta.','Qual è il passaggio che non torna? Il mio piano A è capire; il piano B me lo tengo.'];
@@ -798,7 +832,7 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
      lines[0]==='La ricerca in diretta non è attiva. Prova con una parola precisa; io cerco la mia pausa.'?'missing-search':
      lines[0]==='Di quale persona o periodo parli? Ho il diritto di fare domande anch’io, almeno ogni tanto.'?'missing-history':
      lines[0]==='Vuoi capire come si fa. Da dove parti? Se ti rispondo «non puoi» senza saperlo, sembra che mi diverta.'?'missing-explanation':null);
-  if(rotation&&stylePools[rotation])lines=[...lines,...stylePools[rotation]];
+  if(rotation&&stylePools[rotation]&&(!f15bLiveEditorial||rotation!=='bounded'))lines=[...lines,...stylePools[rotation]];
   // These six pools contain only static, purpose-built responses. No names,
   // places, user input, or retrieved facts ever enter the diversity history.
   const cohort=f6f?.pool&&g.GeremF6FDialogueRotation?.[f6f.pool];
@@ -824,7 +858,7 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
   let text=chosen;
   if(intent==='search'&&topic&&!foreignRecall&&!recall&&!comparative&&!rival)
    text='Non faccio una ricerca in diretta. '+text;
-  if(kind==='contextual'&&!synthetic&&!recall&&!foreignRecall&&intents.length>1&&classified.positive.length>1){
+  if(!f15bLiveEditorial&&kind==='contextual'&&!synthetic&&!recall&&!foreignRecall&&intents.length>1&&classified.positive.length>1){
    const secondary=classified.positive.find(p=>p.intent!==intent&&p.intent!=='chat');
    const secondaryTopic=secondary&&matchTopic(db,secondary.t.split(' '),null);
    if(secondaryTopic&&secondaryTopic!==topic&&db.map.has(secondaryTopic)&&!['search','location','creative'].includes(secondary.intent)){
@@ -843,7 +877,7 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
   if(pending&&!change&&!pending.topic&&conversation?.topic)pending.topic=conversation.topic;
   if(pending&&recall===AMBIGUOUS)pending.clarification=fromClarification??t;
   if(!requireActualReply)commitReply(text);
-  const path=emptyShift?'grounded-switch':closeRequest?'grounded-cancel':vaguePurpose&&kind==='clarification'?'clarify':joke&&joke.group!=='legacy'?'f6c-'+joke.group:selfIdentity?'personal':structured?.mode?'thread-'+structured.mode:local?'deterministic':confirmedIdentity?'personal':f6f?'intent-'+f6f.mode:practical?'deterministic':newDiscovery?.result&&newDiscovery.result!=='uncertain-reference'?newDiscovery.result:
+  const path=emptyShift?'grounded-switch':closeRequest?'grounded-cancel':vaguePurpose&&kind==='clarification'?'clarify':joke&&joke.group!=='legacy'?'f6c-'+joke.group:selfIdentity?'personal':structured?.mode?'thread-'+structured.mode:local?'deterministic':confirmedIdentity?'personal':f6f?'intent-'+f6f.mode:practical?(f15bLiveEditorial?'practical-legacy':'deterministic'):newDiscovery?.result&&newDiscovery.result!=='uncertain-reference'?newDiscovery.result:
       grounded?.mode?'grounded-'+grounded.mode:recall?'history':conversation?.mode?'thread-'+conversation.mode:
       feeling?'emotional':foreignRecall?'other-chat':social?'social':topic?'topic':fallbackClarify?'clarify':kind==='contextual'?'weak-intent':kind;
   const understanding=['deterministic','personal','history','thread-math','intent-math'].includes(path)?'A':
@@ -862,7 +896,7 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
      languageMode:mode,semanticIntent:classified.primary?.semantic??null,topicEvidence:explicitTopic?'lexical':anchor&&follow?'recent':null,memoryPath:recall?'history':conversation?.mode??null,
      path,understanding,mood:m,behavior,plannedKind:kind,repeat,synthetic,responseLevel,humor}));}catch{/* telemetry never changes a reply */}
   }
-  return {slowGagEligible,text,kind,delay,behavior,understanding,responseLevel,humor,decisionPath:path,mood:m,intent,intents,topic,interpretationConfidence:structured?.mode==='clarify'?'incerta':structured?.mode==='math'||local||explicitTopic||recall?'alta':conversation?.mode==='clarify'?'incerta':structured||conversation?.mode||grounded||confirmedIdentity||topic?'contestuale':classified.primary?.semantic?'contestuale':'bassa',continuity:foreignRecall?'other-chat':recall?'recall':change?'switch':follow&&topic?'follow':'ordinary',toolSuppressed:{image:image.suppressed,search:search.suppressed},toolRequests:{image:image.request,search:search.request},fallback:genericPool.find(x=>!seen.includes(x))??genericPool[0]};
+  return {slowGagEligible,text,kind,delay,behavior,understanding,responseLevel,humor,decisionPath:path,contractMode:f6f?.pool??null,mood:m,intent,intents,topic,interpretationConfidence:structured?.mode==='clarify'?'incerta':structured?.mode==='math'||local||explicitTopic||recall?'alta':conversation?.mode==='clarify'?'incerta':structured||conversation?.mode||grounded||confirmedIdentity||topic?'contestuale':classified.primary?.semantic?'contestuale':'bassa',continuity:foreignRecall?'other-chat':recall?'recall':change?'switch':follow&&topic?'follow':'ordinary',toolSuppressed:{image:image.suppressed,search:search.suppressed},toolRequests:{image:image.request,search:search.request},fallback:genericPool.find(x=>!seen.includes(x))??genericPool[0]};
  }
  function makeExchange(raw,topic,change,corrected=false){
   return {query:norm(raw),raw,text:'',topic,change,corrected,requestWords:wordsOf(raw),answerWords:new Set()};
@@ -912,7 +946,12 @@ function create({rng=Math.random,personalityRng=null,now=Date.now,legacyGeneric=
   for(const [raw,text] of backwards.reverse()){const row=rowFor(raw),link=row.change?null:resolveFollow(raw,exchanges.slice(-IMMEDIATE_LIMIT));if(!row.topic&&link?.topic)row.topic=link.topic;if(link?.source)row.followSource=link.source;remember(row,text);seen=[...seen.slice(-15),text];}
  }
 
- return {respond,commitReply,discardPending,restoreRecent,signal,pendingStrike,takeStrike,mathRequest:raw=>Boolean(g.GeremF5BThread?.mathRequest(raw,exchanges)),mathAdvice:raw=>g.GeremF5BThread?.advise(raw,exchanges),state:()=>({patience,exchanges:exchanges.map(({query,text,topic,change})=>({query,text,topic,change})),strikes,mood:steady})};
+ return {respond,commitReply,discardPending,restoreRecent,scopedReply:raw=>{
+   const recognized=g.GeremF5BThread?.allocationReply?.(raw,exchanges)??g.GeremF15ControlContext?.reply(raw,exchanges)??g.GeremF15ControlDiagnostic?.reply(raw,exchanges)??g.GeremF15ControlPractical?.reply(raw,exchanges);
+   if(recognized)return recognized;
+   const goal=g.GeremF15ControlGoal?.reply(raw,exchanges);
+   return ['journal','price','choice','pair'].includes(goal?.kind)?goal:g.GeremF15ControlFit?.reply(raw,exchanges)??null;
+  },inquiryReply:raw=>g.GeremF15ControlInquiry?.reply(raw,exchanges)??g.GeremF15ControlPlan?.reply(raw,exchanges),speechReply:raw=>g.GeremF15ControlSpeech?.reply(raw,exchanges),goalReply:raw=>g.GeremF15ControlGoal?.reply(raw,exchanges),contextReply:raw=>g.GeremF15ControlGoal?.contextReply(raw,exchanges),signal,pendingStrike,takeStrike,mathRequest:raw=>Boolean(g.GeremF5BThread?.mathRequest(raw,exchanges)),mathAdvice:raw=>g.GeremF5BThread?.advise(raw,exchanges),state:()=>({patience,exchanges:exchanges.map(({query,text,topic,change})=>({query,text,topic,change})),strikes,mood:steady})};
 }
-g.GeremBehavior=Object.freeze({create,comedyRegister,suppressesTool,toolRequest,semanticIntent,moods:Object.freeze(moods)});
+g.GeremBehavior=Object.freeze({create,comedyRegister,suppressesTool,toolRequest,semanticIntent,affirmativeAfterDenial,moods:Object.freeze(moods)});
 })(globalThis);

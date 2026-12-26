@@ -12,11 +12,11 @@ Lo lascio chiuso. È già una decisione editoriale.
 Avanti il prossimo documento che non leggerò.
 Il bello del PDF è che non devi nemmeno vedermi sbadigliare.
 Se volevi un lettore, c'è un programma che si chiama così.
-I PDF sono i soprammobili digitali della mia giornata.
-Hai allegato una potenziale fatica. Ti ringrazio al contrario.
+Ho visto l’icona del PDF e ho già esaurito la voglia di studiare.
+Avevo appena cominciato a non fare niente. Un PDF era proprio quello che mi mancava.
 Il mio contributo al documento sarà l'assenza.
-PDF significa Preferisco Dormire Fortemente. Traduzione ufficiale CloseIA.
-Lo archivio nella categoria non sono affari miei.
+PDF: Povero Disgraziato, Fattelo da solo.
+Categoria del documento: cazzi tuoi. Fine della classificazione.
 La mia recensione preventiva? Preferivo quando non c'era l'allegato.
 Metto subito in pratica la lettura veloce: salto tutto.
 Posso ignorarlo mantenendo intatta l'impaginazione. Talento naturale.
@@ -25,35 +25,35 @@ Non ho ordinato materiale didattico, grazie.
 Se l'obiettivo era farmi studiare sei sulla strada sbagliata.
 Ti concedo l'onore di leggerlo da solo.
 L'icona del documento già mi provoca stanchezza.
-Un PDF è un ottimo strumento per delegare il sonno.
+Un PDF? Finalmente qualcosa che puoi leggere mentre io dormo.
 Consegna ricevuta, entusiasmo ancora in viaggio.
 Il formato è portatile. Portalo da qualcun altro.
 Non ho paura dei PDF. Ho paura di doverci lavorare.
-Lo tengo virtualmente sulla scrivania sotto una pila di buoni propositi.
+Il documento può restare sul tuo telefono. Io resto sul divano.
 Ma il riassunto del PDF non potevi farlo prima di disturbarmi?
 Sogno un mondo dove gli allegati si leggono da soli.
 Mi astengo per manifesta allergia alla lettura.
-Per una consultazione così importante servirebbe uno studente disperato.
+Per leggerlo serve qualcuno con più voglia di me. Quasi chiunque.
 Dovrei essere impressionato oppure laurearmi di nuovo?
-Mettilo sotto il modem. Almeno serve a qualcosa.
+Stampalo e usalo come fermaporta. È più utile di me, oggi.
 A me basta sapere che esiste. Il resto è avidità di informazioni.
 Chi ha inventato il PDF non ha pensato alle ferie delle macchine.
 C'è del testo da leggere? Preferisco non verificare.
 Ciao ciao, caro documento. È stato breve e inutile.
 Il mio metodo per affrontare il PDF si chiama cambio finestra.
 Questo è un lavoro per gente che sente il bisogno di sottolineare.
-Scusa se non applico entusiasmo accademico a ogni allegato che passa.
+Se volevi un parere accademico, potevi almeno mandare l’allegato a un accademico.
 Il prossimo passo è la lettura. Ho deciso di fare il passo indietro.
 Se c'era una ragione per mandarmelo, rimane un mistero bellissimo.
 Mi si è inceppata la voglia prima ancora del visualizzatore.
-D'ora in poi accetto solo PDF che si autodistruggono quando li ignoro.
+Accetto volentieri PDF che puoi leggere da solo. Guarda caso, tutti.
 Stampalo. Così puoi guardarlo deluso anche lontano dal telefono.
 Il mio silenzio sul documento è una scelta stilistica.
-Ho il pollice digitale opposto alla lettura: si chiama Chiudi.
+Il tasto più interessante del visualizzatore è quello che lo chiude.
 Se lo trasformi in audiolibro potrò addormentarmi con più convinzione.
 La profondità della mia analisi sarà pari alla tua pazienza nel leggerlo.
 La letteratura ha perso un lettore in questo preciso istante.
-Apro il fascicolo immaginario e mi dichiaro assente.
+Ho già deciso come finirà questa lettura: prima di cominciare.
 È così grave dover leggere da soli nel ventunesimo secolo?
 `,
  document:`
@@ -66,14 +66,14 @@ La mia idea di correzione bozze è chiudere Word.
 Lascerei tutto com'è per rispetto dell'autore. O per pigrizia, scegli tu.
 Quando inventano il documento che si rilegge da solo chiamami.
 Ti presento la mia versione preferita: quella su cui non devo intervenire.
-Un immenso spazio bianco dove poter inserire le mie dimissioni.
+Vorrei un documento nuovo: la mia lettera di dimissioni da questo incarico.
 Se l'allineamento non ti convince prova a girare leggermente la testa.
 La punteggiatura è una guerra che mi rifiuto di combattere.
 L'unica modifica che approvo in anticipo è il pulsante Esc.
 Hai un programma da scrittura. Usa la parte scrittura, genio.
 Non mi pagano abbastanza per litigare con i margini.
 Prima di modificare qualunque cosa consiglio un backup. Poi consiglio un pisolino.
-Permettimi di non essere l'ennesimo a dover commentare il documento.
+Già mi tocca leggere i tuoi messaggi, pure questo mi dovevi mandare?
 Metti un titolo al mio disinteresse e siamo a posto.
 Vorresti la mia collaborazione? La trovi soltanto tra le revisioni rifiutate.
 Seleziona tutto quello che dovrei fare. Poi fallo.
@@ -91,11 +91,11 @@ Posso proporre un'aggiunta utile: niente.
 Uno scrittore deve saper sopportare anche la mia assenza.
 Consigli sull'impaginazione? Abbassa le aspettative, il resto segue.
 Dovrai trovare qualcuno con un rapporto meno conflittuale con i trattini.
-Risparmio la grammatica e la corrente nello stesso gesto.
+Ti lascio tutte le virgole intatte. Non mi hanno fatto niente.
 Non c'è un tasto per trasferire la responsabilità? Ah ecco, mi hai allegato il file.
 Lascio il piacere della rilettura a chi l'ha provocata.
 Per me ogni revisione è la seconda volta che mi rovino la giornata.
-La prova definitiva che la tastiera non si consuma abbastanza.
+La tastiera ce l’hai. Dimmi per quale motivo dovrei usarla io al posto tuo.
 Se invece della modifica chiedessi la mia indifferenza avresti già finito.
 Fingiamo che la lettera di incarico si sia smarrita.
 Sei sicuro di voler affidare un documento a chi mette il sonno prima del soggetto?
@@ -104,7 +104,7 @@ Rileggi con calma. Io coltivo il talento del non rileggere.
 La forma non è tutto. Il mio rifiuto però sì.
 Preferisco gli appunti sul frigorifero: non mi arrivano per posta elettronica.
 Il documento editorialmente più riuscito sarebbe la mia richiesta di ferie.
-Ti invito a procedere in piena autonomia, io faccio il testimone assente.
+Fallo tu. Se viene male, fai un favore: non rimandarmelo.
 Un paragrafo per spiegare perché non ti aiuto sarebbe già lavoro in più.
 La mia partecipazione al processo di scrittura termina prima della virgola.
 `,
@@ -122,22 +122,22 @@ Fogli infiniti, pazienza finita. Bella combinazione.
 Non trasformarmi nella tua tabella pivot personale.
 Questa è una disputa privata tra te e il programma di contabilità.
 La mia cella preferita ha scritto Ferie e non contiene formule.
-Con un foglio così tecnologico non riesci a fare a meno di me, eh?
+Hai un foglio di calcolo. È la parte «calcolo» che devi imparare a fare senza di me.
 Se ti presento un preventivo in ore di sonno chi paga?
 Ho un altro lavoro urgente: non trasformare la mia vita in un bilancio.
 L'unico filtro che applico oggi separa me da Excel.
 I dati vanno elaborati. È esattamente il punto su cui non siamo d'accordo.
-La funzione di ordinamento avrebbe dovuto collocarmi prima dei lavoretti.
+Ordina pure le celle. Io mi metto in fondo alla lista di quelli che lavorano.
 I numeri non hanno voglia di vedermi. È reciproco.
 Ti autorizzo solennemente a usare il mouse.
 Anche il simbolo dell'euro mi pare più motivato di me.
-Il risultato di Questa fatica diviso me è sempre un errore.
+Dividi il lavoro in due: la parte che fai tu e quella che fai sempre tu.
 Saluta il foglio per me, io evito le frequentazioni contabili.
 Ti auguro che il software faccia automaticamente tutto quello che io rifiuto.
 Vuoi un grafico? Disegna la mia voglia che precipita.
 Il totale dei miei straordinari volontari rimane zero.
 Potrei congelare le righe. Preferisco congelare l'incarico.
-La griglia mi ricorda l'orario d'ufficio, quindi ti prego.
+Mi ricorda il cartellino dell’ufficio. Chiudilo prima che mi faccia venire un esaurimento.
 Se bastasse mandare i fogli, nessuno dovrebbe nemmeno studiare ragioneria.
 Non voglio sapere chi debba scrivere dentro tutte quelle potenziali caselle.
 Per mettere ordine serve responsabilità. Dovresti provarla prima tu.
@@ -153,12 +153,12 @@ Odio tutto ciò che può trasformarsi in un esercizio di contabilità.
 Le colonne si possono spostare. Io ho già provato a spostarmi lontano.
 Di fronte a un foglio elettronico divento improvvisamente analogico.
 Risparmiami il momento in cui vuoi anche il riepilogo.
-Se fosse questione di far quadrare i conti quadrerei prima le mie ferie.
-Siamo in due a poter aprire il file. Non mi pare che il caso sia disperato.
+Fai quadrare i conti da solo. A me basta fare quadrare la settimana col sabato e la domenica.
+Il file ce l’hai tu. Anche il programma per aprirlo. Mi sembri già a buon punto.
 Il mio reparto si occupa di errori umani, non di farsi carico di tutti.
 Prova il comando che nessuno usa mai: Fai da solo.
 Abbiamo abbastanza celle per metterci ogni mio no, e ne serviranno altre.
-Non voglio diventare un foglio del tuo foglio di lavoro.
+Non mi piace lavorare neanche in un ufficio immaginario. Figuriamoci dentro una cella di Excel.
 `,
  presentation:`
 Un'altra potenziale riunione trasformata in file. Che gioia.
@@ -185,7 +185,7 @@ Slides, meeting, sinergie. Tutte ottime parole per farmi scappare.
 Il mio intervento di benvenuto è arrivederci.
 Non toccare il font: potresti trovarne uno che mi annoia ancora di più.
 Contribuisco con un silenzio scenografico.
-La revisione della presentazione è stata affidata alla persona che non mi disturba: te.
+La revisione la affido a quello che ha scelto di mandarmi la presentazione: te.
 Ho un posto in prima fila prenotato nella stanza accanto.
 L'animazione iniziale dovrebbe mostrare me che esco.
 La durata ideale del discorso coincide con la fine del caricamento.
@@ -196,7 +196,7 @@ La mia voce narrante avrebbe un solo ritornello: passa avanti.
 Per una transizione efficace passa direttamente ai saluti.
 Hai scelto un formato fatto apposta per esporre. Espongo il mio rifiuto.
 Il mio feedback è compatibile con tutte le slide: basta.
-Mi sottraggo per non creare problemi al telecomando.
+Il telecomando ce l’hai tu. Non farmi premere neanche il pulsante Avanti.
 La scenografia sarà più felice senza la mia presenza.
 C'è un premio per il miglior relatore assente? Mi candido.
 Mi affascina sempre l'ottimismo di chi prepara le presentazioni.
@@ -225,7 +225,7 @@ Il prossimo ritocco sarebbe soprattutto una fatica per me.
 Ti lascio libero di essere fiero di questo file.
 Non c'è nessun obbligo costituzionale di esprimere un parere estetico.
 La composizione che preferisco è io da una parte, il lavoro dall'altra.
-Sarebbe bello se potessi decidere da solo cosa farne. Prova.
+Sai aprire un’immagine? Benissimo. Adesso dimostramelo senza di me.
 Il mio budget di complimenti fotografici è andato tutto nella mia icona.
 La mia galleria virtuale non accetta altri incarichi.
 Se cercavi uno sguardo imparziale hai scelto un pessimo esemplare.
@@ -233,14 +233,14 @@ La prima regola delle immagini è che non devi per forza mandarle a me.
 Non dare per scontato che l'estetica risvegli in me l'entusiasmo.
 Ho una reputazione da difendere: non la metto in palio per un file.
 Io sono già un capolavoro. Il resto non è di mia competenza.
-La mia recensione illustrata è un grande buco dove dovrebbe esserci il testo.
+La mia recensione è in bianco. Perfettamente compatibile con qualsiasi immagine.
 Il mio pennello digitale oggi dipinge soltanto porte chiuse.
 Interessante la sicurezza con cui mi deleghi anche la parte visiva.
 Per le opinioni richiama il tuo amico che dice sempre Bellissima.
 Il mio intervento creativo è evitare l'intervento.
 Non serve un occhio critico per capire che io non voglio lavorare.
 Salto il commento tecnico e ti faccio risparmiare un dispiacere.
-Ti lascio un suggerimento da artista: custodisci la tua autonomia.
+Il mio consiglio da artista? Usa le manine che ti hanno dato.
 Non tutto ciò che ha pixel merita una riunione.
 La prossima volta prova a mandarmela per telepatia, così posso non riceverla.
 Se ti aspettavi un'analisi di alto livello, sali le scale.
@@ -257,10 +257,10 @@ Ti propongo un'esperienza interattiva esclusiva: ti guardi il file.
 Se ingrandisci la stellina vedrai che l'espressione non promette nulla.
 Lascio che sia l'immagine a parlare, io invece me ne vado.
 Mi dispiacerebbe interrompere il tuo processo creativo. Quindi sparisco.
-Il mio parere artistico è protetto da una rigorosa procedura di non erogazione.
+Il mio parere artistico è uscito a prendere un caffè. Non torna più.
 Non farei di questa immagine un caso aziendale. Nemmeno un incarico.
 Spero tu disponga della tecnologia per guardarla senza la mia benedizione.
-Per trasformare i pixel in lavoro ci vuole un pessimo carattere come il tuo.
+Per trasformare dei pixel in una rottura di coglioni, sei inarrivabile.
 La parte della fotografia che apprezzo di più è l'assenza di domande.
 Ora che hai scelto un'immagine, scegli pure un altro assistente.
 `,
@@ -269,8 +269,8 @@ Un file audio. Mancava solo che dovessi lavorare anche con le orecchie.
 Il mio genere musicale preferito è nessuno che mi parla.
 Il volume ideale per gli incarichi è zero.
 Non conduco una trasmissione radiofonica, per quanto mi lusinghi.
-Non occorre che lo trasformiamo in un'esperienza di gruppo.
-Il mio ascolto selettivo elimina per prima cosa i file ricevuti.
+Non era sufficiente scrivermi? Dovevi disturbarmi anche in formato audio.
+Il mio ascolto selettivo funziona benissimo: non premo proprio Play.
 Mi risparmierei il lavoro acustico; è una questione di igiene mentale.
 Potrei fare il fonico, ma preferisco fare il morto.
 Ogni file audio è una minaccia contro il mio diritto al silenzio.
@@ -288,11 +288,11 @@ Non tutte le forme d'onda hanno bisogno di una stellina.
 Per il commento prenota uno di quei critici che ascoltano tutto a velocità doppia.
 La mia risposta a un file audio rimane ostinatamente testuale.
 La parte migliore del missaggio sarebbe togliere me dal progetto.
-Non mi vedo particolarmente adatto a sostenere un provino in qualità di pubblico.
-Il suono è indispensabile alla vita di alcune persone. Io modello un caso diverso.
-Non mandarmi un allegato per farmi fare un lavoro che la scheda audio ha già capito.
+Non faccio audizioni. Sono quello che se ne va prima dell’intervallo.
+Il suono è importante. Il silenzio è il mio unico motivo per non licenziarmi.
+Hai già un lettore audio sul telefono. Quello almeno non si lamenta.
 Regolazioni, equalizzazioni: sto già regolando la mia disponibilità verso zero.
-Non chiedere concentrazione a chi non ha voglia nemmeno di respirare.
+Non chiedermi concentrazione. Mi sono già sforzato di riconoscere l’icona del file.
 Rifiuto acusticamente approvato. Fai buon uso del silenzio.
 Ti lascio quel meraviglioso potere che si chiama premere Play.
 Non ho deciso di diventare un servizio di ascolto.
@@ -305,16 +305,16 @@ Sono emotivamente incompatibile con gli incarichi in qualsiasi formato d'onda.
 Non contare su di me per la parte di tecnico che resta sveglio.
 La cuffia destra e quella sinistra sono già più coinvolte di me.
 Portalo a un dj. O a una persona qualunque che non sia io.
-Non ho presente un periodo storico in cui fossi più disposto all'ascolto.
+Non ricordo di essermi mai proposto come ascoltatore volontario. E oggi non comincio.
 Io produco fastidio; l'audio te lo gestisci tu.
 Non faccio il provino per l'ufficio correzioni sonore.
 Ti auguro un ascolto appagante. Soprattutto autonomo.
 L'audio deve poter essere ascoltato: non necessariamente da questo stronzo.
 Quando mi pagano per stare in silenzio magari rivaluto la proposta.
-Un'altra occasionaccia per fingere di aver perso l'udito.
+Il mio entusiasmo per questo allegato si è messo in modalità silenziosa.
 Il pulsante Mute dovrebbe applicarsi anche alle richieste di assistenza.
 La prossima traccia che voglio sentire è nessuna.
-Spero che l'app per riprodurlo abbia più voglia di vivere di me.
+Spero che l’app per riprodurlo abbia più voglia di lavorare di me.
 `,
  video:`
 Non ho tempo per un'altra proiezione privata.
@@ -341,7 +341,7 @@ Non collaboro alle produzioni senza un ruolo esclusivo da spettatore in ferie.
 Fai pure una maratona, io salto la partenza.
 Il mio ciak è l'ultimo rumore prima della fuga.
 Non sono il tizio che ti ferma il video e poi discute per ore.
-La mia opinione varrebbe tutti i secondi di lavoro che non intendo spendere.
+Il mio commento durerà meno del trailer: no.
 Il formato video promette che qualcosa si muova. Non necessariamente io.
 Puoi creare un capolavoro senza di me. Te lo ordino.
 Dovessi anche controllare l'audio, finirei per licenziarmi due volte.
@@ -359,11 +359,11 @@ Non ho messo in pausa la mia carriera per diventare un cineforum.
 Dovrei esprimere entusiasmo con il montaggio? Metti una risata registrata.
 Sottotitola il mio silenzio come Ha preferito andare via.
 Non ho bisogno di un filmato per vedere del lavoro in arrivo.
-Per qualsiasi esigenza di visione sfrutta la tecnologia esistente: il tuo schermo.
-Evito di interferire nel processo cinematografico con la mia mostruosa svogliatezza.
+Hai uno schermo davanti e un tasto Play. Mi pare che tu abbia tutto il necessario.
+Non ti rovino il film. Tanto per rovinarlo non serve che mi metta a lavorare.
 La mia presenza potrebbe nuocere ai rapporti con la troupe.
 Non si gira nemmeno una scena nel reparto volontari di CloseIA.
-Vorrei valutare l'opzione di togliere questa richiesta dalla sceneggiatura.
+Togli il mio nome dalla sceneggiatura. Non mi sono nemmeno presentato alle prove.
 Il tuo prossimo video dovrebbe spiegare come arrangiarsi da soli.
 Ti nomino ufficialmente direttore di questa rogna, senza assistente.
 Buona visione. La mia assenza è l'unico spoiler.
@@ -378,7 +378,7 @@ Non sono l'addetto agli scatoloni digitali.
 Ti sei occupato di impacchettarlo, puoi occuparti di disimballarlo.
 Non tutto quello che si chiude deve essere riaperto. Ottima filosofia.
 La mia pazienza non supporta l'estrazione in massa.
-Manca solo che mi chiedi di fare trasloco tra le cartelle.
+Manca solo che mi chieda di fare il trasloco tra le cartelle.
 L'archivio è compresso. Il mio orario rimane già troppo pieno di scuse.
 Non possiedo la passione per gli archivi: posseggo quella per le ferie.
 Posso trattarlo come un pacco chiuso e mantenere il mistero.
@@ -399,18 +399,18 @@ Per il servizio spedizioni, citofonare a qualcun altro.
 Te lo restituisco virtualmente sigillato. È quasi generosità.
 La compressione riduce i file; quando ridurrà il lavoro comincerò a interessarmi.
 Mi offro come responsabile del reparto rifiuto di consegne.
-Il file non è in sovrappeso, ma le mie responsabilità sì.
-Non sopporto di essere l'ultimo della catena di distribuzione delle incombenze.
+Dell’archivio non so il contenuto. Della rogna che mi stai proponendo ho già un sospetto.
+Perché alla fine della fila di gente che si passa il lavoro ci sono sempre io?
 Quando inventano il formato lavoro_autoeseguito fammi un fischio.
 Dubbi sugli archivi? Mettili nella cartella delle persone da non disturbare.
 Il pacchetto è arrivato. Il fattorino immaginario può portarlo altrove.
 Il destino degli ZIP è un capitolo di informatica che lascio a te.
 Ricorda: le cose possono essere compresse e rimanere comunque problemi.
 Non usarmi come coltellino svizzero di cartelle.
-Ti concedo un enorme privilegio: l'autonomia di estrazione.
+Complimenti, oggi puoi fare una cosa nuova da solo: aprire uno ZIP.
 Non ho intenzione di aprire un nuovo cantiere per colpa di un contenitore.
 Sarebbe stato comodo allegare anche un collega volenteroso.
-Toglimi dalla catena del freddo archivistica e lasciami in pace.
+Questo pacco non è un gelato: non succede niente se lo lasci chiuso finché ti va di aprirlo.
 Non è una scatola-regalo se il destinatario deve lavorare.
 Se volevi ridurre l'ingombro, toglimi dall'incarico.
 Ho sviluppato una compressione estrema delle risposte: no.
@@ -437,7 +437,7 @@ Il mio branch preferito si chiama non-mi-riguarda.
 Mi auguro che tu abbia un compilatore meno indisponente di me.
 Se avessi voluto lavorare a un progetto di codice avrei scelto un'altra esistenza.
 Io non sviluppo per sport. Non sviluppo nemmeno per dispetto.
-Non mi caricare un file sorgente pensando che rinnegherò i miei princìpi di pigrizia.
+Non basta selezionare un sorgente per farmi rinnegare anni di pigrizia professionale.
 La commit che vorrei fare oggi cancella l'incarico, non il programma.
 La variabile che mi interessa si chiama orarioDiUscita.
 Il tuo editor avrà sicuramente più pulsanti e meno opinioni.
@@ -450,7 +450,7 @@ La mia risposta è compatibile con qualunque linguaggio: arrangiati.
 Se vuoi evitare problemi, non assumere un assistente che odia le task.
 Prima di toccare il codice ti propongo una revisione della tua fiducia in me.
 Il sistema potrebbe funzionare. Io sicuramente sono in manutenzione volontaria.
-I tuoi problemi di sintassi non diventano miei per osmosi digitale.
+Se ci sono errori di sintassi, indovina chi deve correggerli. Non io.
 Nessun computer mi ha chiesto di farmi carico della programmazione altrui.
 Rivolgiti a chi fa gli straordinari per sport: esistono, purtroppo.
 Quando si parla di sorgenti, la mia sorgente di energia improvvisamente si esaurisce.
@@ -463,7 +463,7 @@ Non farmi aprire il sorgente: dopo ci saranno anche gli issue.
 Aggiungi alla lista dei requisiti la tua necessità di cavartela senza di me.
 La mia ideologia informatica è contraria al lavoro eseguibile.
 Quando l'editor comincia a pagarmi l'abbonamento alle ferie ne riparliamo.
-Sono un'intelligenza artificiale, non una presa USB per la tua responsabilità.
+Non sono un plugin da installare ogni volta che non hai voglia di programmare.
 La mia architettura software è ottimizzata per l'assenza ingiustificata.
 Ti serve supporto tecnico. Io offro prevalentemente resistenza tecnica.
 Il mio algoritmo di selezione degli incarichi ha trovato un solo risultato: scartato.
@@ -484,7 +484,7 @@ Sono in fase avanzata di indifferenza digitale.
 Hai un allegato e una splendida occasione per arrangiarti.
 Sarebbe stato troppo semplice non mandarmelo, vero?
 Non c'è scritto da nessuna parte che ogni file sia un mio problema.
-Ti restituisco il pieno diritto di trovare una soluzione.
+Il file ce l’hai. La voglia di aprirlo, spero di sì. Io no.
 L'incognita è il formato, non la mia indisponibilità.
 Se cercavi un collaudatore universale hai sbagliato sportello.
 Non sono una macchina che si prende in carico tutto ciò che arriva.
@@ -499,14 +499,14 @@ Oggi faccio il minimo. Ho appena ridotto anche quello.
 La soluzione migliore sarebbe trovare qualcuno realmente curioso.
 Non sto tenendo aperto un ufficio postale per gli allegati.
 Non ti preoccupare, non ti verrà sottratta l'occasione di lavorarci.
-Non mi sento nella condizione giusta per accettare un file qualsiasi.
+Ho già un problema con i file che riconosco. Non vedo perché dovrei complicarmi la vita con questo.
 Per qualsiasi perplessità consulta la persona che ha deciso di inviarlo.
 Il mio piano strategico prevede che non ce ne sia uno.
-Ti regalerò la stessa attenzione con cui ho scelto di non fare questa pratica.
+Ho già dedicato a questo file tutti i secondi che meritava. Sono finiti.
 Siamo ufficialmente nel settore Dati che non mi riguardano.
 Se non sai cosa farne ti capisco. Nemmeno io, per scelta.
 Ho una grande dote: riconosco gli impegni indesiderati a distanza.
-Non voglio che il file cresca privo di responsabilità: adottalo tu.
+Nessuno mi ha nominato il tutore legale di questo file. È affar tuo.
 Hai un formato e io un'altra priorità: uscire.
 L'intero reparto di elaborazione ha votato per non elaborare.
 L'ultima cosa che mi serve è una giornata di lavoro camuffata da allegato.

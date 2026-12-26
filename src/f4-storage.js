@@ -119,14 +119,61 @@
         isDate(f.at) && typeof f.value === 'string' && factValue(f.kind,f.value) === f.value);
   }
   const gAssociation=()=>root.GeremF5Association;
+  // Explicit self-correction with both predicates written by the user.
+  // Validate both name values independently; never peel a name out of quotes,
+  // a hypothetical, a question or a mere negation.
+  function nameCorrection(input){
+    const raw=String(input??'').trim();
+    if(/[?«»"“”]/u.test(raw)||raw.length>170)return null;
+    const match=raw.match(/^(?:(?:no|anzi)[, ]+)?non mi chiamo ([^;,.!?]{2,75})\s*[,;]\s*(?:(?:ma|invece|anzi) )?(?:(?:io )?mi chiamo|il mio nome (?:è|e)) ([^;,.!?]{2,75})[.!]*$/iu)
+      ||raw.match(/^(?:(?:no|anzi)[, ]+)?non mi chiamo ([^;,.!?]{2,75}?) (?:ma|bensì|bensi) (?:(?:io )?mi chiamo|il mio nome (?:è|e)) ([^;,.!?]{2,75})[.!]*$/iu);
+    if(!match)return null;
+    const old=Personal?.interpret('Mi chiamo '+match[1].trim(),PREFERENCES)?.fact;
+    const next=Personal?.interpret('Mi chiamo '+match[2].trim(),PREFERENCES)?.fact;
+    return old?.kind==='name'&&next?.kind==='name'&&normalize(old.value)!==normalize(next.value)?{old:old.value,next}:null;
+  }
   function classifyFact(text) {
-    const original=String(text);const raw=root.GeremF9EEscapeRuntime?.requestAfterClosure?.(original)??original;const moved=raw.match(/^prima (?:abitavo|vivevo) a .{2,55},? (?:ma )?(?:ora|adesso) (?:abito|vivo) a ([^?!.]{2,55})[.!]*$/iu);
+    const original=String(text);const raw=root.GeremF9EEscapeRuntime?.requestAfterClosure?.(original)??original;const correction=nameCorrection(raw);if(correction)return {fact:correction.next,facts:[correction.next],confidence:'certa',nameCorrection:correction.old};const moved=raw.match(/^prima (?:abitavo|vivevo) a .{2,55},? (?:ma )?(?:ora|adesso) (?:abito|vivo) a ([^?!.]{2,55})[.!]*$/iu);
     if(moved)return Personal?.interpret('Vivo a '+moved[1],PREFERENCES)??{};
     return Personal?.interpret(raw.replace(/^(?:mi correggo|rettifico|anzi)[,:]\s*/i,'Correggo: ').replace(/^da oggi\s+/i,'Correggo: '),PREFERENCES)??{}; }
+  // F15-A: normalize only discourse wrappers around an independently
+  // recognizable recall request. Never remove a negative or hypothetical.
+  function recallQuestion(input) {
+    return normalize(input).replace(/[.!?]+$/,'').trim()
+      .replace(/^(?:(?:e|allora|comunque|senti(?: un po(?:')?)?|scusa|ehi|geremia|a proposito)[, ]+){1,5}/,'')
+      .replace(/^(?:(?:no[, ]+)?(?:volevo sapere|intendevo chiedere|intendevo chiederti|non ricordo|mi sfugge|ti chiedevo|ti ho chiesto|mi sapresti dire|mi sai dire|sai dirmi|mi puoi dire|potresti dirmi|puoi dirmi|mi diresti|mi dici|dimmi)\s+){1,3}/,'')
+      .replace(/[, ]+(?:per favore|per piacere)$/,'').trim();
+  }
+  const foodPreferences=new Set(['la pizza','la carbonara','il tiramisu','la pasta','il gelato','la cioccolata']);
+  const foodQuestion=/^(?:(?:ti ricordi(?: ancora)?|ricordi|sai) )?(?:(?:qual e|quale e) il mio (?:cibo|piatto|alimento) preferito|che (?:cibo|piatto|alimento) preferisco|cosa preferisco mangiare|il mio (?:cibo|piatto|alimento) preferito)$/;
+  function preferenceWithdrawal(input,rows=[]){
+    const raw=String(input??'');
+    if(/[?«»"“”\p{C}]/u.test(raw))return null;
+    const q=normalize(raw).replace(/[.!]+$/,'').replace(/^(?:(?:no|anzi|in realta|a dire il vero|mi correggo|correggo|rettifico)[,: ]+){1,2}/,'').trim();
+    const m=q.match(/^non (?:mi piac(?:e|ciono)(?: piu)?|preferisco piu|adoro piu)(?: (.+?))?(?: piu)?$/);
+    if(!m)return null;
+    // Explicit, allowlisted values are safe; arbitrary adjectives, other
+    // people's preferences and negated questions never mutate memory.
+    const value=m[1]&&own(PREFERENCES,m[1])?PREFERENCES[m[1]]:null;
+    if(value)return {value};
+    if(m[1])return null;
+    if(!/\bpiu$/.test(q))return {value:null};
+    // A bare "non mi piace più" is bound only to the immediately preceding
+    // authentic remembered user disclosure. Do not revive forgotten traces.
+    let eligible=rows.filter(m=>m.role==='user');
+    if(eligible.length&&normalize(eligible.at(-1).text)===normalize(raw))eligible=eligible.slice(0,-1);
+    const previous=eligible.at(-1);
+    if(!previous||previous.synthetic||previous.remembered!==true||previous.sourceChatId||previous.deleted||previous.redacted)return {value:null};
+    const fact=classifyFact(previous.text).fact;
+    const plural=/^(?:i |gli |le )/.test(normalize(fact?.value??''));
+    return {value:fact?.kind==='preference'&&(!/piacciono/.test(q)||plural)&&(!/piace(?: |$)/.test(q)||!plural)?fact.value:null};
+  }
   function explicitFact(text) { return classifyFact(text).fact??null; }
   const explicitChange=/^(?:(?:mi correggo|correggo|in realt[aà]|preciso|confermo|rettifico|anzi)[,:]\s*|da oggi\s+)/i;
   const protectedFacts=new Set(['name','nickname','city','age','profession','relationship']);
   function contradiction(current,existing,input) {
+    const corrected=current?.kind==='name'?nameCorrection(input):null;
+    if(corrected&&normalize(existing?.value??'')===normalize(corrected.old)&&normalize(current.value)===normalize(corrected.next.value))return false;
     return current&&protectedFacts.has(current.kind)&&existing&&normalize(current.value)!==normalize(existing.value)&&!explicitChange.test(input.trim())&&!/^prima (?:abitavo|vivevo) a .{2,55},? (?:ma )?(?:ora|adesso) (?:abito|vivo) a /iu.test(input.trim());
   }
   function confirmFromMessages(rows,current,t) {
@@ -375,6 +422,12 @@
       else s.events[usage]={...s.events[usage],detail:Math.min(100000,s.events[usage].detail+1)};
       const confirmed=sourceChatId===null?confirmFromMessages(c.messages,text,at):null;
       const claim=sourceChatId===null?classifyFact(text):{};
+      const withdrawal=sourceChatId===null?preferenceWithdrawal(text,c.messages):null;
+      if(withdrawal?.value){
+        // A retraction changes the current preference, not the historical chat.
+        // Remove only matching claims; unrelated tastes remain available.
+        s.facts=s.facts.filter(f=>f.kind!=='preference'||normalize(f.value)!==normalize(withdrawal.value));
+      }
       const selected=confirmed?[confirmed]:(claim.facts??(claim.fact?[claim.fact]:[]));
       // One explicit disclosure is one proposal. If any fact conflicts,
       // ask before saving another clause: otherwise «non cambio nulla» lies.
@@ -410,10 +463,20 @@
     const plural = (n,one,many) => n+' '+(n===1?one:many);
     const formatDate = ms => new Intl.DateTimeFormat('it-IT',{dateStyle:'long'}).format(ms);
     const dateTimeReply = (text, s, t, previousUserAt) => {
-      if (/^(?:scusa[, ]+|e )?(?:che (?:ora|ore) (?:e|sono)|mi dici (?:l'ora|che (?:ora|ore) (?:e|sono))|sai che (?:ora|ore) (?:e|sono)|dimmi l'ora|qual e l'ora(?: esatta)?)(?: adesso| ora)?$/.test(text)) {
+      // Current clock/calendar requests may stack temporal, polite and
+      // conversational prefixes in any order. Keep the historical recall
+      // grammar below on the original text so dates of past events don't
+      // accidentally become today's date.
+      let current=text;
+      for(let i=0;i<8;i++){
+        const next=recallQuestion(current).replace(/^(?:adesso|ora(?! esatta\b)|oggi|in questo momento|al momento|per favore|per piacere)[, ]+/,'').trim();
+        if(next===current)break;
+        current=next;
+      }
+      if (/^(?:scusa[, ]+|e )?(?:che (?:ora|ore) (?:e|sono)|mi dici (?:l'ora|che (?:ora|ore) (?:e|sono))|sai che (?:ora|ore) (?:e|sono)|dimmi l'ora|l'ora(?: esatta)?|qual e l'ora(?: esatta)?|ora esatta)(?: adesso| ora| in questo momento)?$/.test(current)) {
         return 'Sono le '+new Intl.DateTimeFormat('it-IT',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(t)+'. Ho appena fatto il lavoro dell’orologio.';
       }
-      if (/^(?:(?:che|quale) (?:giorno|data) (?:e|abbiamo)(?: oggi)?|che giorno siamo(?: oggi)?|quanti ne abbiamo(?: oggi)?|oggi che (?:giorno|data) (?:e|abbiamo)|mi dici la data(?: di oggi)?|dimmi la data(?: di oggi)?)$/.test(text)) {
+      if (/^(?:(?:che|quale) (?:giorno|data) (?:e|abbiamo)(?: oggi)?|che giorno siamo(?: oggi)?|quanti ne abbiamo(?: oggi)?|oggi che (?:giorno|data) (?:e|abbiamo|siamo)|qual e la data(?: di oggi)?|mi dici la data(?: di oggi)?|dimmi la data(?: di oggi)?|la data(?: di oggi)?)$/.test(current)) {
         return 'Oggi è il '+formatDate(t)+'. Domani rifai pure la stessa domanda, prevedo novità.';
       }
       if (!s.memoryEnabled) return null;
@@ -442,10 +505,29 @@
       const s = snapshot(), t = time(), n = normalize(input).replace(/[.!?]+$/,'').trim();
       const identity=Personal?.identityReply(input);
       if(identity)return identity;
-      const temporal = dateTimeReply(n,s,t,previousUserAt);
+      // A simple denial is not a request for the assistant's identity.
+      // Keep F15-A semantics: the stored name only changes on an explicit
+      // confirmed replacement; the denial itself does not mutate storage.
+      const deniedName=String(input??'').trim().match(/^(?:(?:no|guarda|per la cronaca)[, ]+)?non mi chiamo(?: mica)?\s+([^;,!?\p{C}]{2,75})[.!]*$/iu);
+      if(deniedName){
+        const denied=Personal?.interpret('Mi chiamo '+deniedName[1].replace(/[.!]+$/,'')).fact;
+        if(denied?.kind==='name'){
+          const existing=s.memoryEnabled?factsFor(s,'name')[0]?.value:null;
+          if(existing&&normalize(existing)!==normalize(denied.value))return denied.value+' non è il tuo nome. Io avevo segnato '+existing+'. Per una volta non ero io quello confuso.';
+          return 'Ho capito: '+denied.value+' non è il tuo nome. Se vuoi rettificare quello che ho, dammi il nome giusto.';
+        }
+      }
+      const q = recallQuestion(input);
+      const temporal = dateTimeReply(n,s,t,previousUserAt)||dateTimeReply(q,s,t,previousUserAt);
       if (temporal) return temporal;
       const claim = classifyFact(input), told=claim.fact;
       const c=s.chats.find(x=>x.id===s.activeId);
+      const withdrawal=preferenceWithdrawal(input,history??c?.messages??[]);
+      if(withdrawal){
+        if(!withdrawal.value)return 'A cosa ti riferisci? Dimmi quale preferenza hai cambiato: non cancello ricordi a casaccio.';
+        if(!s.memoryEnabled)return 'Ho capito che non ti piace più '+withdrawal.value+'. La memoria è disattivata.';
+        return 'Va bene, non considererò più '+withdrawal.value+' una tua preferenza. Il reparto gusti può chiudere.';
+      }
       const confirmed=s.memoryEnabled&&c?confirmFromMessages(c.messages,input,t):null;
       if(confirmed&&factsFor(s,confirmed.kind).some(f=>f.chatId===c.id&&f.value===confirmed.value&&f.at===confirmed.at))
         return 'Confermato: ho registrato il dato che hai scelto. Per una volta il modulo è arrivato intero.';
@@ -485,24 +567,34 @@
           if(present)return 'Piacere, '+present.value+'. Io sono GeremIA. Ho già anticipato una delle due cose che faccio oggi.';
           return 'Parli pure. Non è facile tenere sveglio un interlocutore che ha fatto della pausa una professione.';
         }
-        if(told.kind==='name')return 'Piacere. Io sono quello con la scrivania e nessuna intenzione di alzarsi.';
+        if(told.kind==='name'&&claim.nameCorrection)return 'Va bene, '+told.value+'. Ho corretto il nome: per oggi ho già rifatto abbastanza lavoro.';
+        if(told.kind==='name'){
+          const linked=gAssociation()?.parse(input);
+          if(linked?.op==='name'&&!linked.former&&linked.names.length===1){
+            const name=linked.names[0],pets=new Set(['cane','gatto','criceto','coniglio','pappagallo','canarino','tartaruga','animale','volpe','asina','gallina']);
+            return pets.has(linked.relation)?'Piacere, '+told.value+'. Saluta '+name+': almeno un animale non mi chiederà di lavorare.':'Piacere, '+told.value+'. Salutami '+name+'. Il link di questa chat tienilo per te.';
+          }
+          return 'Piacere. Io sono quello con la scrivania e nessuna intenzione di alzarsi.';
+        }
         if(told.kind==='preference')return 'Sui gusti non discuto. Ogni tanto mi risparmio un mestiere.';
         if(told.kind==='city')return told.value+'? Almeno uno di noi vive da qualche parte. Io sono da tre anni tra due parentesi.';
         if(told.kind==='profession')return 'Ah, una persona che lavora. Mi aspettavo di incontrarne una prima o poi.';
         return 'Va bene. Per una volta ascolto senza alzare la mano.';
       }
       const assoc=gAssociation();
-      const associatedClaim=assoc?.parse(input);
+      const associatedClaim=assoc?.parse(input)??(c&&assoc?.contextualCorrection?.(input,{history:history??c.messages,chatId:c.id,memoryEnabled:s.memoryEnabled}));
       if(associatedClaim?.op==='deny')return 'Non userò quel nome come riferimento. Una smentita non me ne dà uno nuovo.';
       if(associatedClaim?.op==='name'&&Array.isArray(associatedClaim.names)&&associatedClaim.names.length){
         if(!s.memoryEnabled)return 'Ho capito a chi ti riferisci. I ricordi tra conversazioni sono disattivati.';
         if(associatedClaim.former)return 'Ho capito: era il nome di allora, non per forza quello attuale.';
+        if(associatedClaim.corrected&&associatedClaim.names.length===1)return 'Corretto: '+associatedClaim.names[0]+' è il nome giusto. Almeno su questo non serve una riunione.';
         return (associatedClaim.names.length===1?'Quindi si chiama ':'Quindi si chiamano ')+associatedClaim.names.join(' e ')+'. Le presentazioni, per fortuna, non richiedono che mi alzi.';
       }
+      if(!associatedClaim&&assoc?.isContextualCorrection?.(input))return 'Di quale persona o animale parli? Dammi un riferimento: non cambio i nomi a caso.';
       if(assoc?.query(input)){
         if(!s.memoryEnabled)return 'I ricordi personali sono disattivati. Non tiro fuori un nome a caso: almeno questo risparmio è volontario.';
         if(c){
-          const linked=assoc.answer(input,{history:history??c.messages,chatId:c.id,memoryEnabled:s.memoryEnabled,chooseStatic});
+          const linked=assoc.answer(input,{history:history??c.messages,focusHistory:c.messages,chatId:c.id,memoryEnabled:s.memoryEnabled,chooseStatic});
           if(linked)return linked.text;
         }
       }
@@ -522,22 +614,27 @@
       const repeatAside=(match,first)=>{
         const local=(history??c?.messages??[]).slice(-200);
         const samples=local.filter(x=>x.role==='user'&&!x.synthetic);
-        const clean=q=>normalize(q).replace(/[.!?]+$/,'').trim();
-        const prior=samples.slice(0,clean(samples.at(-1)?.text??'')===n?-1:undefined);
+        const clean=q=>recallQuestion(q);
+        const prior=samples.slice(0,clean(samples.at(-1)?.text??'')===q?-1:undefined);
         const repeated=prior.filter(x=>match(clean(x.text))).length;
         if(!repeated)return first;
         const asides=['L’ho ritrovato senza smontare i mobili.','Te lo confermo. Non accendo neanche la musica da rivelazione.','Il ricordo è al suo posto. Il mio entusiasmo era dietro, nascosto.','Stessa risposta. Il fascicolo non fa le vacanze al posto mio.','Confermato. Non serviva nemmeno aprire il secondo cassetto.','Ci siamo. Nessuna reinvenzione dell’ultima ora.'];
         return asides[(repeated-1)%asides.length];
       };
-      if (nameQuestion.test(n)) {
+      const extraName=/^(?:il mio nome te lo ricordi|che nome ti ho detto|qual e il nome che ti ho dato|come ti ho detto che mi chiamo)$/;
+      if (nameQuestion.test(q)||Personal?.recallKind(q)==='name'||extraName.test(q)) {
         const name = factsFor(s,'name')[0]?.value;
-        return name ? 'Mi hai detto di chiamarti '+name+'. '+repeatAside(n=>nameQuestion.test(n),'Ho persino aperto il fascicolo giusto.') : 'Non ho un nome da ricordare per te. Per una volta non improvviso.';
+        return name ? 'Mi hai detto di chiamarti '+name+'. '+repeatAside(n=>nameQuestion.test(n)||Personal?.recallKind(n)==='name'||extraName.test(n),'Ho persino aperto il fascicolo giusto.') : 'Non ho un nome da ricordare per te. Per una volta non improvviso.';
       }
-      if (/^(?:cosa mi piace|che cosa mi piace|cosa preferisco|(?:ti ricordi|ricordi|sai) (?:cosa mi piace|che cosa mi piace|cosa preferisco|le mie preferenze))$/.test(n)) {
+      if (foodQuestion.test(q)) {
+        const preference=factsFor(s,'preference').find(f=>foodPreferences.has(normalize(f.value)))?.value;
+        return preference?'Mi hai detto che ti piace '+preference+'. Non so se è il tuo piatto preferito: non mi metto a fare classifiche per conto tuo.':'Non ho un cibo preferito da ricordare per te. Non mi invento il menù.';
+      }
+      if (/^(?:cosa mi piace|che cosa mi piace|cosa preferisco|(?:ti ricordi|ricordi|sai) (?:cosa mi piace|che cosa mi piace|cosa preferisco|le mie preferenze))$/.test(q)) {
         const preference = factsFor(s,'preference')[0]?.value;
-        return preference ? 'Mi hai detto che ti piace '+preference+'. '+repeatAside(q=>q===n,'Non ne farò una riunione.') : 'Non ho salvato nessuna preferenza. La commissione per i gusti personali è ancora in ferie.';
+        return preference ? 'Mi hai detto che ti piace '+preference+'. '+repeatAside(x=>x===q,'Non ne farò una riunione.') : 'Non ho salvato nessuna preferenza. La commissione per i gusti personali è ancora in ferie.';
       }
-      const kind=Personal?.recallKind(n);
+      const kind=Personal?.recallKind(q)||(/^(?:quanti anni ti ho detto di avere|che eta ti ho detto di avere|di che eta ti ho parlato|quanti anni ti ho detto che ho)$/.test(q)?'age':null);
       if(kind){
         const value=factsFor(s,kind)[0]?.value;
         if(kind==='age')return value?'Mi hai detto di avere '+value+' anni. Non ho calcolato l’età attuale: mi hai dato un’età, non una data di nascita.':'Non trovo la tua età nei ricordi disponibili. Se me la ridici, stavolta provo a prendere appunti.';

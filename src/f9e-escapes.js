@@ -22,7 +22,7 @@
  const anchorMap={fratelli:'due fratelli',sorelle:'sorelle',cane:'un cane',gatto:'un gatto',amici:'degli amici',amico:'un amico',libro:'un libro',storia:'una storia',lavoro:'un lavoro',programma:'un programma',programmatore:'un programmatore',gioco:'un gioco',computer:'un computer',macchina:'una macchina'};
  const randomWords=['Lapislazzuli','Sgabello','Caciocavallo','Ricotta','Comodino','Astronave','Briciola','Tapparella','Sassolino','Calzino','Mestolo','Bussola','Maniglia','Portacenere','Dinosauro','Lampone'];
  const actions=new Set(['whozap','strike','ghost']);
- function requestAfterClosure(text){return String(text??'').match(/^\s*(?:(?:basta|stop)(?: con (?:questa|quella|la) (?:gag|storia|cosa|battuta|questione))?|non (?:voglio pi[uù]|mi va pi[uù] di) parlarne|non mi interessa pi[uù]|finiamola|smettiamola|lasciamo perdere|chiudiamo (?:il discorso|l['’]argomento)|cambiamo (?:tema|argomento|discorso)|risposta seria|parlo sul serio|rispondi seriamente|senza battute|niente battute)\s*[,;:.!?]\s*(\S[\s\S]*)$/i)?.[1]?.trim()??null;}
+ function requestAfterClosure(text){return String(text??'').match(/^\s*(?:(?:basta|stop)(?: con (?:questa|quella|la) (?:gag|storia|cosa|battuta|questione))?|non (?:voglio pi[uù]|mi va pi[uù] di) parlarne|non mi interessa pi[uù]|finiamola|smettiamola|lasciamo perdere|chiudiamo (?:il discorso|l['’]argomento)|(?:cambiamo|cambio|cambiamo pure) (?:tema|argomento|discorso)|parliamo d['’]altro|passiamo ad altro|altra domanda|risposta seria|parlo sul serio|rispondi seriamente|senza battute|niente battute)\s*[,;:.!?]\s*(\S[\s\S]*)$/i)?.[1]?.trim()??null;}
  const rows=()=>Array.isArray(g.GeremF9EEscapes)?g.GeremF9EEscapes:[];
  const row=id=>rows().find(x=>x.id===id);
  const parts=s=>s.split(/\s+/).filter(Boolean);

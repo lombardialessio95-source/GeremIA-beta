@@ -10,7 +10,7 @@
   const intro=/^(?:(?:ah|ehi|senti(?: te)?|ciao|geremia|scusa|dimmi|per favore|a proposito|comunque|per inciso|ma),?\s+){0,3}/i;
   const pastMove=/^(?:(?:un tempo|una volta|prima|tempo addietro|fino a poco fa|fino a poco tempo fa)\s+)?(?:io\s+)?(?:abitavo|vivevo|risiedevo|stavo di casa)\s+(?:a|in)\s+(.+?)\s*(?:[,;]\s*|\s+(?:ma\s+)?)(?:adesso|ora|oggi)\s+(?:mi trovi|(?:io\s+)?(?:abito|vivo|risiedo|sto di casa))\s+(?:a|in)\s+(.+?)[.!]?$/iu;
   const live=/^(?:(?:ora|adesso)\s+)?(?:io\s+)?(?:abito|vivo|risiedo|sto di casa)\s+(?:a|in)\s+(.+?)[.!]?$/iu;
-  const temporary=/^(?:ora|adesso|al momento|in questo momento)\s+(?:sto|mi trovo|sono)\s+(?:a|in)\s+(.+?)[.!]?$/iu;
+  const temporary=/^(?:ora|adesso|al momento|in questo momento|questa settimana|in questi giorni|per qualche giorno)\s+(?:sto|mi trovo|sono)\s+(?:a|in)\s+(.+?)[.!]?$/iu;
   const person=/\p{Lu}[\p{L}'-]{1,27}/u;
   const stopName=/\b(?:domani|oggi|stamani|forse|poi|mentre|davvero|oppure|perche|ma|e|non|o|secondo|adesso|pure|subito)\b/;
   function captured(s,{place=false}={}){
@@ -37,6 +37,8 @@
     const t=native(raw).replace(intro,'').replace(/[.!?]$/,'');
     // Keep decimal punctuation and a possible leading negative sign.
     const normalized=t.normalize('NFD').replace(/\p{M}+/gu,'').toLowerCase();
+    const directUnits=normalized.match(new RegExp('^(?:quant[ie]|quante|quanto)(?: sono| e| fanno| vengono| ottengo) ('+numbers+') ('+namedUnits+') (?:in|a) ('+namedUnits+')(?: (?:esatt[ie]|esatte|precis[ie]|precise|in tutto))?$','i'));
+    if(directUnits)return 'converti '+directUnits[1]+' '+directUnits[2]+' in '+directUnits[3];
     const conversion=normalized.match(unitRE);
     if(conversion)return 'converti '+conversion[2]+' '+conversion[3]+' in '+conversion[1];
     const op=normalized.match(opRE);
@@ -87,7 +89,18 @@
     return [...values.values()];
   }
   function denyName(t){
-    return /^(?:(?:no|guarda|per la cronaca) )?(?:non ho (?:mai )?(?:detto|scritto|affermato)(?: mica)? che (?:mi chiamo|il mio nome e)|mica ho detto che (?:mi chiamo|il mio nome e)|non mi chiamo mica) ([\p{L}]+(?: [\p{L}]+){0,2})$/u.test(t);
+    return /^(?:(?:no|guarda|per la cronaca) )?(?:non ho (?:mai )?(?:detto|scritto|affermato)(?: mica)? che (?:mi chiamo|il mio nome e)|mica ho detto che (?:mi chiamo|il mio nome e)|non mi chiamo(?: mica)?) ([\p{L}]+(?: [\p{L}]+){0,2})$/u.test(t);
+  }
+  function externalConfirmation(raw){
+    if(typeof raw!=='string'||raw.length>350||skip.test(raw))return false;
+    const t=norm(native(raw).replace(intro,''));
+    if(/\b(?:gemma|cloudflare|worker|provider|server|fornitore|dati personali|mandato avanti|inviato un (?:comando|disegno) qui|chiamato (?:la|una) funzione|chiamat[oa] (?:il |la |mio |mia |tuo |tua )*(?:cane|gatto|animale|cucciol[oa]))\b/.test(t))return false;
+    return /^(?:(?:ma|e|quindi|allora|sul serio|per davvero|davvero) )*(?:(?:l )?hai (?:gia |poi |davvero |effettivamente )?(?:inviat[oa]|spedit[oa]|mandat[oa]|inoltrat[oa]|telefonato|chiamat[oa]|contattat[oa])|hai scritto a|e stato (?:davvero )?(?:spedito|inviato|inoltrato))(?: .{0,100})?$/.test(t);
+  }
+  function pauseConfirmation(raw){
+    if(typeof raw!=='string'||raw.length>350||skip.test(raw))return false;
+    const t=norm(native(raw).replace(intro,''));
+    return /\b(?:non|mica) (?:(?:lo|la|li|le) (?:preparare|fare|creare|avviare)|preparar(?:lo|la|li|le)|far(?:lo|la|li|le)|crea(?:re|rlo|rla)|procedere|partire|avviare)(?: (?:ora|adesso|subito|ancora))?\b.*\b(?:prima|per ora|solo) (?:dimmi|spiegami|fammi capire|voglio sapere) (?:se|cosa|che cosa) (?:hai capito|hai inteso|intendi fare)/.test(t);
   }
   function advise(raw,recent=[],{synthetic=false,suppressed=false,foreign=false,image=false,search=false,recall=false,structured=false,tool=false}={}){
     if(synthetic||foreign||image||search||tool||typeof raw!=='string'||raw.length>350||skip.test(raw))return null;
@@ -97,19 +110,21 @@
     if(ctrl==='cancel')return out(ctrl,'Ci fermiamo qui. Su questo posso garantire che non faccio gli straordinari.','D’accordo, non proseguo. Finalmente un lavoro da non rifare.');
     if(/^(?:(?:ok|allora|bene) )?(?:buona (?:serata|notte|giornata|continuazione)|a (?:presto|domani)|ci (?:vediamo|sentiamo)(?: (?:dopo|domani|piu tardi))?)(?: (?:allora|anche a te|geremia|grazie))?$/.test(t))
       return out('farewell','A presto. Mi ritiro a coltivare il mio talento nel non fare niente.','Ciao. Finalmente una cosa su cui siamo d’accordo.');
-    if(!/\b(?:mandato avanti|inviato un (?:comando|disegno) qui|chiamato (?:la|una) funzione)\b/.test(t)&&/^(?:(?:ma|e|quindi|allora|sul serio|per davvero|davvero) )*(?:(?:l )?hai (?:gia |poi |davvero |effettivamente )?(?:inviat[oa]|spedit[oa]|mandat[oa]|inoltrat[oa]|telefonato|chiamat[oa]|contattat[oa])|hai scritto a|e stato (?:davvero )?(?:spedito|inviato|inoltrato))(?: .{0,100})?$/.test(t))
-      return rot('external','external-none','No, non ho inviato niente e non ho contattato nessuno. Questa app non manda messaggi fuori dalla chat.','Non è partito niente da qui: non posso spedire messaggi o contattare persone. Le bozze invece restano un mio problema.');
-    if(denyName(t))return rot('denial','deny-own-name','Non prendo quella frase come una dichiarazione del tuo nome. Non ti riassegno un’identità a caso.','Era una smentita, non una presentazione. Su questo il mio entusiasmo rimane sotto controllo.');
+    if(externalConfirmation(raw))
+      return rot('external','external-none',"No, non ho inviato messaggi a persone né contattato nessuno per conto tuo. GeremIA non spedisce messaggi ai tuoi contatti.","Non è partito nessun messaggio a un destinatario. Le bozze restano qui.");
+    if(/^(?:(?:ma|e|quindi) )?hai chiamat[oa] (?:il |la |mio |mia |tuo |tua )*(?:cane|gatto|animale|cucciol[oa]) [a-z]+(?: [a-z]+)?$/.test(t))
+      return out('relationship','Non scelgo io il nome dei tuoi animali. Se vuoi che lo ricordi, dimmi come si chiama.');
+    if(denyName(t))return rot('denial','deny-own-name','Va bene, quello non è il tuo nome. Non te ne appioppo un altro per sport.','Ho capito: quello non è il tuo nome. Mica sono l’anagrafe.');
     const third=input.match(new RegExp('^('+person.source+'(?: '+person.source+')?) (?:ha cambiato|ha traslocato in un.altra) (?:città|citta|casa)(?:\\s*[,;]\\s*|\\s+)(?:non io|mica io|io no)[.!]?$','u'));
     if(third&&captured(third[1]))return out('correction','Il cambio riguarda '+third[1]+', non te. Un trasloco alla volta mi sembra ragionevole.','Parli di '+third[1]+', non di casa tua. Sul resto non faccio ipotesi.');
     if(/\b(?:non|mica) (?:una ricerca|fare una ricerca|cercare)\b/.test(t)&&/\b(?:calcol\w*|cont[oi])\b/.test(t))
       return rot('correction','correct-math-not-search','Un calcolo, non una ricerca. Se manca un numero, scrivimi solo quello: per il resto basta la calcolatrice.','Non faccio ricerche. Se vuoi che riprenda il conto, indicami l’operazione o il valore da usare.');
-    if(/\b(?:non|mica) (?:preparar(?:lo|la|li|le)|far(?:lo|la|li|le)|crea(?:re|rlo|rla)|procedere|partire|avviare)(?: (?:ora|adesso|subito|ancora))?\b.*\b(?:prima|per ora|solo) (?:dimmi|spiegami|fammi capire|voglio sapere) (?:se|cosa|che cosa) (?:hai capito|hai inteso|intendi fare)/.test(t))
+    if(pauseConfirmation(raw))
       return rot('pause','pause-before-action','Non lo preparo. Vuoi prima concordare cosa devo fare. Se cambia il risultato che cerchi, dimmi solo quello.','Per ora sto fermo: prima chiarisco la richiesta, poi decidi tu se procedere.');
     const f=t.match(/^(?:(?:no|anzi|io) )?(?:dicevo|intendevo|lo volevo|la volevo|mi serve|mi serviva|meglio) (?:in|come|nel formato) (svg|png|jpe?g|csv|html)(?: (?:riferit[oa]|relativ[oa]) a .+| per .+)?$/);
     if(f)return out('format','Parli dello stesso lavoro, ma in '+formats[f[1]]+'. Non lo rifaccio automaticamente.','Formato richiesto: '+f[1].toUpperCase()+'. Dimmi se vuoi applicarlo adesso, senza rifare il resto.');
     if(/^(?:(?:e|ma|allora) )?(?:(?:mi |me la |me lo )?spieghi(?:mi)? (?:questa|quella|la) (?:scelta|decisione)(?: senza (?:rifare|ricominciare|ripetere)(?: tutto| da capo)?)?|(?:a cosa|a che cosa) ti riferisci quando dici (?:di )?(?:partire|cominciare|iniziare) (?:da|con) (?:quello|questo|quella|questa))$/.test(t))
-      return rot('clarification','clarify-explanation','Non rifaccio niente. Quale passaggio della mia risposta vuoi che chiarisca? Così non invento una motivazione per coprire il buco.','Vuoi una spiegazione, non un’altra esecuzione. Indicami il punto esatto: a intuito rischierei di spiegare quello sbagliato.');
+      return rot('clarification','clarify-explanation',"Non rifaccio niente. Quale passaggio della mia risposta vuoi che chiarisca? Risparmiamoci il bis.","Vuoi una spiegazione, non un’altra esecuzione. Indicami il punto esatto.");
     if(/^(?:ma |no )?(?:dico|dicevo|intendevo|parlo) (?:per|di|del|della|degli|delle|riguardo|a proposito).+ (?:non in generale|non di tutto|mica di tutto)$/.test(t))
       return rot('correction','correct-specific','Intendi quel caso concreto, non la regola generale. Quale aspetto ti interessa?','Restiamo sul caso specifico. Dimmi quale decisione devi prendere; la teoria può aspettare.');
     if(suppressed||structured)return null;
@@ -170,7 +185,7 @@
       return out('relationship',explicitPet[0].named+' è il nome dell’animale, non della persona che hai citato. Stavolta non scambio i ruoli.');
     if(recall)return null;
     if(/\b(?:mastich\w*|te la cav\w*|sei pratico|sei capace|hai pratica|ne sai)\b.*\b(?:programmazion\w*|programmare|codice|scrivere programmi)\b/.test(t)&&!/\b(?:crea\w*|prepara\w*|scrivimi|generami|non|mica)\b/.test(t))
-      return rot('capability','coding-capability','Sì, per piccoli esempi e programmi locali me la cavo. Dimmi cosa deve fare, prima che mi passi la voglia.','Posso preparare piccoli programmi HTML autonomi o aiutarti con un esempio di codice. Le promesse di un sistema bancario le lascio agli ottimisti.');
+      return rot('capability','coding-capability',"Sì, so programmare. Dimmi cosa deve fare, prima che mi passi la voglia.","So programmare. Non garantisco che ti piaccia quello che consegno.");
     const advice=/\b(?:consigli\w*|suggeriment\w*|come mi conviene|come posso organizzar\w*|che mi consigli|da dove inizio)\b/.test(t);
     if(advice){
       if(/\b(?:spese|ricevut[ae]|scontrin[oi]|not[ae] spese)\b/.test(t))
@@ -184,5 +199,5 @@
     }
     return null;
   }
-  g.GeremF6FComprehension=Object.freeze({advise,control,mathInput});
+  g.GeremF6FComprehension=Object.freeze({advise,control,residence,mathInput,externalConfirmation,pauseConfirmation});
 })(globalThis);
